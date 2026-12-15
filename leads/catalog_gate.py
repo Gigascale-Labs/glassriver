@@ -105,7 +105,7 @@ class OutOfBudget(Exception):
 
 
 ATTEMPTS = 3
-RETRY_TEMPERATURE = 0.7
+RETRY_TEMPERATURE = 1.0  # gpt-oss model card default sampling (temperature 1.0, top_p 1.0).
 FAILED_REASON = {"usable": "unusable", "useful": "not-useful", "original": "not-original", "credible": "not-credible"}
 BAD_REASONS = {"", "in-scope", *FAILED_REASON}  # An "out" with one of these names no failed question: the answer is malformed.
 
