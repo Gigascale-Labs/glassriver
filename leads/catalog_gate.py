@@ -104,6 +104,12 @@ class OutOfBudget(Exception):
     pass
 
 
+ATTEMPTS = 3
+RETRY_TEMPERATURE = 0.7
+FAILED_REASON = {"usable": "unusable", "useful": "not-useful", "original": "not-original", "credible": "not-credible"}
+BAD_REASONS = {"", "in-scope", *FAILED_REASON}  # An "out" with one of these names no failed question: the answer is malformed.
+
+
 def rates(model):
     if model not in RATES:
         RATES[model] = openrouter.price(model)
@@ -172,12 +178,18 @@ def judge(model, catalog, lead, pages, budget_left=None, send=None, listed=(), h
     worst = len(prompt) / CHARS_PER_TOKEN * rate_in + (ANSWER_TOKENS + REASON_TOKENS) * rate_out
     if budget_left is not None and worst > budget_left:
         raise OutOfBudget(f"worst case USD {worst:.4f} left {budget_left:.4f}")
-    body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": ANSWER_TOKENS + REASON_TOKENS,
-            "temperature": 0, "reasoning": {"max_tokens": REASON_TOKENS}, "usage": {"include": True}}
-    result = (send or openrouter.post)(body)
-    cost = float((result.get("usage") or {}).get("cost") or 0)
-    answer = parse((result["choices"][0]["message"].get("content") or ""))
-    out = {"model": model, "cost": cost}
+    cost, answer = 0.0, None
+    for attempt in range(ATTEMPTS):  # Retry an answer that does not parse or names no valid reason. A retry samples, so it can differ.
+        if budget_left is not None and attempt and worst > budget_left - cost:
+            break
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": ANSWER_TOKENS + REASON_TOKENS,
+                "temperature": 0 if attempt == 0 else RETRY_TEMPERATURE, "reasoning": {"max_tokens": REASON_TOKENS}, "usage": {"include": True}}
+        result = (send or openrouter.post)(body)
+        cost += float((result.get("usage") or {}).get("cost") or 0)
+        answer = parse((result["choices"][0]["message"].get("content") or ""))
+        if answer is not None and (answer["verdict"] == "in" or str(answer.get("reason", "")) not in BAD_REASONS):
+            break
+    out = {"model": model, "cost": cost, "attempts": attempt + 1}
     if answer is None:
         return {**out, "verdict": "out", "reason": "no-answer", "reputable": False, "quote": "", "why": "The judge gave no usable answer."}
     quote = str(answer.get("quote", ""))
@@ -186,8 +198,8 @@ def judge(model, catalog, lead, pages, budget_left=None, send=None, listed=(), h
     checks = {k: answer.get(k) is True for k in ("usable", "useful", "original", "credible")}
     reputable = checks["credible"]
     failed = [k for k, ok in checks.items() if not ok]
-    if verdict == "in" and failed:  # The verdict must follow the answers.
-        verdict, reason = "out", {"usable": "unusable", "useful": "not-useful", "original": "not-original", "credible": "not-credible"}[failed[0]]
+    if (verdict == "in" and failed) or (verdict == "out" and reason in BAD_REASONS and failed):  # The verdict and reason must follow the answers.
+        verdict, reason = "out", FAILED_REASON[failed[0]]
     return {**out, "verdict": verdict, "reason": reason, "reputable": reputable, "quote": quote if verified else "", "why": str(answer.get("why", ""))[:300]}
 
 
