@@ -35,9 +35,9 @@ def load(path: str | os.PathLike | None = None) -> dict:
     return cfg
 
 
-def endpoint(cfg: dict, stage: str) -> dict:
+def endpoint(cfg: dict, stage: str, name: str | None = None) -> dict:
     """The endpoint dict for an LLM stage, with `api_key` resolved."""
-    ep = dict(cfg["endpoints"][cfg["stage_endpoint"][stage]])
+    ep = dict(cfg["endpoints"][name or cfg["stage_endpoint"][stage]])
     env = ep.get("key_env") or ""
     ep["api_key"] = os.environ.get(env, "") if env else "EMPTY"
     if env and not ep["api_key"]:

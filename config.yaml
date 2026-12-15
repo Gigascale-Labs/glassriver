@@ -61,6 +61,9 @@ stage_endpoint:
   verify: api_judge
   consolidate: api_judge
 
+judge_rubric: judge_v3.md
+verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
+
 usd_cap: 10.0                    # hard cap on API spend, all runs combined (ledger: data/work/spend.json)
 usd_account_floor: 0.75           # never spend the shared OpenRouter account below this credit
 concurrency: 16                     # in-flight requests per stage
