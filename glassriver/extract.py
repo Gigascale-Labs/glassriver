@@ -97,7 +97,7 @@ def derive_quote(text: str, value_text: str, model: str = "") -> str:
     return best[start : start + _QUOTE_MAX]
 
 
-def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
+def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dict[str, int]:
     work, pub = db.work(cfg), db.published(cfg)
     papers = work.execute(
         "SELECT * FROM corpus WHERE chunked_at IS NOT NULL AND extracted_at IS NULL ORDER BY arxiv_id"
@@ -110,7 +110,7 @@ def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
         for aid in ids
         for c in work.execute("SELECT * FROM chunks WHERE arxiv_id = ?", (aid,)).fetchall()
     ]
-    ep = config.endpoint(cfg, "extract")  # stage_endpoint.extract in config.yaml
+    ep = config.endpoint(cfg, "extract", endpoint)  # `endpoint`, else stage_endpoint.extract in config.yaml
     client = Client(ep)
     system = fill("extract.md", scope=prompt("scope.md"))
     extractor = f"{ep['model']} {PROMPT_VERSION}"

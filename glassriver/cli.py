@@ -33,10 +33,16 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("ingest", help="load las-new-papers raw listings into the corpus")
     s.add_argument("--since", help="YYYY-MM-DD")
+    s.add_argument("--arxiv-ids", nargs="+", help="add these arXiv ids (metadata from the arXiv API) instead of reading listings")
+    s.add_argument("--from-glassbay", type=Path, help="add the arXiv ids named in this GlassBay checkout's catalogues")
+    s.add_argument("--max-papers", type=int, help="with --from-glassbay: add at most this many ids")
+    s.add_argument("--pass-gate", action="store_true", help="with --arxiv-ids or --from-glassbay: set gate = yes (skips the gate LLM)")
     sub.add_parser("prefilter", help="gate step 1: keywords + embeddings, CPU")
     for name in ("gate", "fetch", "extract"):
         s = sub.add_parser(name)
         s.add_argument("--limit", type=int)
+        if name == "extract":
+            s.add_argument("--endpoint", help="use this endpoint (name in config.yaml) instead of stage_endpoint.extract, e.g. local_qwen")
     sub.add_parser("chunk", help="split fetched papers and locate result chunks")
     s = sub.add_parser("verify", help="deterministic checks + LLM judge")
     s.add_argument("--rejudge", action="store_true", help="re-judge every row the checks passed")
@@ -57,7 +63,12 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     cfg = config.load(a.config)
 
-    if a.cmd == "ingest":
+    if a.cmd == "ingest" and (a.arxiv_ids or a.from_glassbay):
+        ids = list(a.arxiv_ids or [])
+        if a.from_glassbay:
+            ids += list(ingest.glassbay_arxiv_ids(a.from_glassbay))
+        out = ingest.from_arxiv_ids(cfg, ids[: a.max_papers] if a.max_papers else ids, a.pass_gate)
+    elif a.cmd == "ingest":
         out = dict(zip(("files", "new_papers"), ingest.from_las_new_papers(cfg, a.since)))
     elif a.cmd == "prefilter":
         out = dict(zip(("scored", "passed"), gate.prefilter(cfg)))
@@ -68,7 +79,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "chunk":
         out = chunk.run(cfg)
     elif a.cmd == "extract":
-        out = extract.run(cfg, a.limit)
+        out = extract.run(cfg, a.limit, a.endpoint)
     elif a.cmd == "verify":
         out = verify.run(cfg, a.rejudge)
     elif a.cmd == "consolidate":
