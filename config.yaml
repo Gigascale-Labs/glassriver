@@ -36,6 +36,17 @@ endpoints:
     profile: giu-gemma-3-27b-fp8
     key_env: ""
     usd_per_m: [0, 0]
+  local_gptoss:                       # gpt-oss-20b on both GPUs; requests alternate between the two servers
+    base_url: http://localhost:8202/v1
+    model: openai/gpt-oss-20b
+    key_env: ""
+    usd_per_m: [0, 0]
+    extra_body: {reasoning_effort: medium}
+  local_qwen:                         # Qwen3-30B-A3B FP8, tensor parallel over both GPUs (~/resim/serve/serve_qwen.sh, PORT=8301)
+    base_url: http://localhost:8301/v1
+    model: Qwen/Qwen3-30B-A3B-Instruct-2507-FP8
+    key_env: ""
+    usd_per_m: [0, 0]
   # API endpoints for prototyping. Same models as GlassBay's pipeline.
   # Prices: OpenRouter list prices read 2026-12-15.
   api_extractor:
@@ -58,11 +69,12 @@ endpoints:
 stage_endpoint:
   gate: api_extractor
   extract: api_haiku
-  verify: api_judge
+  verify: local_qwen
   consolidate: api_judge
+  cards: local_qwen
 
-judge_rubric: judge_v3.md
-verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
+judge_rubric: judge_v4.md
+# verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
 
 usd_cap: 10.0                    # hard cap on API spend, all runs combined (ledger: data/work/spend.json)
 usd_account_floor: 0.75           # never spend the shared OpenRouter account below this credit

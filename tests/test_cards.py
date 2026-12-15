@@ -1,0 +1,65 @@
+import json
+
+import pytest
+
+from glassriver import cards, db
+from test_pipeline import insert, row
+
+
+def glassbay(tmp_path, entries):
+    for catalog, e in entries:
+        p = tmp_path / "catalogs" / catalog / f"{e['id']}.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"links": {}, **e}))
+    return tmp_path
+
+
+@pytest.mark.parametrize("text, value, want", [
+    ("95% CI [3.6, 15.9]", 9.0, ({"type": "ci95", "low": 3.6, "high": 15.9}, None)),
+    ("approx. 95% CI [7.7, 10.1]", 9.0, ({"type": "ci95", "low": 7.7, "high": 10.1}, None)),
+    ("± 1.5 std over 3 seeds", 10.0, ({"type": "sd", "low": 8.5, "high": 11.5}, None)),
+    ("± 1.5", 10.0, (None, "± 1.5")),  # no stated kind: kept as a note, not guessed
+    (None, 1.0, (None, None)),
+])
+def test_spread(text, value, want):
+    assert cards.spread(text, value) == want
+
+
+def test_candidates_need_a_distinctive_shared_token():
+    entry = {"names": ["Llama Guard 3 8B", "llama-guard-3-8b"]}
+    names = {"judge": {"LlamaGuard-3": 9, "Llama Guard 3": 9}, "model": {"Qwen3-8B": 3, "Mistral": 2}, "eval": {}, "guardrail": {}, "attack": {}}
+    got = cards.candidates(entry, names)
+    assert ("judge", "Llama Guard 3") in got and ("judge", "LlamaGuard-3") in got
+    assert ("model", "Mistral") not in got and ("model", "Qwen3-8B") not in got  # "8" alone is not distinctive
+
+
+def test_write_uses_only_linked_names_and_passed_rows(cfg, tmp_path):
+    gb = glassbay(tmp_path / "gb", [("evals", {"id": "harmbench", "name": "HarmBench"}), ("evals", {"id": "other", "name": "Other"})])
+    pub = db.published(cfg)
+    pub.executescript(cards.TABLE)
+    insert(pub, row(n_samples=200, uncertainty="95% CI [80.0, 90.0]"))
+    insert(pub, row(model_raw="Llama", value=10.0))
+    pub.execute("UPDATE results SET verdict = 'pass' WHERE model_raw = 'Vicuna-13B'")
+    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now')")
+    stale = gb / "catalogs" / "_results" / "evals" / "other.json"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("[]")
+    out = cards.write(pub, gb, {"evals/harmbench", "evals/other"})
+    recs = json.loads((gb / "catalogs" / "_results" / "evals" / "harmbench.json").read_text())
+    assert out == {"files": 1, "removed": 1, "records": 1}
+    assert recs[0]["role"] == "eval" and recs[0]["n"] == 200 and recs[0]["higher_is"] == "worse"
+    assert recs[0]["spread"] == {"type": "ci95", "low": 80.0, "high": 90.0}
+    assert recs[0]["source"]["url"] == "https://arxiv.org/abs/0000.00001"
+
+
+def test_manual_link_survives_an_llm_decision(cfg, tmp_path, monkeypatch):
+    gb = glassbay(tmp_path / "gb", [("evals", {"id": "harmbench", "name": "HarmBench"})])
+    pub = db.published(cfg)
+    pub.executescript(cards.TABLE)
+    insert(pub, row())
+    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now')")
+    pub.commit()
+    asked = []
+    monkeypatch.setattr(cards, "link", lambda cfg, pub, todo, counts: asked.extend(todo) or 0)
+    cards.run(cfg, gb)
+    assert all((r, n) != ("eval", "HarmBench") for _, c in asked for r, n in c)  # a decided name is not asked again

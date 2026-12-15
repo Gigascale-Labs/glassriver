@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, verify
+from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, verify
 
 
 def status(cfg: dict) -> dict:
@@ -43,6 +43,11 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("consolidate", help="map names to canonical entities")
     s.add_argument("--no-llm", action="store_true", help="key normalisation only")
     sub.add_parser("export", help="write the JSON the site syncs")
+    s = sub.add_parser("cards", help="link GlassBay entries to verified results; write their results files")
+    s.add_argument("--glassbay", type=Path, default=Path("~/glassbay").expanduser(), help="GlassBay checkout")
+    s.add_argument("--only", nargs="*", help="entry keys, <catalog>/<id>")
+    s.add_argument("--no-llm", action="store_true", help="write files from decided links only")
+    s.add_argument("--no-write", action="store_true", help="decide links, write no files")
     sub.add_parser("status")
     s = sub.add_parser("judge-eval", help="judge agreement with hand labels")
     s.add_argument("--gold", type=Path, default=config.ROOT / "eval" / "judge_gold.jsonl")
@@ -68,6 +73,8 @@ def main(argv: list[str] | None = None) -> None:
         out = verify.run(cfg, a.rejudge)
     elif a.cmd == "consolidate":
         out = consolidate.run(cfg, use_llm=not a.no_llm)
+    elif a.cmd == "cards":
+        out = cards.run(cfg, a.glassbay, a.only, use_llm=not a.no_llm, write_files=not a.no_write)
     elif a.cmd == "export":
         out = export.run(cfg)
     elif a.cmd == "status":

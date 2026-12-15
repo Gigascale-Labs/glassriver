@@ -80,11 +80,12 @@ class Client:
         self.budget: Budget | None = ep.get("budget")
         self.extra = ep.get("extra_body") or {}
         self.log = ep.get("call_log")  # JSONL path: one line per HTTP call
-        self.http = httpx.AsyncClient(
-            base_url=ep["base_url"].rstrip("/"),
-            headers={"Authorization": f"Bearer {ep['api_key']}"},
-            timeout=timeout,
-        )
+        # base_url may name several servers of one model, separated by "|". Requests go round-robin.
+        self.pool = [
+            httpx.AsyncClient(base_url=u.strip().rstrip("/"), headers={"Authorization": f"Bearer {ep['api_key']}"}, timeout=timeout)
+            for u in ep["base_url"].split("|")
+        ]
+        self.turn = 0
 
     async def json(
         self, system: str, user: str, schema: dict, name: str, max_tokens: int = 4096
@@ -114,7 +115,9 @@ class Client:
                 self.budget.reserve(worst)
             actual = 0.0
             try:
-                r = await self.http.post("/chat/completions", json=body)
+                http = self.pool[self.turn % len(self.pool)]
+                self.turn += 1
+                r = await http.post("/chat/completions", json=body)
                 r.raise_for_status()
                 data = r.json()
                 u = data.get("usage") or {}
@@ -157,7 +160,8 @@ class Client:
                                 "finish": finish, "error": error}) + "\n")
 
     async def aclose(self) -> None:
-        await self.http.aclose()
+        for http in self.pool:
+            await http.aclose()
 
 
 def _strip_fence(text: str) -> str:
