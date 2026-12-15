@@ -1,0 +1,59 @@
+name: Score the gate judges
+# Runs leads/gate_tune.py: each judge answers the rubric for every hand-labelled lead in leads/research/gate-labels.json.
+# Writes nothing to the repo. The artifact holds each answer.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: OpenRouter model IDs, separated by spaces
+        default: 'moonshotai/kimi-k3.1-pro anthropic/claude-sonnet-5.5'
+      set:
+        description: labels, heldout or all
+        default: 'all'
+      usd:
+        description: Budget in USD for each model (at most 3)
+        default: '1.5'
+permissions:
+  contents: read
+env:
+  GLASSBAY_DIR: ${{ github.workspace }}/glassbay
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: one-2/glassbay
+          path: glassbay
+          persist-credentials: false
+      - name: Show the OpenRouter key limit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          curl -sf https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            | python3 -c "import json, sys; d = json.load(sys.stdin)['data']; print({k: d.get(k) for k in ('limit', 'usage', 'limit_remaining', 'is_free_tier')})" \
+            | tee -a "$GITHUB_STEP_SUMMARY" || echo "Could not read the key limit."
+      - name: Score each judge
+        shell: bash
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODELS: ${{ inputs.models }}
+          SET: ${{ inputs.set }}
+          USD: ${{ inputs.usd }}
+        run: |
+          python3 -c "import os; assert 0 < float(os.environ['USD']) <= 3, 'USD must be above 0 and at most 3'"
+          mkdir -p "$RUNNER_TEMP/out"
+          for model in $MODELS; do
+            python3 leads/gate_tune.py --usd "$USD" --model "$model" --set "$SET" --cache "$RUNNER_TEMP/pages" \
+              --out "$RUNNER_TEMP/out/${model//\//_}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-tune
+          path: ${{ runner.temp }}/out
+          retention-days: 14

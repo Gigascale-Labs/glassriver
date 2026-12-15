@@ -1,0 +1,54 @@
+name: Collect catalogue leads
+# Refreshes the lead ledgers in leads/research/catalog-ledgers from every structured source. Reads public APIs only. Costs nothing.
+# While leads/research/collection-mode.json says test, this job does nothing. Set it to prod to backfill every source.
+# A pull request shows what changed. The gate and the drafter run later, in Mass backfill or Discover catalogue entries.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: collect-leads
+  cancel-in-progress: false
+env:
+  GLASSBAY_DIR: ${{ github.workspace }}/glassbay
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: one-2/glassbay
+          path: glassbay
+          persist-credentials: false
+      - name: Collect leads in backfill mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: python3 leads/catalog_collect.py leads/research/catalog-ledgers --backfill | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request when the ledgers change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- leads/research/catalog-ledgers && exit 0
+          branch="leads/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- leads/research/catalog-ledgers
+          git commit -m 'Refresh the catalogue lead ledgers'
+          git push origin "$branch"
+          # The branch is pushed, so the work is kept. If the pull request fails, fail the job and say how to finish by hand.
+          gh pr create --base main --head "$branch" --title 'Refresh the catalogue lead ledgers' --body "- Leads from every structured source. [Run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+          - No entry changes." || {
+            echo "::error::The pull request failed. The work is on branch $branch. Open it at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch. Check Settings > Actions > General > Allow GitHub Actions to create and approve pull requests."
+            exit 1
+          }

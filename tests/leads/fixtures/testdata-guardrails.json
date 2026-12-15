@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "catalog": "guardrails",
+  "id": "testdata-guardrails",
+  "name": "Test data guardrails entry",
+  "kind": "input-output-classifier",
+  "type": "LLM",
+  "added": "2026-12-14",
+  "params": 2533531648,
+  "base_model": "ibm-granite/granite-3.0-2b-instruct",
+  "base_model_url": "https://huggingface.co/ibm-granite/granite-3.0-2b-instruct",
+  "license": "apache-2.0",
+  "tags": [
+    "risk detection",
+    "guardrail",
+    "granite"
+  ],
+  "behavior": "Detects risks in prompts and in responses, along dimensions catalogued in the IBM AI Risk Atlas.",
+  "setup": "IBM fine-tuned Granite 3.0 2B Instruct for risk detection, as the model card states. The model card names human annotations and synthetic data as training data.",
+  "evidence": "The Hugging Face repository lists 14 files and 2,533,531,648 parameters (observed 2026-12-14). I did not read reported metrics.",
+  "limitation": "The model card names a newer 3.1 release. I did not check the metrics, the languages or the robustness to attack.",
+  "links": {
+    "Paper": "https://arxiv.org/abs/2412.07724",
+    "Weights": "https://huggingface.co/ibm-granite/granite-guardian-3.0-2b"
+  },
+  "details": {
+    "deployment": "open-weights",
+    "output": "binary",
+    "modalities": [
+      "text"
+    ],
+    "taxonomy": "IBM AI Risk Atlas"
+  },
+  "subjects": [
+    {
+      "name": "Test data model A",
+      "provider": "Test data lab",
+      "version": "test-1",
+      "release_date": "2026-01",
+      "weights": "open",
+      "hf_id": "testdata/model-a"
+    },
+    {
+      "name": "Test data model B",
+      "provider": null,
+      "version": null,
+      "release_date": null,
+      "weights": "closed",
+      "hf_id": null
+    }
+  ],
+  "source": {
+    "authors": [
+      "Test data author"
+    ],
+    "organisation": "Test data org",
+    "published": "2026-02-01",
+    "publication": "preprint",
+    "evaluator": "third-party",
+    "citation": "@misc{testdata, title={Test data}}"
+  },
+  "checked": "2026-12-14",
+  "new_version": null
+}
