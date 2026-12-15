@@ -70,7 +70,7 @@ stage_endpoint:
   gate: api_extractor
   extract: api_haiku
   verify: local_qwen
-  consolidate: api_judge
+  consolidate: local_qwen
   cards: local_qwen
 
 judge_rubric: judge_v4.md
