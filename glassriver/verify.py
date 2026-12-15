@@ -43,6 +43,19 @@ def name_in(name: str, haystack: str) -> bool:
     return bool(toks) and all(t in hay for t in toks)
 
 
+GENERIC_NAMES = {
+    "target", "model", "models", "base", "baseline", "llm", "llms", "system", "method", "ours", "our",
+    "proposed", "overall", "custom", "default", "main", "unspecified", "unknown", "none", "average",
+    "mllm", "vlm", "agent", "the", "a", "not", "specified", "analysis", "runtime", "setting",
+}
+
+
+def is_generic(name: str) -> bool:
+    """A name made only of placeholder words ("target model", "custom", "overall")."""
+    toks = re.findall(r"[a-z0-9]+", name.lower())
+    return not toks or all(t in GENERIC_NAMES for t in toks)
+
+
 def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]]:
     """Returns (hard failure or None, notes for the judge)."""
     notes: list[str] = []
@@ -58,8 +71,17 @@ def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]
     if row["unit"] == "fraction" and not (-1 <= row["value"] <= 1):
         notes.append("fraction outside [-1, 1]")
     for field in ("model_raw", "eval_raw"):
-        if row[field] and not name_in(row[field], excerpt + "\n" + context):
-            notes.append(f"{field.removesuffix('_raw')} name not found in excerpt or abstract")
+        kind = field.removesuffix("_raw")
+        if not row[field]:
+            continue
+        if is_generic(row[field]):
+            notes.append(f"{kind} name is generic, not a specific {kind}: {row[field]!r}")
+        elif name_in(row[field], excerpt):
+            notes.append(f"{kind} name verified: found in the excerpt")
+        elif name_in(row[field], context):
+            notes.append(f"{kind} name verified: found in the paper's title or abstract, not repeated in the excerpt")
+        else:
+            notes.append(f"{kind} name not found in excerpt or abstract")
     return None, notes
 
 
@@ -102,13 +124,19 @@ def judge_message(excerpt: dict, rows: list[dict], notes: list[list[str]]) -> st
     )
 
 
-async def judge_batches(client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int):
-    system = fill("judge.md", scope=prompt("scope.md"))
+async def judge_batches(
+    client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int, rubric: str = "judge.md"
+):
+    system = fill(rubric, scope=prompt("scope.md"))
 
     async def one(b):
         excerpt, rows, notes = b
-        out = await client.json(system, judge_message(excerpt, rows, notes), SCHEMA, "verdicts", max_tokens=6000)
-        got = {v["index"]: v for v in out["verdicts"]}
+        got: dict[int, dict] = {}
+        for _ in range(2):  # a reply can skip rows; ask once more
+            out = await client.json(system, judge_message(excerpt, rows, notes), SCHEMA, "verdicts", max_tokens=6000)
+            got = {v["index"]: v for v in out["verdicts"]}
+            if all(i in got for i in range(len(rows))):
+                break
         # A row the judge skipped is uncertain, never silently passed.
         return [
             got.get(i, {"verdict": "uncertain", "criterion": "none", "reason": "judge returned no verdict"})
@@ -156,7 +184,7 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
 
     async def go():
         try:
-            return await judge_batches(client, batches, cfg["concurrency"])
+            return await judge_batches(client, batches, cfg["concurrency"], cfg.get("judge_rubric", "judge.md"))
         finally:
             await client.aclose()
 

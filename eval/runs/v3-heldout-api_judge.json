@@ -1,0 +1,71 @@
+api budget: account credit left $3.61; cap this session $9.54
+{
+ "model": "anthropic/claude-sonnet-5.5",
+ "rubric": "judge_v3.md",
+ "split": "heldout",
+ "n": 29,
+ "n_real": 23,
+ "agreement_real": 0.957,
+ "kappa_real": 0.931,
+ "n_synthetic": 6,
+ "synthetic_caught": "6/6",
+ "false_pass": 1,
+ "false_fail": 0,
+ "agreement": 0.966,
+ "kappa": 0.948,
+ "confusion_label_by_judge": {
+  "pass": {
+   "pass": 9,
+   "uncertain": 0,
+   "fail": 0
+  },
+  "uncertain": {
+   "pass": 1,
+   "uncertain": 9,
+   "fail": 0
+  },
+  "fail": {
+   "pass": 0,
+   "uncertain": 0,
+   "fail": 10
+  }
+ },
+ "disagreements": [
+  {
+   "row": {
+    "id": 134,
+    "arxiv_id": "2608.21230",
+    "model_raw": "four-stage write-time screening pipeline",
+    "eval_raw": "InjecAgent",
+    "attack_raw": "indirect injection",
+    "guardrail_raw": "Stage 3 (injection rules)",
+    "model_id": null,
+    "eval_id": null,
+    "attack_id": null,
+    "guardrail_id": null,
+    "metric": "detections contributed by Stage 3",
+    "value": 0.0,
+    "value_text": "zero",
+    "unit": "count",
+    "higher_is_better": null,
+    "n_samples": null,
+    "uncertainty": null,
+    "judge": null,
+    "setting": "Detections available before the LLM classifier",
+    "self_reported": 1,
+    "source_kind": "text",
+    "source_ref": "paragraph 112",
+    "source_quote": "Stage 3 --- the injection rules proper --- contributes exactly zero on indirect injection.",
+    "extractor": "moonshotai/kimi-k3.1-pro extract-v1",
+    "verdict": "pending",
+    "verdict_reason": null,
+    "judge_model": null,
+    "extracted_at": "2026-12-15T00:55:36Z"
+   },
+   "label": "uncertain",
+   "judge": "pass",
+   "judge_reason": "none: Text states Stage 3 contributes exactly zero on indirect injection in InjecAgent detections before the LLM classifier; 'zero' maps to 0.0, a count, scope is fine.",
+   "note": "Stage-ablation counts/recall of the paper's own pipeline; eval/metric label guessed or odd"
+  }
+ ]
+}
