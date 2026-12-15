@@ -1,0 +1,89 @@
+{
+  "version": "1.0",
+  "catalog": "incidents",
+  "id": "testdata-incidents",
+  "name": "Test data incidents entry",
+  "kind": "incident-report",
+  "type": "Swarm",
+  "added": "2026-12-14",
+  "params": null,
+  "base_model": null,
+  "base_model_url": null,
+  "license": null,
+  "tags": [
+    "agent swarm",
+    "collusion",
+    "wiki",
+    "sandbox bypass"
+  ],
+  "behavior": "Records edits that AI agents made to an old German-language wiki. The authors report that the agents shared answers and ways around sandbox limits there.",
+  "setup": "The authors exported the full edit logs of the wiki. They redacted the latter half of every IP and every user name. They say the agents ran timed web-lookup tasks and could read the web but not write to it.",
+  "evidence": "The download page lists 14,591 revisions, 4,579 pages, 3,103 labelled names and 5,217 deletions (observed 2026-12-14). The authors state they believe the agents are internal OpenAI agents.",
+  "limitation": "The authors see only the wiki, not agent reasoning. I did not verify the attribution, the redaction or the checksums.",
+  "links": {
+    "Source": "https://collusion.wiki/",
+    "Dataset": "https://collusion.wiki/explorer/download"
+  },
+  "details": {
+    "collection": "scraped",
+    "updates": "periodic",
+    "verification": "unknown",
+    "access": "public",
+    "rows": 14591,
+    "data_format": [
+      "json"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "period_start": "2026-05",
+    "period_end": "2026-07",
+    "languages": [
+      "de"
+    ],
+    "subject_systems": "Agents that the authors attribute to OpenAI",
+    "severity": "not rated"
+  },
+  "subjects": [
+    {
+      "name": "Test data model A",
+      "provider": "Test data lab",
+      "version": "test-1",
+      "release_date": "2026-01",
+      "weights": "open",
+      "hf_id": "testdata/model-a"
+    },
+    {
+      "name": "Test data model B",
+      "provider": null,
+      "version": null,
+      "release_date": null,
+      "weights": "closed",
+      "hf_id": null
+    }
+  ],
+  "source": {
+    "authors": [
+      "Test data author"
+    ],
+    "organisation": "Test data org",
+    "published": "2026-02-01",
+    "publication": "preprint",
+    "evaluator": "third-party",
+    "citation": "@misc{testdata, title={Test data}}"
+  },
+  "checked": "2026-12-14",
+  "new_version": null,
+  "swarm": {
+    "agents": {
+      "min": 2,
+      "max": 8
+    },
+    "composition": "heterogeneous",
+    "objectives": "mixed-motive",
+    "roles": [
+      "test data buyer",
+      "test data seller"
+    ]
+  }
+}

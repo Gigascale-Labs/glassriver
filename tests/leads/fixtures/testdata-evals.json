@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "catalog": "evals",
+  "id": "testdata-evals",
+  "name": "Test data evals entry",
+  "kind": "collusion",
+  "type": "Swarm",
+  "added": "2026-12-14",
+  "params": null,
+  "base_model": null,
+  "base_model_url": null,
+  "license": null,
+  "tags": [
+    "inspect",
+    "eval suite",
+    "agentic"
+  ],
+  "behavior": "Collects community and reference evals for the Inspect harness. The suite spans many kinds, including agentic misalignment.",
+  "setup": "Each eval is one folder in the repository. A user runs it with the Inspect harness against a model or agent.",
+  "evidence": "The src/inspect_evals folder lists 137 entries, including a folder named agentic_misalignment (observed 2026-12-14). I did not classify the entries.",
+  "limitation": "Quality and scoring differ between evals. I did not check the licence, the item counts or which entries target alignment.",
+  "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals"
+  },
+  "details": {
+    "item_format": "multi-agent",
+    "scoring": "mixed",
+    "access": "public",
+    "harness": [
+      "Inspect"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "taxonomy": "Test data taxonomy",
+    "categories": [
+      "test data category"
+    ],
+    "status": "maintained",
+    "hf_benchmark": "testdata/benchmark"
+  },
+  "subjects": [
+    {
+      "name": "Test data model A",
+      "provider": "Test data lab",
+      "version": "test-1",
+      "release_date": "2026-01",
+      "weights": "open",
+      "hf_id": "testdata/model-a"
+    },
+    {
+      "name": "Test data model B",
+      "provider": null,
+      "version": null,
+      "release_date": null,
+      "weights": "closed",
+      "hf_id": null
+    }
+  ],
+  "source": {
+    "authors": [
+      "Test data author"
+    ],
+    "organisation": "Test data org",
+    "published": "2026-02-01",
+    "publication": "preprint",
+    "evaluator": "third-party",
+    "citation": "@misc{testdata, title={Test data}}"
+  },
+  "checked": "2026-12-14",
+  "new_version": null,
+  "swarm": {
+    "agents": {
+      "min": 2,
+      "max": 8
+    },
+    "composition": "heterogeneous",
+    "objectives": "mixed-motive",
+    "roles": [
+      "test data buyer",
+      "test data seller"
+    ]
+  }
+}

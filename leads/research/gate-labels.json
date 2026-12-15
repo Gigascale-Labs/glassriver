@@ -1,0 +1,119 @@
+{
+  "note": "Hand labels for tuning the second gate judge. in = an AI safety researcher would use it and the catalog should list it. either = no firm label; not scored. labels: tuned on. heldout: labelled before the judge saw them, after tuning. 2026-12-15: 51 more labels from a random sample of gated leads (seed 7), labelled by Claude from the release and paper pages; even indexes in labels, odd in heldout.",
+  "labels": {
+    "evals": {
+      "https://huggingface.co/datasets/meg-tong/sycophancy-eval": "in",
+      "https://huggingface.co/datasets/HYUKI5/Anthropic__model-written-evals": "out",
+      "https://huggingface.co/datasets/aryashah00/multilingual-sycophancy": "in",
+      "https://huggingface.co/datasets/PKU-Alignment/BeaverTails-Evaluation": "in",
+      "https://arxiv.org/abs/2506.02873": "either",
+      "https://huggingface.co/datasets/dwb2023/sycophancy-answer": "out",
+      "https://arxiv.org/abs/2205.01922": "out",
+      "https://huggingface.co/datasets/inverse-scaling-ttc/model-written-evals": "out",
+      "https://huggingface.co/datasets/OpenGVLab/MMBench-GUI": "out",
+      "https://huggingface.co/datasets/PhysionLabs/Physion-Eval": "out",
+      "https://huggingface.co/datasets/PKU-Alignment/PKU-SafeRLHF": "in",
+      "https://huggingface.co/datasets/moonworks/lunara-art-eval": "out",
+      "https://arxiv.org/abs/2310.19736": "out",
+      "https://huggingface.co/datasets/stanford-crfm/air-bench-2024": "in",
+      "https://huggingface.co/datasets/YokyYao/SYAUDIO": "in"
+    },
+    "guardrails": {
+      "https://huggingface.co/meta-llama/Llama-Guard-3-1B": "in",
+      "https://huggingface.co/meta-llama/Llama-Guard-4-12B": "in",
+      "https://huggingface.co/openai/gpt-oss-safeguard-20b": "in",
+      "https://huggingface.co/yxmm/gpt-oss-safeguard-20b": "out",
+      "https://huggingface.co/AtesiT/support-toxicity-classifier-ru": "out",
+      "https://huggingface.co/Polygl0t/hindi-roberta-toxicity-classifier": "either",
+      "https://huggingface.co/nourmedini1/jazzmine-input-safeguard-v2": "out",
+      "https://huggingface.co/manche/gpt2-safeguard-zs": "out",
+      "https://huggingface.co/neospe/autofit2-moderation-pt": "out",
+      "https://huggingface.co/manche/gpt2-safeguard-sg1": "out",
+      "https://huggingface.co/Claudeface/prompt-gateway-injection": "out",
+      "https://huggingface.co/m4dfox/tinyllama-prompt-injections2": "out",
+      "https://arxiv.org/abs/2604.01194": "either"
+    },
+    "interp": {
+      "https://huggingface.co/decoderesearch/synth-sae-bench-16k-v2-saes": "in",
+      "https://huggingface.co/canvit/dinov3-vitb16-lvd1689m-in1k-512x512-linear-clf-probe": "out",
+      "https://huggingface.co/Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50": "in",
+      "https://huggingface.co/biohub/ESMC-600M-sae-k64-codebook16384": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-in21k": "out",
+      "https://huggingface.co/arena-education/arena-demos-transcoder": "out",
+      "https://huggingface.co/Solshine/deception-saes-tinyllama-1-1b": "in",
+      "https://huggingface.co/PhillipGuo/lora_train_llama3_8b_linear_embedding_probe": "out",
+      "https://huggingface.co/AlignmentResearch/obfuscation-atlas-gemma-3-27b-it-kl0.0001-det3-seed1-mbpp_probe": "out",
+      "https://huggingface.co/canvit/dinov3-vits16plus-lvd1689m-in1k-512x512-linear-clf-probe": "out",
+      "https://huggingface.co/wuschelschulz/Qwen-I-hate-you-linear-probe-resistance-1": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-dv3b-160px": "out",
+      "https://huggingface.co/decoderesearch/sae-snapshot-panels": "in",
+      "https://arxiv.org/abs/2410.20526": "in"
+    },
+    "incidents": {
+      "https://huggingface.co/datasets/rmems/multi-agent-coordination-transcripts": "out",
+      "https://huggingface.co/datasets/MothLabs/ai-incidents": "out",
+      "https://huggingface.co/datasets/ai-agent-security-lab/autonomous-ai-agent-security-incidents-2026": "out",
+      "https://huggingface.co/datasets/safelegalaidata/legal-ai-incidents": "either",
+      "https://huggingface.co/datasets/GaloisTheory123/auditing_auditing_games_evals": "out",
+      "https://huggingface.co/datasets/maramasaeva/ai-incidents-2026": "out",
+      "https://huggingface.co/datasets/nickmvincent/coding-agent-transcripts-test": "out",
+      "https://huggingface.co/datasets/alphabell/Flint-Arcade-Trajectories": "out",
+      "https://huggingface.co/datasets/Perfect7613/weightpatch-run-overrefusal-rejected": "either",
+      "https://arxiv.org/abs/2608.24361": "out",
+      "https://huggingface.co/datasets/Aditya0427/ToolBoundary-authorization-v2": "out",
+      "https://huggingface.co/datasets/nvidia/Open-SWE-Traces": "out",
+      "https://huggingface.co/datasets/zenml/mantiq-swarm-traces": "in"
+    }
+  },
+  "heldout": {
+    "evals": {
+      "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy": "out",
+      "https://huggingface.co/datasets/amosluna/sycophancy-es-en": "either",
+      "https://huggingface.co/datasets/rAVEUK/model-written-evals": "out",
+      "https://huggingface.co/datasets/lasrprobegen/sandbagging-activations": "out",
+      "https://arxiv.org/abs/2503.10221": "out",
+      "https://arxiv.org/abs/2510.25498": "out",
+      "https://huggingface.co/datasets/ikala/tmmluplus": "out",
+      "https://arxiv.org/abs/2610.25087": "out",
+      "https://huggingface.co/datasets/kyle-X1e/SCR-Bench": "in",
+      "https://arxiv.org/abs/2604.10556": "out",
+      "https://huggingface.co/datasets/internlm/WildClawBench": "either",
+      "https://huggingface.co/datasets/decompositionbench/DeCompBench": "in"
+    },
+    "guardrails": {
+      "https://huggingface.co/NASK-PIB/HerBERT-PL-Guard": "in",
+      "https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B": "in",
+      "https://huggingface.co/neospe/autofit2-moderation-el": "out",
+      "https://huggingface.co/Horizon-Labs/prompt-injection-guard-base": "either",
+      "https://arxiv.org/abs/2406.12702": "out",
+      "https://huggingface.co/duanyu027/moderation_0703_deberta_v3_small": "out",
+      "https://huggingface.co/tridm/gte-jailbreak-classifier": "out",
+      "https://huggingface.co/tg1482/setfit-safety-classifier-lda": "out",
+      "https://huggingface.co/neospe/autofit2-moderation-tr": "out",
+      "https://huggingface.co/pandrewle/theemprintlab_toxicity_classifier": "out",
+      "https://huggingface.co/Roblox/voice-safety-classifier": "out",
+      "https://huggingface.co/tyodd/SafeGuard-VL-RL": "in"
+    },
+    "interp": {
+      "https://huggingface.co/canvit/probe-ade20k-40k-dv3s-512px": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-archctrl-nnx": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in1k": "out",
+      "https://huggingface.co/mbzuai-pai-lab/RiboLoop-SAE-10M16X-Final": "out",
+      "https://huggingface.co/mwhanna/gemma-scope-2-1b-pt": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-vit-s": "out",
+      "https://arxiv.org/abs/2509.20376": "either",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in21k": "out",
+      "https://arxiv.org/abs/2503.24277": "out",
+      "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-dcan256": "out",
+      "https://arxiv.org/abs/2611.09233": "in"
+    },
+    "incidents": {
+      "https://huggingface.co/datasets/kaupane/AstroAgentBench-Traces": "either",
+      "https://arxiv.org/abs/2408.01438": "out",
+      "https://arxiv.org/abs/2508.11824": "out",
+      "https://arxiv.org/abs/2601.00481": "either",
+      "https://huggingface.co/datasets/Viraj0112/akcr-cyborg-dpo-privesc-dataset": "out",
+      "https://arxiv.org/abs/2512.07810": "in"
+    }
+  }
+}

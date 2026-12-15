@@ -1,0 +1,93 @@
+name: Mass backfill
+# Search, gate and draft catalog entries in one run. See leads/catalog_mass.py.
+# The run never writes to catalogs/ or to the ledgers in the repo. Download the artifact to review the drafts.
+on:
+  workflow_dispatch:
+    inputs:
+      search_usd:
+        description: Search budget in USD (at least 0.35 for each catalogue with Kimi, 0.45 with Sonnet)
+        default: '1.6'
+      gate_usd:
+        description: Gate budget in USD
+        default: '0.75'
+      draft_usd:
+        description: Draft budget in USD
+        default: '1'
+      gate_count:
+        description: Most leads the gate judges in each catalogue. The gate budget also limits it.
+        default: '150'
+      draft_count:
+        description: Most drafts in each catalogue. The draft budget also limits it.
+        default: '30'
+      gate_workers:
+        description: Leads judged at the same time in each catalogue
+        default: '8'
+      draft_workers:
+        description: Drafts made at the same time
+        default: '8'
+      regate_out:
+        description: Judge again every lead the gate ruled out (true or false). Uses gate_usd.
+        default: 'false'
+      catalog:
+        description: One catalogue (evals, guardrails, interp or incidents). Empty runs all four.
+        default: ''
+      search_model:
+        description: OpenRouter model ID for search. Empty uses the default in leads/catalog_mass.py.
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: mass-backfill
+  cancel-in-progress: false
+env:
+  GLASSBAY_DIR: ${{ github.workspace }}/glassbay
+jobs:
+  mass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: one-2/glassbay
+          path: glassbay
+          persist-credentials: false
+      - name: Refuse a total above 10 USD
+        env:
+          SEARCH: ${{ inputs.search_usd }}
+          GATE: ${{ inputs.gate_usd }}
+          DRAFT: ${{ inputs.draft_usd }}
+        run: python3 -c "import os; t = sum(float(os.environ[k]) for k in ('SEARCH', 'GATE', 'DRAFT')); print(f'Total {t:.2f} USD'); assert 0 < t <= 10, 'Total must be above 0 and at most 10 USD'"
+      - name: Show the OpenRouter key limit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          curl -sf https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            | python3 -c "import json, sys; d = json.load(sys.stdin)['data']; print({k: d.get(k) for k in ('limit', 'usage', 'limit_remaining', 'is_free_tier')})" \
+            | tee -a "$GITHUB_STEP_SUMMARY" || echo "Could not read the key limit."
+      - name: Search, gate and draft
+        shell: bash
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SEARCH: ${{ inputs.search_usd }}
+          GATE: ${{ inputs.gate_usd }}
+          DRAFT: ${{ inputs.draft_usd }}
+          SEARCH_MODEL: ${{ inputs.search_model }}
+          CATALOG: ${{ inputs.catalog }}
+          GATE_COUNT: ${{ inputs.gate_count }}
+          DRAFT_COUNT: ${{ inputs.draft_count }}
+          GATE_WORKERS: ${{ inputs.gate_workers }}
+          DRAFT_WORKERS: ${{ inputs.draft_workers }}
+          REGATE: ${{ inputs.regate_out }}
+        run: |
+          python3 leads/catalog_mass.py "$RUNNER_TEMP/work" ${SEARCH_MODEL:+--search-model "$SEARCH_MODEL"} ${CATALOG:+--catalog "$CATALOG"} \
+            --search-usd "$SEARCH" --gate-usd "$GATE" --draft-usd "$DRAFT" \
+            --gate-count "$GATE_COUNT" --draft-count "$DRAFT_COUNT" --gate-workers "$GATE_WORKERS" --draft-workers "$DRAFT_WORKERS" $([ "$REGATE" = true ] && echo --regate-out) | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mass-backfill
+          path: ${{ runner.temp }}/work
+          retention-days: 14

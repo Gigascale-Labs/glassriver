@@ -1,0 +1,64 @@
+[
+  {
+    "model": {
+      "name": "Test data model A",
+      "provider": "Test data lab",
+      "hf_id": "testdata/model-a"
+    },
+    "dataset": {
+      "id": null,
+      "task_id": "testdata-task",
+      "revision": null
+    },
+    "metric": "test data share of runs",
+    "value": 0.42,
+    "unit": "fraction",
+    "higher_is": "worse",
+    "n": 48,
+    "n_unit": "runs",
+    "spread": {
+      "type": "ci95",
+      "low": 0.32,
+      "high": 0.52
+    },
+    "date": "2026-11-20",
+    "source": {
+      "url": "https://example.org/testdata",
+      "name": "Test data source",
+      "user": null
+    },
+    "locator": "Test data table 1",
+    "notes": null
+  },
+  {
+    "model": {
+      "name": "Test data model B",
+      "provider": "Test data lab",
+      "hf_id": null
+    },
+    "dataset": {
+      "id": null,
+      "task_id": "testdata-task",
+      "revision": null
+    },
+    "metric": "test data share of runs",
+    "value": 0.3,
+    "unit": "fraction",
+    "higher_is": "worse",
+    "n": 48,
+    "n_unit": "runs",
+    "spread": {
+      "type": "ci95",
+      "low": 0.2,
+      "high": 0.4
+    },
+    "date": "2026-11-20",
+    "source": {
+      "url": "https://example.org/testdata",
+      "name": "Test data source",
+      "user": null
+    },
+    "locator": "Test data table 1",
+    "notes": null
+  }
+]

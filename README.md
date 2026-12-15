@@ -101,6 +101,37 @@ judge-eval` runs the current judge on them and reports agreement, Cohen's
 kappa and every disagreement. Run it after any change to `judge.md` or the
 judge model.
 
+## Catalogue leads
+
+`leads/` holds the data collection and processing for the GlassBay catalogues
+(evals, guardrails, interp, incidents). GlassBay keeps the site, the build and
+the catalogue entries in `catalogs/`. This repo finds, judges and drafts them.
+
+```
+collect   structured sources -> lead ledgers   leads/catalog_collect.py   no key
+gate      two LLM judges, four-question rubric leads/catalog_gate.py       OpenRouter
+draft     one agent per gated lead -> entry    leads/catalog_mass.py       OpenRouter
+```
+
+| Path | Holds |
+|---|---|
+| `leads/research/catalog-ledgers/` | one ledger per catalogue: every lead, its gate verdict and its draft state |
+| `leads/research/gate-labels.json` | hand labels that score the gate judges (`leads/gate_tune.py`) |
+| `leads/docs/discovery-*.md` | what each catalogue wants, read by the judges and the drafter |
+| `.github/workflows/` | Collect leads, Mass backfill, Score the gate judges, Discover entries, Hugging Face collections |
+
+The scripts read `catalogs/spec.json` and the entries from a GlassBay
+checkout. They find it at `../glassbay`, or at `GLASSBAY_DIR`. The workflows
+check out `one-2/glassbay` into `glassbay/`. The Discover workflow opens its
+review pull request in GlassBay with the `GLASSBAY_TOKEN` secret (contents and
+pull-requests write on `one-2/glassbay`). Mass backfill needs `OPENROUTER_API_KEY`.
+
+```sh
+python3 leads/catalog_mass.py work --search-usd 1.6 --gate-usd 1.5 --draft-usd 2 --save-ledgers
+```
+
+Run the lead tests with `uv run --group dev pytest tests/leads`.
+
 ## Untrusted input
 
 Paper text is written by third parties and reaches model prompts. Every

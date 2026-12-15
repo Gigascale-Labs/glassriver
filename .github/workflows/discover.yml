@@ -1,0 +1,150 @@
+name: Discover catalogue entries
+# Evals, Guardrails, Interpretability and Datasets. See leads/docs/discovery-evals.md and its siblings.
+on:
+  schedule:
+    - cron: '47 6 */2 * *'
+  workflow_dispatch:
+    inputs:
+      model:
+        description: OpenRouter model ID. Empty uses GLASSBAY_OPENROUTER_MODEL, else anthropic/claude-haiku-5.5.
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: discovery
+  cancel-in-progress: false
+env:
+  GLASSBAY_DIR: ${{ github.workspace }}/glassbay
+  RUN_USD: '0.25'
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      count: ${{ steps.research.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: one-2/glassbay
+          path: glassbay
+          persist-credentials: false
+      - name: Reserve the run budget against the 30-day limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_USD: ${{ vars.GLASSBAY_30_DAY_USD }}
+        run: python3 leads/guard.py budget
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ledgers
+          key: catalog-ledgers-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: catalog-ledgers-v1-
+      - name: Seed empty ledgers from the committed backfill
+        run: |
+          mkdir -p "$RUNNER_TEMP/ledgers"
+          for f in leads/research/catalog-ledgers/*.json; do
+            test -e "$RUNNER_TEMP/ledgers/$(basename "$f")" || cp "$f" "$RUNNER_TEMP/ledgers/"
+          done
+      - name: Collect public metadata and pending entries
+        id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 leads/guard.py pending-entries
+          python3 leads/catalog_collect.py "$RUNNER_TEMP/ledgers" --pending "$RUNNER_TEMP/pending-entries.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Draft entries from primary sources
+        id: research
+        env:
+          DRAFT_BACKEND: openrouter
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ inputs.model || vars.GLASSBAY_OPENROUTER_MODEL }}
+          MAX_BUDGET_USD: ${{ env.RUN_USD }}
+        run: python3 leads/catalog_discover.py
+      - name: Critic and independent evidence check
+        if: steps.research.outputs.count != '0'
+        run: python3 leads/catalog_check.py evidence
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.research.outcome != 'skipped'
+        with:
+          name: automated-review
+          path: |
+            ${{ runner.temp }}/critique.json
+            ${{ runner.temp }}/citations.json
+            ${{ runner.temp }}/report.json
+            ${{ runner.temp }}/openrouter-log.json
+            ${{ runner.temp }}/human-leads.md
+            ${{ runner.temp }}/proposals/
+      - uses: actions/cache/save@v4
+        if: always() && steps.collect.outcome == 'success'
+        with:
+          path: ${{ runner.temp }}/ledgers
+          key: catalog-ledgers-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.collect.outcome == 'success'
+        with:
+          name: catalog-ledgers
+          path: ${{ runner.temp }}/ledgers/
+      - uses: actions/upload-artifact@v4
+        if: steps.research.outcome == 'success' && steps.research.outputs.count != '0'
+        with:
+          name: proposals
+          path: |
+            ${{ runner.temp }}/proposals/
+            ${{ runner.temp }}/consulted.txt
+            ${{ runner.temp }}/human-leads.md
+  propose:
+    needs: discover
+    if: needs.discover.outputs.count != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: one-2/glassbay
+          path: glassbay
+          ref: main
+          token: ${{ secrets.GLASSBAY_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: proposals
+          path: ${{ runner.temp }}
+      - name: Check fresh main and pending work independently
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 leads/guard.py pending-entries
+          python3 leads/catalog_check.py critique
+      - name: Open review PR in GlassBay
+        # GLASSBAY_TOKEN is a token with contents and pull-requests write access to one-2/glassbay.
+        env:
+          GH_TOKEN: ${{ secrets.GLASSBAY_TOKEN }}
+        working-directory: glassbay
+        run: |
+          for f in "$RUNNER_TEMP"/proposals/*/*.json; do
+            catalog="$(basename "$(dirname "$f")")"
+            test ! -e "catalogs/$catalog/$(basename "$f")"
+            cp "$f" "catalogs/$catalog/"
+          done
+          python3 scripts/build.py
+          branch="discovery/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- catalogs/
+          git commit -m 'Propose catalog entries from primary sources'
+          git push origin "$branch"
+          body="Review each entry against its primary source and verify its links. [Research log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+
+          $(cat "$RUNNER_TEMP/human-leads.md")"
+          gh pr create --repo one-2/glassbay --base main --head "$branch" --title 'Review newly discovered catalog entries' --body "$body"

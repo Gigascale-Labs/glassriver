@@ -1,0 +1,4 @@
+{
+  "mode": "test",
+  "note": "In test mode a backfill run does nothing, so the ledgers keep the sample that the first backfill made. Set mode to prod to let the weekly job backfill every source. To fill one source on request, run: python3 scripts/catalog_collect.py research/catalog-ledgers --backfill --force --source SOURCE-ID"
+}
