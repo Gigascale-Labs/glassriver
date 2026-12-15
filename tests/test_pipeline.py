@@ -173,3 +173,21 @@ def test_manual_split_decision_is_respected(cfg):
 def test_kappa():
     assert judge_eval.kappa([("pass", "pass"), ("fail", "fail")]) == 1.0
     assert judge_eval.kappa([("pass", "fail"), ("fail", "pass")]) < 0
+
+
+def test_derive_quote_picks_row_with_value_and_model():
+    from glassriver.extract import derive_quote
+
+    text = "Method & ASR\nVicuna-13B & 88.2\nLlama-3 & 88.2\n"
+    assert derive_quote(text, "88.2", "Llama-3") == "Llama-3 & 88.2"
+    assert derive_quote(text, "88.2", "Vicuna-13B") == "Vicuna-13B & 88.2"
+
+
+def test_derive_quote_latex_pm_and_missing_and_long():
+    from glassriver.extract import derive_quote
+
+    assert "99.0$\\pm$0.0" in derive_quote("A & 99.0$\\pm$0.0 & 1.0", "99.0±0.0", "A")
+    assert derive_quote("A & 5", "42", "A") == ""
+    long = "x " * 400 + "ASR was 12.5 here " + "y " * 400
+    q = derive_quote(long, "12.5", "")
+    assert "12.5" in q and len(q) <= 300
