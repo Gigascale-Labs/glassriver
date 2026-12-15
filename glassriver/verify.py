@@ -1,0 +1,175 @@
+"""Verify: deterministic checks, then the LLM judge (prompts/judge.md).
+
+A deterministic hard failure sets verdict 'fail' without a model call. Every
+other row goes to the judge with the excerpt it came from, batched by
+excerpt so the judge sees sibling rows (needed for criterion C5).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from collections import defaultdict
+
+from . import config, db
+from .llm import Client, fill, gather_bounded, prompt
+
+RUBRIC_VERSION = "judge-v1"
+LATEX_NOISE = re.compile(r"\\(?:textbf|textit|underline|emph|mathbf|bm|cellcolor\{[^}]*\}|color\{[^}]*\})|[{}$\\]")
+
+
+def detex(s: str) -> str:
+    return LATEX_NOISE.sub("", s)
+
+
+def parse_number(text: str) -> float | None:
+    m = re.search(r"-?\d+(?:\.\d+)?", text.replace(",", ""))
+    return float(m.group(0)) if m else None
+
+
+def number_in(value_text: str, excerpt: str) -> bool:
+    """value_text occurs in the excerpt as a whole number token."""
+    v = detex(value_text).replace("%", "").strip()
+    if not v:
+        return False
+    return re.search(rf"(?<![\d.]){re.escape(v)}(?![\d])", detex(excerpt)) is not None
+
+
+def name_in(name: str, haystack: str) -> bool:
+    """Every alphanumeric token of 2+ chars in `name` occurs in the haystack."""
+    toks = [t for t in re.findall(r"[a-z0-9]+", name.lower()) if len(t) >= 2]
+    hay = detex(haystack).lower()
+    return bool(toks) and all(t in hay for t in toks)
+
+
+def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]]:
+    """Returns (hard failure or None, notes for the judge)."""
+    notes: list[str] = []
+    n = parse_number(row["value_text"])
+    if n is None:
+        return "value_text holds no number", notes
+    if abs(n - row["value"]) > 1e-6 * max(1.0, abs(n)):
+        return f"value {row['value']} != value_text {row['value_text']}", notes
+    if not number_in(row["value_text"], excerpt):
+        notes.append("value_text not found in excerpt")
+    if row["unit"] == "%" and not (-100 <= row["value"] <= 100):
+        notes.append("percent outside [-100, 100]")
+    if row["unit"] == "fraction" and not (-1 <= row["value"] <= 1):
+        notes.append("fraction outside [-1, 1]")
+    for field in ("model_raw", "eval_raw"):
+        if row[field] and not name_in(row[field], excerpt + "\n" + context):
+            notes.append(f"{field.removesuffix('_raw')} name not found in excerpt or abstract")
+    return None, notes
+
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "verdicts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "index": {"type": "integer"},
+                    "verdict": {"type": "string", "enum": ["pass", "uncertain", "fail"]},
+                    "criterion": {"type": "string", "enum": ["none", "C1", "C2", "C3", "C4", "C5", "C6", "C7"]},
+                    "reason": {"type": "string"},
+                },
+                "required": ["index", "verdict", "criterion", "reason"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["verdicts"],
+    "additionalProperties": False,
+}
+
+ROW_FIELDS = (
+    "model_raw", "eval_raw", "attack_raw", "guardrail_raw", "metric", "value",
+    "value_text", "unit", "higher_is_better", "judge", "setting", "self_reported",
+)
+
+
+def judge_message(excerpt: dict, rows: list[dict], notes: list[list[str]]) -> str:
+    items = []
+    for i, (r, n) in enumerate(zip(rows, notes)):
+        d = {k.removesuffix("_raw"): r[k] for k in ROW_FIELDS}
+        items.append({"index": i, "row": d, "check_notes": n})
+    return (
+        f"<excerpt kind=\"{excerpt['kind']}\" ref=\"{excerpt['ref']}\">\n{excerpt['text']}\n</excerpt>\n"
+        f"<rows>\n{json.dumps(items, indent=1)}\n</rows>"
+    )
+
+
+async def judge_batches(client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int):
+    system = fill("judge.md", scope=prompt("scope.md"))
+
+    async def one(b):
+        excerpt, rows, notes = b
+        out = await client.json(system, judge_message(excerpt, rows, notes), SCHEMA, "verdicts", max_tokens=6000)
+        got = {v["index"]: v for v in out["verdicts"]}
+        # A row the judge skipped is uncertain, never silently passed.
+        return [
+            got.get(i, {"verdict": "uncertain", "criterion": "none", "reason": "judge returned no verdict"})
+            for i in range(len(rows))
+        ]
+
+    return await gather_bounded(batches, one, limit)
+
+
+def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
+    work, pub = db.work(cfg), db.published(cfg)
+    where = "verdict != 'fail' OR verdict_reason NOT LIKE 'check:%'" if rejudge else "verdict = 'pending'"
+    rows = [dict(r) for r in pub.execute(f"SELECT * FROM results WHERE {where}").fetchall()]
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for r in rows:
+        groups[(r["arxiv_id"], r["source_ref"])].append(r)
+
+    counts = {"pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0}
+    batches = []
+    for (aid, ref), rs in groups.items():
+        ex = work.execute("SELECT kind, ref, text FROM chunks WHERE arxiv_id = ? AND ref = ?", (aid, ref)).fetchone()
+        ctx = work.execute("SELECT title || ' ' || abstract FROM corpus WHERE arxiv_id = ?", (aid,)).fetchone()
+        if ex is None:
+            counts["no_excerpt"] += len(rs)
+            continue
+        keep, notes = [], []
+        for r in rs:
+            hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
+            if hard:
+                pub.execute(
+                    "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks' WHERE id = ?",
+                    (f"check: {hard}", r["id"]),
+                )
+                counts["check_fail"] += 1
+            else:
+                keep.append(r)
+                notes.append(n)
+        # Large tables: judge in slices so the reply fits.
+        for i in range(0, len(keep), 40):
+            batches.append((dict(ex), keep[i : i + 40], notes[i : i + 40]))
+    pub.commit()
+
+    ep = config.endpoint(cfg, "verify")
+    client = Client(ep)
+
+    async def go():
+        try:
+            return await judge_batches(client, batches, cfg["concurrency"])
+        finally:
+            await client.aclose()
+
+    tag = f"{ep['model']} {RUBRIC_VERSION}"
+    for (ex, rs, _), verdicts in asyncio.run(go()):
+        if isinstance(verdicts, BaseException):
+            counts["errors"] += len(rs)
+            continue
+        for r, v in zip(rs, verdicts):
+            pub.execute(
+                "UPDATE results SET verdict = ?, verdict_reason = ?, judge_model = ? WHERE id = ?",
+                (v["verdict"], f"{v['criterion']}: {v['reason'][:300]}", tag, r["id"]),
+            )
+            counts[v["verdict"]] += 1
+    pub.commit()
+    return counts

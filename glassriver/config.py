@@ -1,0 +1,67 @@
+"""Load config.yaml into a plain dict with absolute paths."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+PATH_KEYS = ("db", "work_db", "source_cache", "export", "las_new_papers")
+
+
+def _load_dotenv(path: Path) -> None:
+    """KEY=VALUE lines into os.environ. An existing variable wins."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+
+
+def load(path: str | os.PathLike | None = None) -> dict:
+    path = Path(path) if path else ROOT / "config.yaml"
+    _load_dotenv(path.resolve().parent / ".env")
+    cfg = yaml.safe_load(path.read_text())
+    base = path.resolve().parent
+    for key in PATH_KEYS:
+        p = Path(os.path.expanduser(cfg[key]))
+        cfg[key] = p if p.is_absolute() else base / p
+    cfg.setdefault("usd_cap", None)
+    return cfg
+
+
+def endpoint(cfg: dict, stage: str) -> dict:
+    """The endpoint dict for an LLM stage, with `api_key` resolved."""
+    ep = dict(cfg["endpoints"][cfg["stage_endpoint"][stage]])
+    env = ep.get("key_env") or ""
+    ep["api_key"] = os.environ.get(env, "") if env else "EMPTY"
+    if env and not ep["api_key"]:
+        raise SystemExit(f"{stage}: set ${env} for {ep['base_url']}")
+    ep.setdefault("usd_per_m", [0, 0])
+    ep["call_log"] = cfg["work_db"].parent / "logs" / "api_calls.jsonl"
+    if any(ep["usd_per_m"]):
+        from .llm import get_budget
+
+        b = get_budget(cfg["work_db"].parent / "spend.json", cfg.get("usd_cap"))
+        if "openrouter.ai" in ep["base_url"] and not getattr(b, "_floor_applied", False):
+            # The account balance can be lower than the cap, and other projects share it.
+            # Keep `usd_account_floor` dollars of account credit unspent.
+            try:
+                import httpx
+
+                r = httpx.get(ep["base_url"].rstrip("/") + "/credits",
+                              headers={"Authorization": f"Bearer {ep['api_key']}"}, timeout=20).json()["data"]
+                left = r["total_credits"] - r["total_usage"]
+                room = b.spent + max(0.0, left - cfg.get("usd_account_floor", 0.75))
+                b.cap = room if b.cap is None else min(b.cap, room)
+                print(f"api budget: account credit left ${left:.2f}; cap this session ${b.cap:.2f}", file=__import__("sys").stderr)
+            except Exception as e:  # noqa: BLE001
+                print(f"warning: could not read account credit ({e}); using usd_cap only", file=__import__("sys").stderr)
+            b._floor_applied = True
+        ep["budget"] = b
+    return ep

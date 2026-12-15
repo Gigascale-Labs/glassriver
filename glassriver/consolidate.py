@@ -1,0 +1,186 @@
+"""Consolidate: map free-text names to canonical entities.
+
+1. key(): a normalised form. Equal keys are the same entity (method 'key').
+2. Embedding neighbours (cosine >= EMBED_CANDIDATE) between distinct keys are
+   only CANDIDATES. Model names that differ by one version digit embed
+   almost identically, so no merge happens on similarity alone.
+3. The judge model decides each candidate pair (prompts/consolidate.md).
+   Decisions persist in merge_decisions; a 'manual' decision overrides.
+4. Union-find over confirmed pairs. The canonical name is the most frequent
+   raw spelling in the cluster.
+
+Entities and aliases are rebuilt from scratch each run; results keep their
+raw names, so a rebuild loses nothing.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import re
+import unicodedata
+from collections import Counter, defaultdict
+
+from . import config, db
+from .llm import Client, fill, gather_bounded, prompt
+
+RUBRIC_VERSION = "consolidate-v1"
+EMBED_CANDIDATE = 0.80
+KINDS = {"model": "model_raw", "eval": "eval_raw", "attack": "attack_raw", "guardrail": "guardrail_raw"}
+GENERIC = {"custom", "ours", "our", "proposed", "baseline", "ourdataset", "ourbenchmark", "none", "na", "unknown"}
+HUB_PREFIX = re.compile(r"^(?:[\w.-]+/)(?=[\w.-]+$)")
+
+FAMILIES = [
+    (r"^(gpt|chatgpt|o\d)", "OpenAI GPT / o-series"),
+    (r"^claude", "Claude"),
+    (r"^(meta)?llama", "Llama"),
+    (r"^qwen", "Qwen"),
+    (r"^gemma", "Gemma"),
+    (r"^gemini", "Gemini"),
+    (r"^(mistral|mixtral|ministral)", "Mistral"),
+    (r"^deepseek", "DeepSeek"),
+    (r"^phi", "Phi"),
+    (r"^vicuna", "Vicuna"),
+    (r"^grok", "Grok"),
+]
+
+
+def key(name: str) -> str:
+    s = unicodedata.normalize("NFKC", name).strip().lower()
+    s = HUB_PREFIX.sub("", s)
+    s = re.sub(r"\\[a-z]+\{([^}]*)\}", r"\1", s)  # \textsc{x} -> x
+    s = re.sub(r"[\s_\-–—()\[\]{}'\"`,:;]+", "", s)
+    return s
+
+
+def family(name: str) -> str | None:
+    k = key(name)
+    for pat, fam in FAMILIES:
+        if re.match(pat, k):
+            return fam
+    return None
+
+
+class UF:
+    def __init__(self):
+        self.p: dict[str, str] = {}
+
+    def find(self, x: str) -> str:
+        self.p.setdefault(x, x)
+        while self.p[x] != x:
+            self.p[x] = self.p[self.p[x]]
+            x = self.p[x]
+        return x
+
+    def union(self, a: str, b: str) -> None:
+        self.p[self.find(a)] = self.find(b)
+
+
+SCHEMA = {
+    "type": "object",
+    "properties": {"same": {"type": "boolean"}, "reason": {"type": "string"}},
+    "required": ["same", "reason"],
+    "additionalProperties": False,
+}
+
+
+def candidates(keys: list[str], spelling: dict[str, str], model) -> list[tuple[str, str]]:
+    if len(keys) < 2:
+        return []
+    vecs = model.encode([spelling[k] for k in keys], normalize_embeddings=True)
+    sims = vecs @ vecs.T
+    out = []
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            if sims[i, j] >= EMBED_CANDIDATE:
+                a, b = sorted((keys[i], keys[j]))
+                out.append((a, b))
+    return out
+
+
+def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
+    pub = db.published(cfg)
+    counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0}
+    model = ep = None
+    if use_llm:
+        from sentence_transformers import SentenceTransformer
+
+        model = SentenceTransformer(cfg["embed_model"], device="cpu")
+        ep = config.endpoint(cfg, "consolidate")
+        tag = f"{ep['model']} {RUBRIC_VERSION}"
+
+    pub.execute("UPDATE results SET model_id = NULL, eval_id = NULL, attack_id = NULL, guardrail_id = NULL")
+    pub.execute("DELETE FROM aliases")
+    pub.execute("DELETE FROM entities")
+
+    for kind, col in KINDS.items():
+        raw = Counter(r[0] for r in pub.execute(f"SELECT {col} FROM results WHERE {col} IS NOT NULL"))
+        by_key: dict[str, Counter] = defaultdict(Counter)
+        for name, n in raw.items():
+            k = key(name)
+            if k and k not in GENERIC:
+                by_key[k][name] += n
+        keys = sorted(by_key)
+        spelling = {k: by_key[k].most_common(1)[0][0] for k in keys}
+
+        uf = UF()
+        for k in keys:
+            uf.find(k)
+        decided = {
+            (r["a"], r["b"]): (r["same"], r["decided_by"])
+            for r in pub.execute("SELECT * FROM merge_decisions WHERE kind = ?", (kind,))
+        }
+        pairs = candidates(keys, spelling, model) if model is not None else []
+        ask = [p for p in pairs if p not in decided]
+        if ask and ep is not None:
+            for (a, b), out in asyncio.run(_ask(ep, kind, ask, spelling, cfg["concurrency"])):
+                if isinstance(out, BaseException):
+                    continue
+                pub.execute(
+                    "INSERT OR REPLACE INTO merge_decisions VALUES (?,?,?,?,?,?)",
+                    (kind, a, b, int(out["same"]), out["reason"][:200], tag),
+                )
+                decided[(a, b)] = (int(out["same"]), tag)
+                counts["pairs_asked"] += 1
+        # Manual decisions apply even to pairs the embedding did not propose.
+        for (a, b), (same, by) in decided.items():
+            if same and a in by_key and b in by_key:
+                uf.union(a, b)
+                counts["merged_by_llm"] += by != "manual"
+
+        clusters: dict[str, list[str]] = defaultdict(list)
+        for k in keys:
+            clusters[uf.find(k)].append(k)
+        for members in clusters.values():
+            total = Counter()
+            for k in members:
+                total.update(by_key[k])
+            name = total.most_common(1)[0][0]
+            eid = pub.execute(
+                "INSERT INTO entities (kind, name, family) VALUES (?,?,?)",
+                (kind, name, family(name) if kind == "model" else None),
+            ).lastrowid
+            counts["entities"] += 1
+            for k in members:
+                pub.execute(
+                    "INSERT INTO aliases VALUES (?,?,?,?,?)",
+                    (kind, k, eid, "key" if k == key(name) else "llm", None),
+                )
+            for k in members:
+                for raw_name in by_key[k]:
+                    pub.execute(f"UPDATE results SET {kind}_id = ? WHERE {col} = ?", (eid, raw_name))
+    pub.commit()
+    return counts
+
+
+async def _ask(ep: dict, kind: str, pairs, spelling: dict[str, str], limit: int):
+    system = fill("consolidate.md", kind=kind)
+    client = Client(ep)
+
+    async def one(p):
+        a, b = p
+        return await client.json(system, f"<a>{spelling[a]}</a>\n<b>{spelling[b]}</b>", SCHEMA, "same", 150)
+
+    try:
+        return await gather_bounded(pairs, one, limit)
+    finally:
+        await client.aclose()

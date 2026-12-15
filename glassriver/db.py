@@ -1,0 +1,32 @@
+"""Open the published and working databases, schemas applied."""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def _open(path: Path, schema: str) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path, timeout=120)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA foreign_keys = ON")
+    con.executescript((HERE / schema).read_text())
+    return con
+
+
+def published(cfg: dict) -> sqlite3.Connection:
+    return _open(cfg["db"], "schema.sql")
+
+
+def work(cfg: dict) -> sqlite3.Connection:
+    con = _open(cfg["work_db"], "work.sql")
+    con.execute("PRAGMA journal_mode = WAL")
+    return con
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

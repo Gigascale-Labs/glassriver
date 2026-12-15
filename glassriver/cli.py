@@ -1,0 +1,78 @@
+"""glassriver command line. Each stage is resumable: it works only on rows
+the previous stage finished and this stage has not."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from . import chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, verify
+
+
+def status(cfg: dict) -> dict:
+    w, p = db.work(cfg), db.published(cfg)
+    one = lambda con, q: con.execute(q).fetchone()[0]  # noqa: E731
+    return {
+        "corpus": one(w, "SELECT count(*) FROM corpus"),
+        "prefilter_scored": one(w, "SELECT count(*) FROM corpus WHERE prefilter IS NOT NULL"),
+        "prefilter_passed": one(w, f"SELECT count(*) FROM corpus WHERE prefilter >= {cfg['prefilter_threshold']}"),
+        "gate": dict(w.execute("SELECT gate, count(*) FROM corpus WHERE gate IS NOT NULL GROUP BY gate").fetchall()),
+        "fetched": dict(w.execute("SELECT source_fmt, count(*) FROM corpus WHERE source_fmt IS NOT NULL GROUP BY source_fmt").fetchall()),
+        "fetch_errors": one(w, "SELECT count(*) FROM corpus WHERE fetch_error IS NOT NULL"),
+        "chunked": one(w, "SELECT count(*) FROM corpus WHERE chunked_at IS NOT NULL"),
+        "extracted_papers": one(w, "SELECT count(*) FROM corpus WHERE extracted_at IS NOT NULL"),
+        "results": dict(p.execute("SELECT verdict, count(*) FROM results GROUP BY verdict").fetchall()),
+        "entities": dict(p.execute("SELECT kind, count(*) FROM entities GROUP BY kind").fetchall()),
+    }
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="glassriver")
+    ap.add_argument("--config", type=Path)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("ingest", help="load las-new-papers raw listings into the corpus")
+    s.add_argument("--since", help="YYYY-MM-DD")
+    sub.add_parser("prefilter", help="gate step 1: keywords + embeddings, CPU")
+    for name in ("gate", "fetch", "extract"):
+        s = sub.add_parser(name)
+        s.add_argument("--limit", type=int)
+    sub.add_parser("chunk", help="split fetched papers and locate result chunks")
+    s = sub.add_parser("verify", help="deterministic checks + LLM judge")
+    s.add_argument("--rejudge", action="store_true", help="re-judge every row the checks passed")
+    s = sub.add_parser("consolidate", help="map names to canonical entities")
+    s.add_argument("--no-llm", action="store_true", help="key normalisation only")
+    sub.add_parser("export", help="write the JSON the site syncs")
+    sub.add_parser("status")
+    s = sub.add_parser("judge-eval", help="judge agreement with hand labels")
+    s.add_argument("--gold", type=Path, default=config.ROOT / "eval" / "judge_gold.jsonl")
+    a = ap.parse_args(argv)
+    cfg = config.load(a.config)
+
+    if a.cmd == "ingest":
+        out = dict(zip(("files", "new_papers"), ingest.from_las_new_papers(cfg, a.since)))
+    elif a.cmd == "prefilter":
+        out = dict(zip(("scored", "passed"), gate.prefilter(cfg)))
+    elif a.cmd == "gate":
+        out = gate.llm_gate(cfg, a.limit)
+    elif a.cmd == "fetch":
+        out = fetch.fetch(cfg, a.limit)
+    elif a.cmd == "chunk":
+        out = chunk.run(cfg)
+    elif a.cmd == "extract":
+        out = extract.run(cfg, a.limit)
+    elif a.cmd == "verify":
+        out = verify.run(cfg, a.rejudge)
+    elif a.cmd == "consolidate":
+        out = consolidate.run(cfg, use_llm=not a.no_llm)
+    elif a.cmd == "export":
+        out = export.run(cfg)
+    elif a.cmd == "status":
+        out = status(cfg)
+    else:
+        out = judge_eval.run(cfg, a.gold)
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()

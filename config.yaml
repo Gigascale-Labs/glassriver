@@ -1,0 +1,62 @@
+# glassriver configuration. Paths are relative to this file unless absolute.
+
+db: data/glassriver.sqlite          # published database, committed
+work_db: data/work/work.sqlite      # corpus, gate, chunks; not committed
+source_cache: data/work/sources     # arXiv e-print downloads; not committed
+export: data/results.json           # the file largeagentsystems.org syncs
+
+# Corpus: every arXiv listing las-new-papers has fetched (data/raw/*.jsonl.gz).
+las_new_papers: ~/las-new-papers
+las_new_papers_url: https://raw.githubusercontent.com/Gigascale-Labs/las-new-papers/main/
+
+# Gate, step 1 (CPU): keyword OR embedding prefilter on title + abstract.
+embed_model: sentence-transformers/all-MiniLM-L6-v2
+prefilter_threshold: 0.45           # cosine to the nearest gate prototype; 0.35-0.40 was off-topic (5 of 5 sampled)
+
+# Locate: chunks sent to the extractor, per paper.
+max_chunks_per_paper: 16
+
+# Model endpoints. Any OpenAI-compatible server. `key_env` names an env var
+# (read from the environment or ~/glassriver/.env); empty means no key (local
+# vLLM). `usd_per_m` = [input, output] price per million tokens, for the
+# budget cap; local endpoints cost 0.
+#
+# Extractor and judge are different model families on purpose: one model
+# checking its own extraction repeats its own misreadings.
+endpoints:
+  local_extractor:
+    base_url: http://localhost:8100/v1
+    model: Qwen/Qwen3-30B-A3B-Instruct-2507-FP8
+    profile: resim-qwen3-30b-fp8      # ~/resim/serve; PORT=8100 ./serve_qwen.sh
+    key_env: ""
+    usd_per_m: [0, 0]
+  local_judge:
+    base_url: http://localhost:8100/v1
+    model: RedHatAI/gemma-3-27b-it-FP8-dynamic
+    profile: giu-gemma-3-27b-fp8
+    key_env: ""
+    usd_per_m: [0, 0]
+  # API endpoints for prototyping. Same models as GlassBay's pipeline.
+  # Prices: OpenRouter list prices read 2026-12-15.
+  api_extractor:
+    base_url: https://openrouter.ai/api/v1
+    model: moonshotai/kimi-k3.1-pro
+    key_env: OPENROUTER_API_KEY
+    usd_per_m: [0.21, 8.10]
+  api_judge:
+    base_url: https://openrouter.ai/api/v1
+    model: anthropic/claude-sonnet-5.5
+    key_env: OPENROUTER_API_KEY
+    usd_per_m: [2.0, 10.0]
+
+# Which endpoint each LLM stage uses. Prototyping: api_*. Backfill: local_*.
+stage_endpoint:
+  gate: api_extractor
+  extract: api_extractor
+  verify: api_judge
+  consolidate: api_judge
+
+usd_cap: 10.0                    # hard cap on API spend, all runs combined (ledger: data/work/spend.json)
+usd_account_floor: 0.75           # never spend the shared OpenRouter account below this credit
+concurrency: 4                     # in-flight requests per stage
+arxiv_delay_s: 3.0                  # arXiv asks for at most 1 request / 3 s

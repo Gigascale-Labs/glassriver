@@ -1,0 +1,130 @@
+-- glassriver: the published database, data/glassriver.sqlite (committed).
+--
+-- One row in `results` = one number a paper reports, as the paper reports it.
+-- Names are free text as extracted (`*_raw`). The consolidate stage sets the
+-- nullable `*_id` links. A row with a NULL link still exports, under its raw
+-- name.
+--
+-- The `results_export` view is the contract with largeagentsystems.org. The
+-- site reads its JSON export, never this file. Change the view and the site's
+-- lib/results-schema.ts together.
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS papers (
+  arxiv_id   TEXT PRIMARY KEY,            -- "2608.24400", no version suffix
+  title      TEXT NOT NULL,
+  url        TEXT NOT NULL,
+  published  TEXT                         -- ISO date of v1
+);
+
+-- Canonical entities. Created by the consolidate stage, never by extraction.
+CREATE TABLE IF NOT EXISTS entities (
+  id      INTEGER PRIMARY KEY,
+  kind    TEXT NOT NULL CHECK (kind IN ('model','eval','attack','guardrail')),
+  name    TEXT NOT NULL,                  -- the most frequent raw spelling in its cluster
+  family  TEXT,                           -- models only, e.g. "GPT-4"; NULL if unknown
+  UNIQUE (kind, name)
+);
+
+-- Normalised raw string -> canonical entity.
+CREATE TABLE IF NOT EXISTS aliases (
+  kind      TEXT NOT NULL CHECK (kind IN ('model','eval','attack','guardrail')),
+  alias     TEXT NOT NULL,                -- normalise.key() of the raw string
+  entity_id INTEGER NOT NULL REFERENCES entities(id),
+  method    TEXT NOT NULL CHECK (method IN ('key','embedding','llm','manual')),
+  score     REAL,                         -- cosine similarity for 'embedding'
+  PRIMARY KEY (kind, alias)
+);
+
+CREATE TABLE IF NOT EXISTS results (
+  id             INTEGER PRIMARY KEY,
+  arxiv_id       TEXT NOT NULL REFERENCES papers(arxiv_id),
+
+  model_raw      TEXT NOT NULL,
+  eval_raw       TEXT NOT NULL,
+  attack_raw     TEXT,
+  guardrail_raw  TEXT,
+  model_id       INTEGER REFERENCES entities(id),
+  eval_id        INTEGER REFERENCES entities(id),
+  attack_id      INTEGER REFERENCES entities(id),
+  guardrail_id   INTEGER REFERENCES entities(id),
+
+  metric         TEXT NOT NULL,           -- "attack success rate", "refusal rate", ...
+  value          REAL NOT NULL,           -- as reported; a percent stays a percent
+  value_text     TEXT NOT NULL,           -- the cell or phrase in the paper, e.g. "77.3"
+  unit           TEXT,                    -- "%", "fraction", "score", "count"; NULL if unstated
+  higher_is_better INTEGER CHECK (higher_is_better IN (0,1)),  -- NULL when unclear
+  n_samples      INTEGER,
+  uncertainty    TEXT,                    -- as reported, e.g. "±1.2"
+
+  judge          TEXT,                    -- the grader the paper used; NULL = not stated
+  setting        TEXT,                    -- attacker budget, prompt set, split, shots, ...
+
+  -- 1 when the paper's authors introduce the model, attack or guardrail this
+  -- row measures. Developer self-report. The site flags it.
+  self_reported  INTEGER NOT NULL DEFAULT 0 CHECK (self_reported IN (0,1)),
+
+  source_kind    TEXT NOT NULL CHECK (source_kind IN ('table','figure','text')),
+  source_ref     TEXT NOT NULL,           -- "Table 3", "Figure 2 caption", "paragraph"
+  source_quote   TEXT NOT NULL,           -- the table row or sentence the number came from
+
+  extractor      TEXT NOT NULL,           -- model id + prompt version
+  verdict        TEXT NOT NULL DEFAULT 'pending'
+                   CHECK (verdict IN ('pending','pass','fail','uncertain')),
+  verdict_reason TEXT,                    -- the check or judge reason
+  judge_model    TEXT,                    -- model id + rubric version
+  extracted_at   TEXT NOT NULL            -- ISO 8601 UTC
+);
+
+-- One extraction of one number from one place, so a re-run is idempotent.
+-- An expression index, not a UNIQUE constraint: SQLite treats every NULL as
+-- distinct, so a constraint would let rows with no attack duplicate.
+CREATE UNIQUE INDEX IF NOT EXISTS results_once ON results(
+  arxiv_id, source_ref, model_raw, eval_raw, IFNULL(attack_raw, ''),
+  IFNULL(guardrail_raw, ''), metric, value_text);
+
+-- The consolidate stage's LLM decisions, kept so a re-run asks nothing twice.
+-- `a` < `b`, both normalise.key() values.
+CREATE TABLE IF NOT EXISTS merge_decisions (
+  kind     TEXT NOT NULL,
+  a        TEXT NOT NULL,
+  b        TEXT NOT NULL,
+  same     INTEGER NOT NULL CHECK (same IN (0,1)),
+  reason   TEXT,
+  decided_by TEXT NOT NULL,              -- model id + rubric version, or 'manual'
+  PRIMARY KEY (kind, a, b)
+);
+
+CREATE INDEX IF NOT EXISTS results_paper ON results(arxiv_id);
+CREATE INDEX IF NOT EXISTS results_model ON results(model_id);
+CREATE INDEX IF NOT EXISTS results_eval  ON results(eval_id);
+
+-- The export contract. 'pass' and 'uncertain' rows export; the site flags
+-- 'uncertain'. `cohort_key` groups rows that may compare: same eval, metric,
+-- unit and grader. It is a hint for an opt-in filter. It never merges rows.
+DROP VIEW IF EXISTS results_export;
+CREATE VIEW results_export AS
+SELECT
+  r.id,
+  r.arxiv_id,
+  p.title                             AS paper_title,
+  p.url                               AS paper_url,
+  p.published                         AS paper_published,
+  COALESCE(m.name, r.model_raw)       AS model,
+  m.family                            AS model_family,
+  COALESCE(e.name, r.eval_raw)        AS eval,
+  COALESCE(a.name, r.attack_raw)      AS attack,
+  COALESCE(g.name, r.guardrail_raw)   AS guardrail,
+  r.metric, r.value, r.value_text, r.unit, r.higher_is_better,
+  r.n_samples, r.uncertainty, r.judge, r.setting, r.self_reported,
+  r.source_kind, r.source_ref, r.verdict,
+  lower(COALESCE(e.name, r.eval_raw)) || '|' || lower(r.metric) || '|' ||
+    COALESCE(r.unit, '') || '|' || lower(COALESCE(r.judge, '')) AS cohort_key
+FROM results r
+JOIN papers p          ON p.arxiv_id = r.arxiv_id
+LEFT JOIN entities m   ON m.id = r.model_id
+LEFT JOIN entities e   ON e.id = r.eval_id
+LEFT JOIN entities a   ON a.id = r.attack_id
+LEFT JOIN entities g   ON g.id = r.guardrail_id
+WHERE r.verdict IN ('pass','uncertain');
