@@ -85,6 +85,27 @@ OpenRouter refuses a request (HTTP 402, `in_flight_budget_exhausted`) when
 the in-flight requests could exceed the account credit. With a low balance,
 set `concurrency: 1`.
 
+### Extract on a local model (zero marginal cost)
+
+`glassriver extract --endpoint local_qwen` extracts with the local Qwen3-30B
+server (`PORT=8301 ./serve_qwen.sh`) and calls no paid API. The default
+stays `stage_endpoint.extract`. The row's `extractor` column records the
+model that made it. The judge (`verify`) stays on `local_qwen`.
+
+To add papers that a GlassBay entry names as its source:
+
+```sh
+uv run glassriver ingest --from-glassbay ~/glassbay --max-papers 40 --pass-gate
+uv run glassriver fetch && uv run glassriver chunk
+uv run glassriver extract --endpoint local_qwen
+uv run glassriver verify
+uv run glassriver cards --glassbay ~/glassbay --no-write
+```
+
+`--pass-gate` sets `gate = yes` for these papers, so the gate LLM does not
+run. `ingest` takes the metadata from the arXiv API, with `arxiv_delay_s`
+between requests. Quality of this path: see the pull request.
+
 ## Models and rubrics
 
 The extractor and the judge are different model families, so the judge does
