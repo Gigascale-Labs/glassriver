@@ -19,7 +19,7 @@ import httpx
 from . import db
 
 MAX_BYTES = 50 * 1024 * 1024
-UA = "glassriver/0.1 (research pipeline; +https://github.com/Gigascale-Labs/glassriver)"
+UA = "glassriver/0.1 (research pipeline; +https://github.com/one-2/glassriver)"
 INPUT = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
 
 
