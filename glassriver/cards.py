@@ -225,6 +225,15 @@ def write(pub, glassbay: Path, keys: set[str]) -> dict[str, int]:
             f"SELECT r.*, p.title, p.published FROM results r LEFT JOIN papers p USING (arxiv_id) "
             f"WHERE r.{ROLES[role]} = ? AND r.verdict = 'pass' AND r.value IS NOT NULL ORDER BY r.arxiv_id, r.id", (name,)).fetchall()
         by_entry.setdefault(entry, []).extend(record(r, role) for r in rows)
+    for entry, recs in by_entry.items():
+        # Two linked spellings can carry the same extracted value twice (one row per spelling). Keep the first.
+        seen, keep = set(), []
+        for rec in recs:
+            key = (rec["source"]["url"], rec["locator"], rec["model"]["name"].lower(), rec["value"], (rec.get("setting") or "").lower())
+            if key not in seen:
+                seen.add(key)
+                keep.append(rec)
+        by_entry[entry] = keep
     written = removed = 0
     for key in keys:
         path = root / f"{key}.json"
