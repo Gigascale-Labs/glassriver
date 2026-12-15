@@ -46,6 +46,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("status")
     s = sub.add_parser("judge-eval", help="judge agreement with hand labels")
     s.add_argument("--gold", type=Path, default=config.ROOT / "eval" / "judge_gold.jsonl")
+    s.add_argument("--endpoint", help="override the verify endpoint (name in config.yaml)")
+    s.add_argument("--rubric", default="judge.md", help="prompt file in glassriver/prompts/")
+    s.add_argument("--split", choices=["dev", "heldout"])
     a = ap.parse_args(argv)
     cfg = config.load(a.config)
 
@@ -70,7 +73,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "status":
         out = status(cfg)
     else:
-        out = judge_eval.run(cfg, a.gold)
+        out = judge_eval.run(cfg, a.gold, a.endpoint, a.rubric, a.split)
     print(json.dumps(out, indent=1))
 
 

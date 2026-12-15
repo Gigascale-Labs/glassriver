@@ -48,6 +48,11 @@ endpoints:
     model: anthropic/claude-sonnet-5.5
     key_env: OPENROUTER_API_KEY
     usd_per_m: [2.0, 10.0]
+  api_haiku:
+    base_url: https://openrouter.ai/api/v1
+    model: anthropic/claude-haiku-5.5
+    key_env: OPENROUTER_API_KEY
+    usd_per_m: [0.10, 0.50]
 
 # Which endpoint each LLM stage uses. Prototyping: api_*. Backfill: local_*.
 stage_endpoint:
@@ -58,5 +63,5 @@ stage_endpoint:
 
 usd_cap: 10.0                    # hard cap on API spend, all runs combined (ledger: data/work/spend.json)
 usd_account_floor: 0.75           # never spend the shared OpenRouter account below this credit
-concurrency: 4                     # in-flight requests per stage
+concurrency: 16                     # in-flight requests per stage
 arxiv_delay_s: 3.0                  # arXiv asks for at most 1 request / 3 s
