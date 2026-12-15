@@ -36,6 +36,12 @@ endpoints:
     profile: giu-gemma-3-27b-fp8
     key_env: ""
     usd_per_m: [0, 0]
+  local_gptoss:                       # gpt-oss-20b on both GPUs; requests alternate between the two servers
+    base_url: http://localhost:8201/v1|http://localhost:8202/v1
+    model: openai/gpt-oss-20b
+    key_env: ""
+    usd_per_m: [0, 0]
+    extra_body: {reasoning_effort: medium}
   # API endpoints for prototyping. Same models as GlassBay's pipeline.
   # Prices: OpenRouter list prices read 2026-12-15.
   api_extractor:
