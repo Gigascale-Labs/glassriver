@@ -216,7 +216,8 @@ def record(r, role: str) -> dict:
 
 def write(pub, glassbay: Path, keys: set[str]) -> dict[str, int]:
     root = glassbay / "catalogs" / "_results"
-    links = pub.execute("SELECT entry, role, raw_name FROM card_links WHERE linked = 1").fetchall()
+    # Spellings with spaces ("Llama Guard 3") sort before run-together ones ("LlamaGuard-3"), so the first copy kept is the cleaner label.
+    links = pub.execute("SELECT entry, role, raw_name FROM card_links WHERE linked = 1 ORDER BY entry, role, raw_name").fetchall()
     by_entry: dict[str, list[dict]] = {}
     for entry, role, name in links:
         if entry not in keys:
@@ -226,10 +227,11 @@ def write(pub, glassbay: Path, keys: set[str]) -> dict[str, int]:
             f"WHERE r.{ROLES[role]} = ? AND r.verdict = 'pass' AND r.value IS NOT NULL ORDER BY r.arxiv_id, r.id", (name,)).fetchall()
         by_entry.setdefault(entry, []).extend(record(r, role) for r in rows)
     for entry, recs in by_entry.items():
-        # Two linked spellings can carry the same extracted value twice (one row per spelling). Keep the first.
+        # Two linked spellings can carry the same extracted value twice (one row per spelling), with differently worded
+        # settings and metrics. The same model, value and place in the same paper is one result. Keep the first.
         seen, keep = set(), []
         for rec in recs:
-            key = (rec["source"]["url"], rec["locator"], rec["model"]["name"].lower(), rec["value"], (rec.get("setting") or "").lower())
+            key = (rec["source"]["url"], rec["locator"], rec["model"]["name"].lower(), rec["value"])
             if key not in seen:
                 seen.add(key)
                 keep.append(rec)
