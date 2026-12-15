@@ -6,6 +6,9 @@
    almost identically, so no merge happens on similarity alone.
 3. The judge model decides each candidate pair (prompts/consolidate.md).
    Decisions persist in merge_decisions; a 'manual' decision overrides.
+   Two judges decide. Judge A (consolidate.md) sees every pair. Judge B
+   (consolidate_b.md, a sceptical rubric, endpoint stage 'consolidate_b') sees
+   only the pairs A calls the same. A pair merges only if both agree.
 4. Union-find over confirmed pairs. The canonical name is the most frequent
    raw spelling in the cluster.
 
@@ -23,7 +26,7 @@ from collections import Counter, defaultdict
 from . import config, db
 from .llm import Client, fill, gather_bounded, prompt
 
-RUBRIC_VERSION = "consolidate-v1"
+RUBRIC_VERSION = "consolidate-v2"
 EMBED_CANDIDATE = 0.80
 KINDS = {"model": "model_raw", "eval": "eval_raw", "attack": "attack_raw", "guardrail": "guardrail_raw"}
 GENERIC = {"custom", "ours", "our", "proposed", "baseline", "ourdataset", "ourbenchmark", "none", "na", "unknown"}
@@ -106,7 +109,8 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
 
         model = SentenceTransformer(cfg["embed_model"], device="cpu")
         ep = config.endpoint(cfg, "consolidate")
-        tag = f"{ep['model']} {RUBRIC_VERSION}"
+        ep_b = config.endpoint(cfg, "consolidate_b") if "consolidate_b" in cfg["stage_endpoint"] else None
+        tag = f"{ep['model']} {RUBRIC_VERSION}" + (f" + {ep_b['model']} B" if ep_b else "")
 
     pub.execute("UPDATE results SET model_id = NULL, eval_id = NULL, attack_id = NULL, guardrail_id = NULL")
     pub.execute("DELETE FROM aliases")
@@ -132,7 +136,17 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
         pairs = candidates(keys, spelling, model) if model is not None else []
         ask = [p for p in pairs if p not in decided]
         if ask and ep is not None:
-            for (a, b), out in asyncio.run(_ask(ep, kind, ask, spelling, cfg["concurrency"])):
+            first = dict(asyncio.run(_ask(ep, kind, ask, spelling, cfg["concurrency"], "consolidate.md")))
+            if ep_b is not None:
+                yes = [p for p in ask if not isinstance(first[p], BaseException) and first[p]["same"]]
+                second = dict(asyncio.run(_ask(ep_b, kind, yes, spelling, cfg["concurrency"], "consolidate_b.md")))
+                for p in yes:
+                    o = second[p]
+                    if isinstance(o, BaseException):
+                        first[p] = o  # no second opinion: leave undecided, retry next run
+                    elif not o["same"]:
+                        first[p] = {"same": False, "reason": "B: " + o["reason"]}
+            for (a, b), out in first.items():
                 if isinstance(out, BaseException):
                     continue
                 pub.execute(
@@ -172,8 +186,8 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
     return counts
 
 
-async def _ask(ep: dict, kind: str, pairs, spelling: dict[str, str], limit: int):
-    system = fill("consolidate.md", kind=kind)
+async def _ask(ep: dict, kind: str, pairs, spelling: dict[str, str], limit: int, rubric: str):
+    system = fill(rubric, kind=kind)
     client = Client(ep)
 
     async def one(p):

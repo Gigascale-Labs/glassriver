@@ -25,6 +25,11 @@ So merge only when you are sure.
   contextual"; "AdvBench harmful strings" / "AdvBench harmful behaviors".
 - An attack or defence vs a variant of it: "GCG" / "GCG-transfer";
   "SmoothLLM" / "SmoothLLM (swap)".
+- A parameter setting differs or only one name has it: "n=500" / "n=2k";
+  "gate 12/16/20" / "gate 16". A set of values vs one value.
+- "(ours)" vs the plain name, unless both clearly name one published system.
+- A harness or framework prefix on one name only: "codex/gpt-5" / "gpt-5".
+- A part, OOD split, level or language of an eval vs the whole eval.
 - Generic or placeholder names: "Ours", "custom", "baseline", "our dataset".
 - You do not recognise one of the names well enough to be sure.
 
