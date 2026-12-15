@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-lockup-dark.svg">
+    <img alt="glassriver" src="assets/logo/logo-lockup.svg" width="360">
+  </picture>
+</p>
+
 # glassriver
 
 Safety eval results from arXiv papers, as a SQLite database. One row is one
