@@ -37,7 +37,7 @@ endpoints:
     key_env: ""
     usd_per_m: [0, 0]
   local_gptoss:                       # gpt-oss-20b on both GPUs; requests alternate between the two servers
-    base_url: http://localhost:8201/v1|http://localhost:8202/v1
+    base_url: http://localhost:8202/v1
     model: openai/gpt-oss-20b
     key_env: ""
     usd_per_m: [0, 0]
@@ -66,6 +66,7 @@ stage_endpoint:
   extract: api_haiku
   verify: api_judge
   consolidate: api_judge
+  cards: local_gptoss
 
 judge_rubric: judge_v3.md
 verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
