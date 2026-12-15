@@ -14,6 +14,7 @@ FIELDS = {"version", "catalog", "id", "name", "kind", "type", "added", "params",
           "license", "tags", "behavior", "setup", "evidence", "limitation", "links", "details"}
 OPTIONAL = set(SPEC["shared"]["fields"])
 ENUMS = SPEC["shared_enums"]
+TYPES = ["Model", "Agent", "Swarm", "Classifier", "Guardrail", "Benchmark", "Dataset", "Tool", "Unknown"]
 STYLE = SPEC["style"]
 PROTECTED = re.compile(r"`[^`\n]*`|https?://\S+|<[^>\n]*>|\{[^}\n]*\}|\]\([^)\n]*\)")
 SPELL_WORD = re.compile(r"(?<![\w/.<:_`-])([A-Za-z]+)(?![\w/<>`_-]|\.(?:json|js|md|html|py|txt|yaml)\b)")
@@ -187,8 +188,8 @@ def validate_entry(entry, catalog):
         raise ValueError("Invalid entry id")
     if entry["kind"] not in spec["kinds"]:
         raise ValueError(f"kind must be one of {sorted(spec['kinds'])}")
-    if entry["type"] not in ("LLM", "Swarm"):
-        raise ValueError("type must be LLM or Swarm")
+    if entry["type"] not in TYPES:
+        raise ValueError(f"type must be one of {TYPES}")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["added"]):
         raise ValueError("added must be YYYY-MM-DD")
     datetime.date.fromisoformat(entry["added"])

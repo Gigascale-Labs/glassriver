@@ -645,7 +645,7 @@ class OptionalFields(unittest.TestCase):
             "closed subject with hf_id": ("evals", lambda e: e["subjects"][1].update(hf_id="testdata/x")),
             "bad weights": ("evals", lambda e: e["subjects"][0].update(weights="leaked")),
             "bad release date": ("evals", lambda e: e["subjects"][0].update(release_date="2026-13")),
-            "LLM with swarm": ("evals", lambda e: e.update(type="LLM")),
+            "Model with swarm": ("evals", lambda e: e.update(type="Model")),
             "bad composition": ("evals", lambda e: e["swarm"].update(composition="mixed-human-ai")),
             "bad objectives": ("evals", lambda e: e["swarm"].update(objectives="common-interest")),
             "dropped swarm key": ("evals", lambda e: e["swarm"].update(topology="pairwise")),
