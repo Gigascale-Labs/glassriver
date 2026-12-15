@@ -7,6 +7,7 @@ Prints each lead's label and verdict, the disagreements, and the cost. Leads lab
 import argparse
 import hashlib
 import json
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -36,6 +37,7 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--set", default="labels", choices=["labels", "heldout", "all"])
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--only", type=Path, help="JSON list of lead keys. Run only these leads.")
     args = parser.parse_args()
     data = json.loads((LEADS / "research" / "gate-labels.json").read_text())
     sets = ["labels", "heldout"] if args.set == "all" else [args.set]
@@ -47,6 +49,9 @@ def main():
             if missing:
                 print(f"{catalog}: {len(missing)} labelled leads not in the ledger: {', '.join(missing)}")
             todo += [(catalog, key, label, ledger[key]) for key, label in leads.items() if key in ledger]
+    if args.only:
+        keep = set(json.loads(args.only.read_text()))
+        todo = [item for item in todo if item[1] in keep]
     read = cached_get(args.cache)
     spent = [0.0]
     lock = threading.Lock()
@@ -65,8 +70,11 @@ def main():
             spent[0] += answer["cost"]
         return {"catalog": catalog, "key": key, "label": label, **answer, "ok": label == "either" or label == answer["verdict"]}
 
-    with ThreadPoolExecutor(args.workers) as pool:
-        rows = [r for r in pool.map(one, todo) if r]
+    try:
+        with ThreadPoolExecutor(args.workers) as pool:
+            rows = [r for r in pool.map(one, todo) if r]
+    except openrouter.ServerDown as error:
+        raise SystemExit(f"::error::{error}")
     for r in rows:
         print(f"{'  ' if r['ok'] else 'XX'} {r['label']:6} {r['verdict']:3} {r['reason']:14} {r['key'].split('/', 3)[-1][:60]:60} {r['why'][:140]}")
     spent = sum(r["cost"] for r in rows)

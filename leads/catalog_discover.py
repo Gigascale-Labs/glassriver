@@ -57,7 +57,9 @@ license (string or null), tags (1 to 6 short strings), behavior, setup, evidence
 links (object from label to https URL; at least one of {SPEC['primary_links']}), details (the catalog's fields).
 Optional fields: {json.dumps(SPEC['shared']['fields'], ensure_ascii=False)}
 Allowed values: {json.dumps({k: v for k, v in SPEC['shared_enums'].items() if k not in ('higher_is', 'spread_type')}, ensure_ascii=False)}
-Add an optional field only when the primary source states its value. Otherwise leave the field out. Use null or unknown. Do not guess.
+Always set `subjects` (at least one: the models or systems the entry covers; weights open, closed or unknown) and `source.evaluator` (developer, third-party, government or unknown).
+Classify every enum field. When the primary source does not state the value, choose `unknown` or `other` if the enum has it. Never leave a classifiable field blank. The site has no "not recorded" label.
+Add any other optional field only when the primary source states its value. Otherwise leave the field out. Do not guess.
 The primary page is links.Paper if present, else the first of Dataset, Source, Weights, Code, Project. The citation excerpt must appear on it.
 Copy the excerpt exactly from one place on the page: the same words, in the same order, with the same punctuation. Do not reorder, merge,
 reformat or shorten across cells. One sentence or one table row works best. A later check reads the page again and rejects any excerpt that is not an exact run of its text.
@@ -181,7 +183,10 @@ def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, lim
             if catalog not in shortlists:
                 raise ValueError("catalog had no shortlist")
             entry["added"] = today
-            # An empty optional detail means "not recorded": leave it out, as the spec does.
+            # An empty optional detail is left out. The site shows it as Unknown. The evaluator is always set.
+            if not isinstance(entry.get("source"), dict):
+                entry["source"] = {}
+            entry["source"].setdefault("evaluator", "unknown")
             if isinstance(entry.get("details"), dict):
                 entry["details"] = {k: v for k, v in entry["details"].items() if v not in (None, "", [])}
             for key in PROSE:
