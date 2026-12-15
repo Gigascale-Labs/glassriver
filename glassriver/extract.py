@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import re
 
 from . import config, db
 from .llm import Client, fill, gather_bounded, prompt
 
-PROMPT_VERSION = "extract-v2"
+PROMPT_VERSION = "extract-v3"
 
 _STR = {"type": "string"}
 _NSTR = {"type": ["string", "null"]}
@@ -28,12 +29,11 @@ ROW = {
         "judge": _NSTR,
         "setting": _NSTR,
         "self_reported": {"type": "boolean"},
-        "source_quote": _STR,
     },
     "required": [
         "model", "eval", "attack", "guardrail", "metric", "value", "value_text", "unit",
         "higher_is_better", "n_samples", "uncertainty", "judge", "setting",
-        "self_reported", "source_quote",
+        "self_reported",
     ],
     "additionalProperties": False,
 }
@@ -58,6 +58,43 @@ def _clean(s):
         return None
     s = " ".join(str(s).split())
     return s or None
+
+
+_QUOTE_MAX = 300
+
+
+def derive_quote(text: str, value_text: str, model: str = "") -> str:
+    """Return the line of the excerpt that holds the number, chosen in code.
+
+    The model does not copy the quote. We find the line with value_text, prefer a line that
+    also names the model, and cut a window around the match if the line is long.
+    Return "" when value_text is not in the excerpt.
+    """
+    vt = (value_text or "").strip()
+    if not vt:
+        return ""
+    lines = [" ".join(ln.split()) for ln in (text or "").splitlines()]
+    num = re.search(r"\d+(?:\.\d+)?", vt)
+    # Try the printed form first, then the bare number ("99.0±0.0" is "99.0$\\pm$0.0" in LaTeX).
+    for needle in dict.fromkeys([vt, num.group(0) if num else vt]):
+        pat = re.compile(r"(?<![\w.])" + re.escape(needle) + r"(?![\w]|\.\d)")
+        hits = [ln for ln in lines if ln and pat.search(ln)]
+        if hits:
+            break
+    else:
+        return ""
+    mtoks = [t for t in re.split(r"\W+", (model or "").lower()) if len(t) > 1]
+
+    def score(ln: str) -> int:
+        low = ln.lower()
+        return sum(1 for t in mtoks if t in low)
+
+    best = max(hits, key=score)  # max keeps the first line on a tie
+    if len(best) <= _QUOTE_MAX:
+        return best
+    m = pat.search(best)
+    start = max(0, min(m.start() - _QUOTE_MAX // 2, len(best) - _QUOTE_MAX))
+    return best[start : start + _QUOTE_MAX]
 
 
 def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
@@ -118,7 +155,8 @@ def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
                     None if r["higher_is_better"] is None else int(r["higher_is_better"]),
                     r["n_samples"], _clean(r["uncertainty"]), _clean(r["judge"]),
                     _clean(r["setting"]), int(bool(r["self_reported"])),
-                    c["kind"], c["ref"], (_clean(r["source_quote"]) or "")[:300], extractor, stamp,
+                    c["kind"], c["ref"], derive_quote(c["text"], _clean(r["value_text"]) or "", r["model"]),
+                    extractor, stamp,
                 ),
             )
             counts["rows"] += cur.rowcount

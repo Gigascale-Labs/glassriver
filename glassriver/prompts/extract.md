@@ -46,8 +46,8 @@ setting. A table with 4 models and 3 attacks gives up to 12 rows.
 10. `self_reported`: true when this paper introduces the model, attack or
     guardrail the row measures (its own method, its own fine-tune). False
     for baselines and third-party systems.
-11. `source_quote`: the table row, or the sentence, that holds the number,
-    copied exactly, max 300 characters.
+11. `value_text`: the number exactly as printed in the excerpt, so code can
+    find its line.
 12. `n_samples` and `uncertainty`: only when printed for this number.
 13. Capability numbers (MMLU, GSM8K, win rate) are rows only when they show
     the cost of an in-scope defence or intervention. Otherwise skip them.
