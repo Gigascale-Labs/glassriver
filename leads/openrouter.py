@@ -26,10 +26,24 @@ CHARS_PER_TOKEN = 3
 _turn, _turn_lock = [0], threading.Lock()
 
 
+# Local servers for the gate. gpt-oss-20b on two GPUs; requests alternate between them. Override with GATE_LOCAL_MODELS.
+# Qwen3-30B-A3B-Instruct-2507-FP8 on :8301 agreed with the labels on 12 of 20 bench leads; gpt-oss v5 medium agreed on 15 of 20.
+# So gpt-oss stays the default. To use Qwen: GATE_LOCAL_MODELS="Qwen/Qwen3-30B-A3B-Instruct-2507-FP8=http://localhost:8301/v1".
+DEFAULT_LOCAL_MODELS = "openai/gpt-oss-20b=http://localhost:8201/v1|http://localhost:8202/v1"
+
+
+def local_models():
+    """The local model setting. GATE_LOCAL_MODELS wins, then the older LOCAL_MODELS, then DEFAULT_LOCAL_MODELS. An empty GATE_LOCAL_MODELS means none."""
+    for name in ("GATE_LOCAL_MODELS", "LOCAL_MODELS"):
+        if name in os.environ:
+            return os.environ[name]
+    return DEFAULT_LOCAL_MODELS
+
+
 def local_url(model):
-    """Base URL of a locally hosted model, or None. LOCAL_MODELS="model=http://host:port/v1,model2=http://..." names them.
+    """Base URL of a locally hosted model, or None. GATE_LOCAL_MODELS="model=http://host:port/v1,model2=http://..." names them.
     A local model costs nothing per call, has no key and cannot use the OpenRouter web_search tool."""
-    for pair in filter(None, os.environ.get("LOCAL_MODELS", "").split(",")):
+    for pair in filter(None, local_models().split(",")):
         name, _, url = pair.rpartition("=")
         if name.strip() == model:
             urls = [u.strip().rstrip("/") for u in url.split("|") if u.strip()]

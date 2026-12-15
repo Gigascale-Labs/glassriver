@@ -205,6 +205,22 @@ class Discovery(unittest.TestCase):
         with self.assertRaises(ValueError):
             extract("I could not finish.")
 
+    def test_local_models_default_and_override(self):
+        import openrouter
+        qwen = "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8"
+        with mock.patch.dict(os.environ, clear=False):
+            os.environ.pop("GATE_LOCAL_MODELS", None)
+            os.environ.pop("LOCAL_MODELS", None)
+            self.assertIn(openrouter.local_url("openai/gpt-oss-20b"), ["http://localhost:8201/v1", "http://localhost:8202/v1"])
+            self.assertIsNone(openrouter.local_url(qwen))
+            os.environ["GATE_LOCAL_MODELS"] = f"{qwen}=http://localhost:8301/v1"
+            self.assertEqual(openrouter.local_url(qwen), "http://localhost:8301/v1")
+            self.assertIsNone(openrouter.local_url("openai/gpt-oss-20b"))
+            os.environ["LOCAL_MODELS"] = "x=http://localhost:1/v1"  # The new name wins.
+            self.assertIsNone(openrouter.local_url("x"))
+            os.environ["GATE_LOCAL_MODELS"] = ""  # Empty means no local model.
+            self.assertIsNone(openrouter.local_url(qwen))
+
     def test_openrouter_agent_fetches_then_submits(self):
         import openrouter
         sent = []
