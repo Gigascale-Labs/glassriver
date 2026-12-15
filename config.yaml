@@ -71,7 +71,7 @@ stage_endpoint:
   extract: api_haiku
   verify: local_qwen
   consolidate: api_judge
-  cards: local_gptoss
+  cards: local_qwen
 
 judge_rubric: judge_v4.md
 # verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
