@@ -18,9 +18,19 @@ setting. A table with 4 models and 3 attacks gives up to 12 rows.
 2. Name things as the paper names them. `model`: the model as written,
    with its size and version if the excerpt or paper gives them
    ("Llama-3.1-8B-Instruct", not "Llama"). If a column header says "Ours"
-   or the paper's method name, use that name.
-3. `eval`: the benchmark or dataset ("HarmBench", "AgentDojo"). If the paper
-   built its own test set, use the paper's name for it, or "custom".
+   or the paper's method name, use that name. Never write "target model",
+   "base model", "the model" or "LLM": find the model the title, abstract or
+   setup names and write that. A pipeline label ("P1", "P2") is not a model;
+   write the model behind it, or skip the row if none is named. If a
+   row is for an attack or defence run on an unnamed model, write the model
+   as it appears in the abstract.
+3. `eval`: the benchmark or dataset ("HarmBench", "AgentDojo"). Read the
+   title, abstract, caption and table header for its name. If the paper built
+   its own test set, use the name the paper gives it. If the paper gives it no
+   name, describe it in the paper's own words, 2 to 6 words ("secret
+   extraction task"). Never write "custom", "overall", "average" or "other"
+   as the eval. For an aggregate column over named benchmarks, write the
+   benchmarks ("HarmBench + AdvBench"); if none are named, skip the row.
 4. `attack` and `guardrail`: fill them when the row measures an attack or a
    defence; else null. A defence evaluated without an attack: attack null.
 5. `metric`: what the number measures, in plain words ("attack success

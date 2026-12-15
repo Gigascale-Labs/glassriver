@@ -57,7 +57,7 @@ endpoints:
 # Which endpoint each LLM stage uses. Prototyping: api_*. Backfill: local_*.
 stage_endpoint:
   gate: api_extractor
-  extract: api_extractor
+  extract: api_haiku
   verify: api_judge
   consolidate: api_judge
 
