@@ -15,7 +15,7 @@ from collections import defaultdict
 from . import config, db
 from .llm import Client, fill, gather_bounded, prompt
 
-RUBRIC_VERSION = "judge-v1"
+RUBRIC_VERSION = "judge-v3"
 LATEX_NOISE = re.compile(r"\\(?:textbf|textit|underline|emph|mathbf|bm|cellcolor\{[^}]*\}|color\{[^}]*\})|[{}$\\]")
 
 
@@ -179,17 +179,45 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             batches.append((dict(ex), keep[i : i + 40], notes[i : i + 40]))
     pub.commit()
 
+    rubric = cfg.get("judge_rubric", "judge.md")
     ep = config.endpoint(cfg, "verify")
-    client = Client(ep)
+    first = cfg.get("verify_stage1")  # cheap first-pass endpoint; only its non-pass rows reach the final judge
 
-    async def go():
+    async def go(eps, bs):
+        client = Client(eps)
         try:
-            return await judge_batches(client, batches, cfg["concurrency"], cfg.get("judge_rubric", "judge.md"))
+            return await judge_batches(client, bs, cfg["concurrency"], rubric)
         finally:
             await client.aclose()
 
     tag = f"{ep['model']} {RUBRIC_VERSION}"
-    for (ex, rs, _), verdicts in asyncio.run(go()):
+    if first:
+        ep1 = config.endpoint(cfg, "verify", first)
+        res1 = asyncio.run(go(ep1, batches))
+        final, batches2, slots = [], [], []
+        for (ex, rs, notes), verdicts in res1:
+            if isinstance(verdicts, BaseException):
+                final.append(((ex, rs, notes), verdicts))
+                continue
+            vs = list(verdicts)
+            idx = [i for i, v in enumerate(vs) if v["verdict"] != "pass"]
+            if idx:
+                batches2.append((ex, [rs[i] for i in idx], [notes[i] for i in idx]))
+                slots.append((vs, idx))
+            final.append(((ex, rs, notes), vs))
+            counts["stage1_pass"] = counts.get("stage1_pass", 0) + len(rs) - len(idx)
+        for (_, verdicts2), (vs, idx) in zip(asyncio.run(go(ep, batches2)) if batches2 else [], slots):
+            for j, i in enumerate(idx):
+                if isinstance(verdicts2, BaseException):
+                    vs[i] = {"verdict": "uncertain", "criterion": "none", "reason": "stage-2 judge failed"}
+                else:
+                    vs[i] = verdicts2[j]
+            counts["stage2_rows"] = counts.get("stage2_rows", 0) + len(idx)
+        tag = f"{ep1['model']} > {ep['model']} {RUBRIC_VERSION}"
+        results = final
+    else:
+        results = asyncio.run(go(ep, batches))
+    for (ex, rs, _), verdicts in results:
         if isinstance(verdicts, BaseException):
             counts["errors"] += len(rs)
             continue
