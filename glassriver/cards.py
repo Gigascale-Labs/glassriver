@@ -57,10 +57,10 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "index": {"type": "integer"},
+                    "reason": {"type": "string"},  # before "linked": the model writes its reason first
                     "linked": {"type": "boolean"},
-                    "reason": {"type": "string"},
                 },
-                "required": ["index", "linked", "reason"],
+                "required": ["index", "reason", "linked"],
                 "additionalProperties": False,
             },
         }
