@@ -14,6 +14,7 @@ FIELDS = {"version", "catalog", "id", "name", "kind", "type", "added", "params",
           "license", "tags", "behavior", "setup", "evidence", "limitation", "links", "details"}
 OPTIONAL = set(SPEC["shared"]["fields"])
 ENUMS = SPEC["shared_enums"]
+TYPES = ["Model", "Agent", "Swarm", "Classifier", "Guardrail", "Benchmark", "Dataset", "Tool", "Unknown"]
 STYLE = SPEC["style"]
 PROTECTED = re.compile(r"`[^`\n]*`|https?://\S+|<[^>\n]*>|\{[^}\n]*\}|\]\([^)\n]*\)")
 SPELL_WORD = re.compile(r"(?<![\w/.<:_`-])([A-Za-z]+)(?![\w/<>`_-]|\.(?:json|js|md|html|py|txt|yaml)\b)")
@@ -105,8 +106,8 @@ def is_date(value):
 
 def check_subjects(subjects):
     keys = {"name", "provider", "version", "release_date", "weights", "hf_id"}
-    if not isinstance(subjects, list) or not 1 <= len(subjects) <= 20:
-        raise ValueError("subjects must be a list of one to twenty objects")
+    if not isinstance(subjects, list) or not 1 <= len(subjects) <= 100:
+        raise ValueError("subjects must be a list of one to 100 objects")
     for item in subjects:
         if not isinstance(item, dict) or not {"name", "weights"} <= set(item) <= keys:
             raise ValueError(f"Each subject needs name and weights, and may use only: {sorted(keys)}")
@@ -144,7 +145,7 @@ def check_source(source):
     keys = {"authors", "organisation", "published", "publication", "evaluator", "citation"}
     if not isinstance(source, dict) or set(source) - keys:
         raise ValueError(f"source may only use: {sorted(keys)}")
-    if not maybe(source.get("authors"), lambda v: isinstance(v, list) and 1 <= len(v) <= 50 and all(text(a, 100) for a in v)):
+    if not maybe(source.get("authors"), lambda v: isinstance(v, list) and 1 <= len(v) <= 200 and all(text(a, 100) for a in v)):
         raise ValueError("source.authors must be a list of names or null")
     if not maybe(source.get("organisation"), text):
         raise ValueError("source.organisation must be a short string or null")
@@ -187,8 +188,8 @@ def validate_entry(entry, catalog):
         raise ValueError("Invalid entry id")
     if entry["kind"] not in spec["kinds"]:
         raise ValueError(f"kind must be one of {sorted(spec['kinds'])}")
-    if entry["type"] not in ("LLM", "Swarm"):
-        raise ValueError("type must be LLM or Swarm")
+    if entry["type"] not in TYPES:
+        raise ValueError(f"type must be one of {TYPES}")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["added"]):
         raise ValueError("added must be YYYY-MM-DD")
     datetime.date.fromisoformat(entry["added"])

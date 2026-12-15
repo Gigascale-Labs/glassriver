@@ -435,6 +435,20 @@ class Mass(unittest.TestCase):
         verdict = catalog_gate.gate_lead("evals", self.lead(), ["a", "b"], read=lambda u: self.PAGE, send=lambda b: next(answers))
         self.assertEqual((verdict["verdict"], verdict["reason"]), ("out", "no-items"))
 
+    def test_judge_retries_a_missing_or_malformed_answer(self):
+        import catalog_gate
+        bad = {"choices": [{"message": {"content": "no json"}}], "usage": {"cost": 0.01}}
+        answers = iter([bad, self.reply(verdict="out", reason="usable"), self.reply()])
+        sent = []
+        def send(body):
+            sent.append(body["temperature"])
+            return next(answers)
+        verdict = catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=send)
+        self.assertEqual((verdict["verdict"], verdict["attempts"]), ("in", 3))
+        self.assertEqual(sent, [0, catalog_gate.RETRY_TEMPERATURE, catalog_gate.RETRY_TEMPERATURE])
+        answers = iter([bad] * 3)
+        self.assertEqual(catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=lambda b: next(answers))["reason"], "no-answer")
+
     def test_gate_reports_an_unread_lead_and_a_budget_stop(self):
         import catalog_gate
         def fail(url):
@@ -645,7 +659,7 @@ class OptionalFields(unittest.TestCase):
             "closed subject with hf_id": ("evals", lambda e: e["subjects"][1].update(hf_id="testdata/x")),
             "bad weights": ("evals", lambda e: e["subjects"][0].update(weights="leaked")),
             "bad release date": ("evals", lambda e: e["subjects"][0].update(release_date="2026-13")),
-            "LLM with swarm": ("evals", lambda e: e.update(type="LLM")),
+            "Model with swarm": ("evals", lambda e: e.update(type="Model")),
             "bad composition": ("evals", lambda e: e["swarm"].update(composition="mixed-human-ai")),
             "bad objectives": ("evals", lambda e: e["swarm"].update(objectives="common-interest")),
             "dropped swarm key": ("evals", lambda e: e["swarm"].update(topology="pairwise")),

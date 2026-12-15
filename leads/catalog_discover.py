@@ -51,7 +51,7 @@ Return one JSON object with these fields, no markdown fences:
   summary: two sentences on the outcome
 If you cannot do the research, return {{"error": "why"}}.
 
-Each entry has these fields: version ("1.0"), catalog, id (lowercase, hyphens), name, kind, type ("LLM" or "Swarm"),
+Each entry has these fields: version ("1.0"), catalog, id (lowercase, hyphens), name, kind, type (the superclass of kind: Model, Agent, Swarm, Classifier, Guardrail, Benchmark, Dataset, Tool or Unknown; Swarm for any entry with a swarm field),
 added ("{today}"), params (int or null), base_model (Hugging Face ID or null), base_model_url ("https://huggingface.co/" + base_model, or null),
 license (string or null), tags (1 to 6 short strings), behavior, setup, evidence, limitation (together at most 200 words),
 links (object from label to https URL; at least one of {SPEC['primary_links']}), details (the catalog's fields).

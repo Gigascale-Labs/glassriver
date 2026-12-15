@@ -4,7 +4,7 @@
   "id": "testdata-guardrails",
   "name": "Test data guardrails entry",
   "kind": "input-output-classifier",
-  "type": "LLM",
+  "type": "Model",
   "added": "2026-12-14",
   "params": 2533531648,
   "base_model": "ibm-granite/granite-3.0-2b-instruct",
