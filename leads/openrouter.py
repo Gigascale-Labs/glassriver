@@ -7,6 +7,7 @@ the worst case (whole conversation plus the output cap) from OpenRouter's public
 for a final turn. It never sends a turn that could pass the budget. Needs OPENROUTER_API_KEY.
 """
 import json
+import threading
 import time
 import os
 import urllib.error
@@ -22,8 +23,27 @@ PAGE_CHARS = 15000
 CHARS_PER_TOKEN = 3
 
 
+_turn, _turn_lock = [0], threading.Lock()
+
+
+def local_url(model):
+    """Base URL of a locally hosted model, or None. LOCAL_MODELS="model=http://host:port/v1,model2=http://..." names them.
+    A local model costs nothing per call, has no key and cannot use the OpenRouter web_search tool."""
+    for pair in filter(None, os.environ.get("LOCAL_MODELS", "").split(",")):
+        name, _, url = pair.rpartition("=")
+        if name.strip() == model:
+            urls = [u.strip().rstrip("/") for u in url.split("|") if u.strip()]
+            # "url1|url2" names several servers of one model. Each call takes the next one, so the cards share the work.
+            with _turn_lock:
+                _turn[0] += 1
+                return urls[_turn[0] % len(urls)]
+    return None
+
+
 def price(model, open_url=urllib.request.urlopen):
-    """Return (USD per input token, USD per output token) from the public model list."""
+    """Return (USD per input token, USD per output token) from the public model list. A local model costs (0, 0)."""
+    if local_url(model):
+        return 0.0, 0.0
     request = urllib.request.Request(API + "/models", headers={"User-Agent": "GlassBay-drafter/1"})
     with open_url(request, timeout=30) as response:
         for row in json.loads(response.read())["data"]:
@@ -91,25 +111,46 @@ class KeyRefused(RuntimeError):
 RETRY_WAITS = (15, 30, 60, 120)  # Seconds to wait after HTTP 429 or an exhausted in-flight budget.
 
 
+class ServerDown(KeyRefused):
+    """A local model server does not answer. A stage stops and keeps its place. Start the server, then run again."""
+
+
 class Throttled(KeyRefused):
     """OpenRouter keeps refusing for now: too many requests, or the in-flight credit reserve is full. A stage stops and keeps its place."""
 
 
+def local_body(body):
+    """The request body for a local OpenAI-compatible server (vLLM). It drops the OpenRouter-only fields."""
+    out = {k: v for k, v in body.items() if k not in ("usage", "reasoning")}
+    if os.environ.get("LOCAL_REASONING"):  # low, medium or high. gpt-oss reads it. A lower level answers faster.
+        out["reasoning_effort"] = os.environ["LOCAL_REASONING"]
+    tools = [t for t in body.get("tools", []) if t.get("type") == "function"]
+    if tools:
+        out["tools"] = tools
+    else:
+        out.pop("tools", None)
+        out.pop("tool_choice", None)
+    return out
+
+
 def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
-    key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:
-        raise RuntimeError("Set OPENROUTER_API_KEY")
-    request = urllib.request.Request(API + "/chat/completions", data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "GlassBay-drafter/1",
-        "X-Title": "GlassBay"})
+    local = local_url(body.get("model", ""))
+    if local:
+        url, body, headers = local + "/chat/completions", local_body(body), {"Content-Type": "application/json"}
+    else:
+        key = os.environ.get("OPENROUTER_API_KEY")
+        if not key:
+            raise RuntimeError("Set OPENROUTER_API_KEY")
+        url, headers = API + "/chat/completions", {"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "GlassBay-drafter/1", "X-Title": "GlassBay"}
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers=headers)
     for wait in (*RETRY_WAITS, None):
         try:
-            with open_url(request, timeout=300) as response:
+            with open_url(request, timeout=int(os.environ.get("LLM_TIMEOUT", 300))) as response:
                 return json.loads(response.read())
         except urllib.error.HTTPError as error:
             # urllib hides the body, which says why: a credit limit, an unsupported tool, a provider fault.
             text = error.read().decode("utf-8", "replace")
-            message = f"OpenRouter HTTP {error.code}: " + text[:500]
+            message = f"{'Local server' if local else 'OpenRouter'} HTTP {error.code}: " + text[:500]
             # The reason can sit past the first 500 characters, so test the whole body.
             if error.code == 429 or "in_flight_budget_exhausted" in text or "in-flight requests" in text:
                 # Too many requests at once. This passes: wait for the requests in flight to settle.
@@ -117,7 +158,15 @@ def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
                     sleep(wait)
                     continue
                 raise Throttled(message) from None
-            raise (KeyRefused if error.code in (401, 402, 403) else RuntimeError)(message) from None
+            raise (KeyRefused if error.code in (401, 402, 403) and not local else RuntimeError)(message) from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as error:
+            if not local:
+                raise
+            # A refused connection means the server is down or still loading. Wait a little, then stop the stage with a clear reason.
+            if wait is not None and isinstance(getattr(error, "reason", error), ConnectionRefusedError):
+                sleep(wait / 15)  # 1, 2, 4, 8 s: a server that is loading comes up; a dead one fails in 15 s.
+                continue
+            raise ServerDown(f"Local model server {local} does not answer ({getattr(error, 'reason', error)}). Start it and run again.") from None
 
 
 def agent(prompt, schema, budget, model=None, read=None, send=None, rates=None, log=None, check=None):
@@ -125,15 +174,15 @@ def agent(prompt, schema, budget, model=None, read=None, send=None, rates=None, 
     model = model or os.environ.get("OPENROUTER_MODEL") or DEFAULT_MODEL
     read, send = read or get, send or post
     rates = rates or price(model)
-    messages = [{"role": "user", "content": prompt + f"\n\nUse web search to find sources the lead does not link: at most {MAX_SEARCHES} searches in all. "
-                 "Search results are leads, not evidence. Use the fetch tool to read a page before you cite it: "
+    searching = "" if local_url(model) else f"\n\nUse web search to find sources the lead does not link: at most {MAX_SEARCHES} searches in all. Search results are leads, not evidence."
+    messages = [{"role": "user", "content": prompt + searching + "\n\nUse the fetch tool to read a page before you cite it: "
                  f"at most {MAX_FETCHES} fetches in all. "
                  "Then call submit_report once with the whole report. Do not answer in plain text."}]
     stats = {"model": model, "cost_usd": 0.0, "turns": 0, "fetches": 0, "searches": 0, "found": [], "repairs": 0, "auto_choice": False, "pages": {}, "failed": {}, "stopped": None}
     report = None
     while stats["turns"] < MAX_TURNS:
         final = stats["fetches"] >= MAX_FETCHES or stats["turns"] == MAX_TURNS - 1 or stats["repairs"] > 0
-        uses = min(SEARCHES_PER_TURN, MAX_SEARCHES - stats["searches"])
+        uses = 0 if local_url(model) else min(SEARCHES_PER_TURN, MAX_SEARCHES - stats["searches"])
         context = len(json.dumps(messages))
         turn = lambda extra_chars: (context + extra_chars) / CHARS_PER_TOKEN * rates[0] + OUTPUT_TOKENS * rates[1]
         # A search turn pays for its searches and leaves enough for a final turn that carries their results.
