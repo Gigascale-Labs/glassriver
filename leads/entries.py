@@ -106,8 +106,8 @@ def is_date(value):
 
 def check_subjects(subjects):
     keys = {"name", "provider", "version", "release_date", "weights", "hf_id"}
-    if not isinstance(subjects, list) or not 1 <= len(subjects) <= 20:
-        raise ValueError("subjects must be a list of one to twenty objects")
+    if not isinstance(subjects, list) or not 1 <= len(subjects) <= 100:
+        raise ValueError("subjects must be a list of one to 100 objects")
     for item in subjects:
         if not isinstance(item, dict) or not {"name", "weights"} <= set(item) <= keys:
             raise ValueError(f"Each subject needs name and weights, and may use only: {sorted(keys)}")
@@ -145,7 +145,7 @@ def check_source(source):
     keys = {"authors", "organisation", "published", "publication", "evaluator", "citation"}
     if not isinstance(source, dict) or set(source) - keys:
         raise ValueError(f"source may only use: {sorted(keys)}")
-    if not maybe(source.get("authors"), lambda v: isinstance(v, list) and 1 <= len(v) <= 50 and all(text(a, 100) for a in v)):
+    if not maybe(source.get("authors"), lambda v: isinstance(v, list) and 1 <= len(v) <= 200 and all(text(a, 100) for a in v)):
         raise ValueError("source.authors must be a list of names or null")
     if not maybe(source.get("organisation"), text):
         raise ValueError("source.organisation must be a short string or null")
