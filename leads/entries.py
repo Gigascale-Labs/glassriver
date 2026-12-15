@@ -224,8 +224,9 @@ def validate_entry(entry, catalog):
             check_detail(name, rule, details[name])
         elif rule.get("required"):
             raise ValueError(f"details.{name} is required")
-    if catalog == "interp" and not entry["base_model"]:
-        raise ValueError("interp entries need base_model, the model the artifact reads")
+    others = details.get("other_models") or []
+    if catalog == "interp" and not entry["base_model"] and len(others) < 2:
+        raise ValueError("interp entries need base_model, or at least 2 other_models when base_model is null")
     if "period_start" in details and "period_end" in details and details["period_start"] > details["period_end"]:
         raise ValueError("period_start is after period_end")
 

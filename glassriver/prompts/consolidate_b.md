@@ -18,6 +18,12 @@ Answer false if you find ANY of these:
 - Base vs chat, instruct, RLHF, safety-tuned, quantised, distilled,
   fine-tuned or LoRA variants.
 - A dated snapshot vs an undated alias.
+- One name adds a variant qualifier that names one member of a family, and the
+  other name is the bare family name ("direct prompt injection" / "prompt
+  injection"; "availability manipulation (X)" / "X"). Two names that carry
+  different variant qualifiers ("X (equal)" / "X (random)") also differ.
+  A generic word (baseline, task, suite, benchmark, attack, detector, non-LLM)
+  or a change of word order is not a variant qualifier.
 - A placeholder or description, not a name ("agent (model not named)").
 - You do not recognise a name well enough to be sure.
 
