@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "leads"))
-from entries import ROOT, SPEC, entries, validate_entry
+from entries import LEADS, ROOT, SPEC, entries, validate_entry
 import scrape_catalog
 import catalog_collect
 import catalog_check
@@ -732,7 +732,7 @@ class Language(unittest.TestCase):
         files = ["README.md", "CONTRIBUTING.md", "llms.txt", "docs/catalogs.md", *[f"docs/discovery-{n}.md" for n in ("evals", "guardrails", "interp", "datasets")],
                  *[f"{n}.html" for n in ("index", "evals", "guardrails", "interp", "datasets")]]
         for name in files:
-            text = (ROOT / name).read_text()
+            text = ((LEADS if name.startswith("docs/discovery-") else ROOT) / name).read_text()
             if name.endswith(".html"):
                 text = re.sub(r"<script.*?</script>|<style.*?</style>", "", text, flags=re.S)
                 text += " " + " ".join(re.findall(r'(?:content|title|alt|aria-label|placeholder)="([^"]*)"', text))
