@@ -7,7 +7,7 @@ import asyncio
 from . import config, db
 from .llm import Client, fill, gather_bounded, prompt
 
-PROMPT_VERSION = "extract-v1"
+PROMPT_VERSION = "extract-v2"
 
 _STR = {"type": "string"}
 _NSTR = {"type": ["string", "null"]}
@@ -21,7 +21,7 @@ ROW = {
         "metric": _STR,
         "value": {"type": "number"},
         "value_text": _STR,
-        "unit": {"type": ["string", "null"], "enum": ["%", "fraction", "score", "count", None]},
+        "unit": _NSTR,  # "%", "fraction", "score" or "count"; normalised in code (Anthropic rejects null in an enum)
         "higher_is_better": {"type": ["boolean", "null"]},
         "n_samples": {"type": ["integer", "null"]},
         "uncertainty": _NSTR,
@@ -73,13 +73,13 @@ def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
         for aid in ids
         for c in work.execute("SELECT * FROM chunks WHERE arxiv_id = ?", (aid,)).fetchall()
     ]
-    ep = config.endpoint(cfg, "extract")
+    ep = config.endpoint(cfg, "extract")  # stage_endpoint.extract in config.yaml
     client = Client(ep)
     system = fill("extract.md", scope=prompt("scope.md"))
     extractor = f"{ep['model']} {PROMPT_VERSION}"
 
     async def one(c):
-        out = await client.json(system, user_message(by_id[c["arxiv_id"]], c), SCHEMA, "rows", max_tokens=4000)
+        out = await client.json(system, user_message(by_id[c["arxiv_id"]], c), SCHEMA, "rows", max_tokens=12000)
         return out["rows"]
 
     async def go():
@@ -113,7 +113,8 @@ def run(cfg: dict, limit: int | None = None) -> dict[str, int]:
                 (
                     aid, _clean(r["model"]) or "", _clean(r["eval"]) or "",
                     _clean(r["attack"]), _clean(r["guardrail"]), _clean(r["metric"]) or "",
-                    float(r["value"]), _clean(r["value_text"]) or "", r["unit"],
+                    float(r["value"]), _clean(r["value_text"]) or "",
+                    r["unit"] if r["unit"] in ("%", "fraction", "score", "count") else None,
                     None if r["higher_is_better"] is None else int(r["higher_is_better"]),
                     r["n_samples"], _clean(r["uncertainty"]), _clean(r["judge"]),
                     _clean(r["setting"]), int(bool(r["self_reported"])),
