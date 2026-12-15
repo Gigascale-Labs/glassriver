@@ -70,7 +70,8 @@ stage_endpoint:
   gate: api_extractor
   extract: api_haiku
   verify: local_qwen
-  consolidate: api_judge
+  consolidate: local_qwen
+  consolidate_b: local_qwen         # second judge, sceptical rubric (prompts/consolidate_b.md)
   cards: local_qwen
 
 judge_rubric: judge_v4.md
