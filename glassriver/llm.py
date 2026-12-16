@@ -162,6 +162,60 @@ class Client:
                     self.budget.settle(worst, actual)
         raise RuntimeError(f"{name}: {last}")
 
+    async def chat(self, body: dict, max_tokens_cap: int = 4096) -> dict:
+        """One free-form chat completion under the same budget as json().
+
+        `body` is an OpenAI chat request from a tool such as Inspect. The model
+        is forced to this client's model, `stream` is off, and max_tokens is
+        capped at `max_tokens_cap`. Returns the upstream reply as a dict. A call
+        that could pass the cap raises BudgetExceeded and sends nothing. The
+        spend is the larger of the token price and the cost the API reports."""
+        body = dict(body, model=self.model, stream=False, **self.extra)
+        body.pop("stream_options", None)
+        body["max_tokens"] = min(int(body.get("max_tokens") or max_tokens_cap), max_tokens_cap)
+        body.pop("max_completion_tokens", None)
+        body["usage"] = {"include": True}  # OpenRouter then reports the billed cost
+        worst = (len(json.dumps(body["messages"])) / 3 * self.price[0] + body["max_tokens"] * self.price[1]) / 1e6
+        last: Exception | None = None
+        for attempt in range(3):
+            while self.budget:
+                try:
+                    self.budget.reserve(worst)
+                    break
+                except BudgetExceeded:
+                    if self.budget.reserved > 0 and self.budget.can_afford_eventually(worst):
+                        await asyncio.sleep(0.1)
+                        continue
+                    raise
+            actual = 0.0
+            try:
+                http = self.pool[self.turn % len(self.pool)]
+                self.turn += 1
+                r = await http.post("/chat/completions", json=body)
+                r.raise_for_status()
+                data = r.json()
+                u = data.get("usage") or {}
+                actual = max(
+                    (u.get("prompt_tokens", 0) * self.price[0] + u.get("completion_tokens", 0) * self.price[1]) / 1e6,
+                    float(u.get("cost") or 0),
+                )
+                self._log("chat", u, (data.get("choices") or [{}])[0].get("finish_reason"), None)
+                return data
+            except httpx.HTTPStatusError as e:
+                last = e
+                self._log("chat", None, None, f"HTTP {e.response.status_code}: {e.response.text[:300]}")
+                if e.response.status_code not in (408, 429) and e.response.status_code < 500:
+                    break
+                await asyncio.sleep(2**attempt)
+            except (httpx.HTTPError, ValueError) as e:
+                last = e
+                self._log("chat", None, None, f"{type(e).__name__}: {str(e)[:200]}")
+                await asyncio.sleep(2**attempt)
+            finally:
+                if self.budget:
+                    self.budget.settle(worst, actual)
+        raise RuntimeError(f"chat: {last}")
+
     def _log(self, name, usage, finish, error) -> None:
         if not self.log:
             return

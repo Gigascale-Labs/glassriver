@@ -162,7 +162,7 @@ def test_manual_split_decision_is_respected(cfg):
     con = db.published(cfg)
     insert(con, row(model_raw="GPT-4", value_text="1", value=1))
     insert(con, row(model_raw="GPT-4o", value_text="2", value=2))
-    con.execute("INSERT INTO merge_decisions VALUES ('model','gpt4','gpt4o',0,'different','manual')")
+    con.execute("INSERT INTO merge_decisions VALUES ('model','gpt4','gpt4o',0,'different','manual',NULL)")
     con.commit()
     consolidate.run(cfg, use_llm=False)
     assert con.execute("SELECT count(DISTINCT model_id) FROM results").fetchone()[0] == 2
