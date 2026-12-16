@@ -256,9 +256,11 @@ def judge(model, catalog, lead, pages, budget_left=None, send=None, listed=(), h
     return {**out, "verdict": verdict, "reason": reason, "reputable": reputable, "quote": quote if verified else "", "why": str(answer.get("why", ""))[:300]}
 
 
-def gate_lead(catalog, lead, models, budget_left=None, read=get, send=None, listed=()):
+def gate_lead(catalog, lead, models, budget_left=None, read=get, send=None, listed=(), rigor=None):
     """Run the judges in order. The first judge decides what reaches the next. Every judge uses RUBRIC.
-    Returns the final verdict with every judge's answer."""
+    Returns the final verdict with every judge's answer.
+    `rigor` is off by default. A function (catalog, lead, pages) -> record (rigor.scorer) runs after the judges and only for a lead
+    that passes. It adds a "rigor" key to the result. It never changes the verdict, the reason or the cost, and a failure is recorded, not raised."""
     pages = read_pages(lead, read)
     if not pages:
         return {"verdict": "out", "reason": "unread", "why": "No page of the lead loaded.", "judges": [], "cost": 0.0}
@@ -271,7 +273,14 @@ def gate_lead(catalog, lead, models, budget_left=None, read=get, send=None, list
             break
     final = judges[-1]
     if final["verdict"] == "in":
-        return {"verdict": "in", "reason": "in-scope", "why": final["why"], "quote": final["quote"], "judges": judges, "cost": spent}
+        passed = {"verdict": "in", "reason": "in-scope", "why": final["why"], "quote": final["quote"], "judges": judges, "cost": spent}
+        if rigor is not None:
+            try:
+                scored = rigor(catalog, lead, pages)
+                passed["rigor"] = {k: scored[k] for k in ("rigor", "checks", "quotes", "error")}
+            except Exception as error:  # A rigor failure must not undo a verdict.
+                passed["rigor"] = {"rigor": None, "checks": {}, "quotes": {}, "error": f"{type(error).__name__}: {str(error)[:120]}"}
+        return passed
     return {"verdict": "out", "reason": final["reason"], "why": final["why"], "judges": judges, "cost": spent}
 
 
@@ -290,8 +299,9 @@ def reopen_rejected(ledger):
     return keys
 
 
-def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=get, send=None, workers=1, checkpoint=None, only=None):
+def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=get, send=None, workers=1, checkpoint=None, only=None, rigor=None):
     """Judge the best `count` agent leads that no judge has seen, or only the leads keyed in `only`. Marks each verdict on its record.
+    `rigor` (see gate_lead) adds a rigor record to each passing verdict. None, the default, leaves the gate as it was.
     Returns (cost, verdicts)."""
     records = ledger["candidates"]
     known = known_urls() if known is None else known
@@ -312,7 +322,7 @@ def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=ge
 
     def judge_one(row):
         try:
-            return row, gate_lead(catalog, row, models, max(budget - spent, 0), read, send, listed=list(passed))
+            return row, gate_lead(catalog, row, models, max(budget - spent, 0), read, send, listed=list(passed), rigor=rigor)
         except OutOfBudget:
             short.append(row["key"])
             return row, None
