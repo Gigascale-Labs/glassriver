@@ -47,6 +47,11 @@ endpoints:
     key_env: ""
     usd_per_m: [0, 0]
     extra_body: {reasoning_effort: medium}
+  local_qwen36:                       # Qwen3.6-35B-A3B-NVFP4 (GPU window W3, GR 20 extract-v5 bench)
+    base_url: http://127.0.0.1:8311/v1
+    model: nvidia/Qwen3.6-35B-A3B-NVFP4
+    key_env: ""
+    usd_per_m: [0, 0]
   # API endpoints for prototyping. Same models as GlassBay's pipeline.
   # Prices: OpenRouter list prices read 2026-12-15.
   api_extractor:
