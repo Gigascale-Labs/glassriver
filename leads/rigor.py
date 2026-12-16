@@ -10,12 +10,22 @@ Rigor is the count of verified yes answers, 0 to 3. A yes counts only when its q
 `priority` combines rigor with completeness and popularity. Rigor has the largest weight, so a rigorous lead with few downloads
 ranks above a popular lead with none of the three checks. Popularity is download, star or citation volume.
 """
+import ipaddress
 import json
 import math
+import threading
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import catalog_gate
 import openrouter
 from common import visible
+
+STATUS = Path("/home/stephen/glassland/gpu/STATUS.json")
+MAX_IN_FLIGHT = 4  # Requests to the shared local server at one time, for all threads of this process.
+_slots = threading.BoundedSemaphore(MAX_IN_FLIGHT)
+_direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 CHECKS = ("harness", "error_bars", "contamination")
 # priority = RIGOR * rigor/3 + COMPLETE * (paper and public release) + VOLUME * log-scaled volume. The weights sum to 1.
@@ -50,6 +60,34 @@ Answer with one JSON object, no markdown fences:
 """
 
 
+def local_endpoint(status=None):
+    """(base_url, served model) of the running local server in gpu/STATUS.json. Raises RuntimeError unless the status is
+    running and the URL is an http loopback address with a port and a /v1 path."""
+    try:
+        data = json.loads((status or STATUS).read_text())
+        url, model = str(data["base_url"]).rstrip("/"), data["model"]
+        parts = urlsplit(url)
+        ok = (data.get("status") == "running" and isinstance(model, str) and model.strip() and parts.scheme == "http" and parts.port
+              and parts.path == "/v1" and not (parts.query or parts.fragment or parts.username) and ipaddress.ip_address(parts.hostname).is_loopback)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise RuntimeError(f"Cannot read a local endpoint from {status or STATUS}: {type(exc).__name__}") from exc
+    if not ok:
+        raise RuntimeError("gpu/STATUS.json must show a running server at an http loopback URL with a port and a /v1 path.")
+    return url, model
+
+
+def local_send(status=None, timeout=240):
+    """A send function for the local server. It costs USD 0, sends no key and runs at most MAX_IN_FLIGHT requests at once.
+    Each call reads STATUS again, so a stopped or swapped server fails the call instead of sending to a stale URL."""
+    def send(body):
+        base_url, model = local_endpoint(status)
+        data = json.dumps(openrouter.local_body({**body, "model": model})).encode()
+        request = urllib.request.Request(base_url + "/chat/completions", data=data, method="POST", headers={"Content-Type": "application/json"})
+        with _slots, _direct.open(request, timeout=timeout) as response:
+            return json.loads(response.read())
+    return send
+
+
 def parse(text):
     """The first JSON object in the text that holds all three answers, or None."""
     decoder = json.JSONDecoder()
@@ -69,9 +107,19 @@ def verified(quote, pages):
     return bool(quote) and any(quote in visible(text) for text in pages.values())
 
 
-def score(model, catalog, lead, pages, send=None):
-    """One rigor score. Returns {"rigor": 0..3, "checks": {name: bool}, "quotes": {name: str}, "claimed": {name: bool},
+def score(model, catalog, lead, pages, send=None, paid=False):
+    """One rigor score. The call goes to the local server in gpu/STATUS.json (USD 0). Only paid=True uses the capped OpenRouter
+    client (openrouter.post). `send` replaces both (tests). `model` None means the served local model; a local model must match STATUS.
+    Returns {"rigor": 0..3, "checks": {name: bool}, "quotes": {name: str}, "claimed": {name: bool},
     "error": str, "cost": float}. `claimed` holds the judge's raw yes answers, before quote verification."""
+    if send is None and not paid:
+        send = local_send()
+        served = local_endpoint()[1]
+        if model not in (None, served):
+            raise RuntimeError(f"model {model} is not the served model {served}; pass paid=True to use OpenRouter")
+        model = served
+    elif model is None:
+        raise ValueError("a model is required with send or paid")
     meta = {k: lead[k] for k in ("name", "links", "downloads", "released", "snippet", "license", "tags") if lead.get(k) not in (None, "", [])}
     prompt = RUBRIC.format(catalog=catalog, lead=json.dumps(meta, ensure_ascii=False),
                            pages="\n\n".join(f"--- PAGE {url} ---\n{text}" for url, text in pages.items()))
@@ -89,6 +137,11 @@ def score(model, catalog, lead, pages, send=None):
     checks = {k: claimed[k] and verified(quotes[k], pages) for k in CHECKS}
     return {"rigor": sum(checks.values()), "checks": checks, "claimed": claimed,
             "quotes": {k: quotes[k] if checks[k] else "" for k in CHECKS}, "error": "", "cost": cost}
+
+
+def scorer(paid=False, model=None):
+    """A function (catalog, lead, pages) -> rigor record for catalog_gate.gate_lead(rigor=...). Local unless paid=True."""
+    return lambda catalog, lead, pages: score(model, catalog, lead, pages, paid=paid)
 
 
 def volume(lead):

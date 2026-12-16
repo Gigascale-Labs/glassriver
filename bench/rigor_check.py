@@ -37,7 +37,7 @@ def main():
     args = ap.parse_args()
     if not 1 <= args.concurrency <= MAX_CONCURRENCY:
         ap.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}")
-    base_url, model = gb.active_endpoint()
+    _, model = rigor.local_endpoint()
     scored, _either, _missing = gb.load_items()
     todo = scored[: args.limit]
     read = gb.cached_read(args.cache)
@@ -45,10 +45,7 @@ def main():
     t0 = time.monotonic()
     lock = threading.Lock()
 
-    def send(body):
-        gb.active_endpoint(base_url, model)
-        result, _ = gb.call_local(base_url, {**body, "model": model}, args.timeout)
-        return result
+    send = rigor.local_send(timeout=args.timeout)
 
     def one(item):
         catalog, key, label, lead, split = item
