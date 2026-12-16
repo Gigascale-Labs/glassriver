@@ -97,11 +97,19 @@ THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
 
 
+def spend(usage: dict, price: list) -> float:
+    """USD that a response books against the ledger and cap: the larger of the token price and the cost the API
+    reports. The reported cost is lower than the token price when the provider discounts cached tokens. The cap
+    stays conservative. Client.chat() and Client.complete() both use this rule."""
+    token_price = ((usage.get("prompt_tokens") or 0) * price[0] + (usage.get("completion_tokens") or 0) * price[1]) / 1e6
+    return max(token_price, float(usage.get("cost") or 0))
+
+
 @dataclass
 class Answer:
     """One parsed answer and what it took. Token and USD totals cover every HTTP call of the answer, retries included.
     `cached_tokens` is None when the server does not report it. `usd` is the billed cost when the server reports it,
-    else tokens times the configured price."""
+    else tokens times the configured price (a measurement). `booked` is what the ledger and cap count: see spend()."""
 
     data: Any = None
     prompt_tokens: int = 0
@@ -110,6 +118,7 @@ class Answer:
     completion_tokens: int = 0
     reasoning_tokens: int | None = None
     usd: float = 0.0
+    booked: float = 0.0
     usd_reported: bool = False
     seconds: float = 0.0
     calls: int = 0
@@ -133,6 +142,7 @@ class Answer:
         else:
             usd = (prompt * price[0] + completion * price[1]) / 1e6
         self.usd += usd
+        self.booked += spend(usage, price)
         return usd
 
 
@@ -165,7 +175,8 @@ class Client:
     ) -> Answer:
         """Like json(), and also returns the token, cost and time figures of the answer.
         Put the fixed text in `system`: servers cache a shared prompt prefix, not a shared suffix."""
-        messages = [{"role": "system", "content": system}] if system else []
+        # An empty system text is sent as before, unless the cache marker is on: a marker needs text.
+        messages = [{"role": "system", "content": system}] if system or not self.prompt_cache else []
         messages.append({"role": "user", "content": user})
         if self.prompt_cache == "marker":
             fixed = messages[0]
@@ -179,8 +190,8 @@ class Client:
             **self.extra,
             **self._body_extra(),
         }
-        if "openrouter.ai" in self.base_url:
-            body.setdefault("usage", {"include": True})  # the response then carries the billed cost
+        if self.prompt_cache:
+            body.setdefault("usage", {"include": True})  # the response then carries cached tokens and the billed cost
         if self.strict_json:
             body["response_format"] = {
                 "type": "json_schema",
@@ -211,7 +222,7 @@ class Client:
                         await asyncio.sleep(0.1)
                         continue
                     raise
-            before = answer.usd
+            before = answer.booked
             try:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
@@ -246,7 +257,7 @@ class Client:
                 if self.budget:
                     # A failed request may still have billed; count worst case
                     # only when no usage came back and the server did answer.
-                    self.budget.settle(worst, answer.usd - before)
+                    self.budget.settle(worst, answer.booked - before)
         raise RuntimeError(f"{name}: {last}")
 
     async def _post(self, http, body: dict, name: str, answer: Answer) -> dict:
@@ -294,6 +305,57 @@ class Client:
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps({"model": self.model, "data": data}))
         tmp.replace(path)
+
+    async def chat(self, body: dict, max_tokens_cap: int = 4096) -> dict:
+        """One free-form chat completion under the same budget as json().
+
+        `body` is an OpenAI chat request from a tool such as Inspect. The model
+        is forced to this client's model, `stream` is off, and max_tokens is
+        capped at `max_tokens_cap`. Returns the upstream reply as a dict. A call
+        that could pass the cap raises BudgetExceeded and sends nothing. The
+        spend is the larger of the token price and the cost the API reports."""
+        body = dict(body, model=self.model, stream=False, **self.extra)
+        body.pop("stream_options", None)
+        body["max_tokens"] = min(int(body.get("max_tokens") or max_tokens_cap), max_tokens_cap)
+        body.pop("max_completion_tokens", None)
+        body["usage"] = {"include": True}  # OpenRouter then reports the billed cost
+        worst = (len(json.dumps(body["messages"])) / 3 * self.price[0] + body["max_tokens"] * self.price[1]) / 1e6
+        last: Exception | None = None
+        for attempt in range(3):
+            while self.budget:
+                try:
+                    self.budget.reserve(worst)
+                    break
+                except BudgetExceeded:
+                    if self.budget.reserved > 0 and self.budget.can_afford_eventually(worst):
+                        await asyncio.sleep(0.1)
+                        continue
+                    raise
+            actual = 0.0
+            try:
+                http = self.pool[self.turn % len(self.pool)]
+                self.turn += 1
+                r = await http.post("/chat/completions", json=body)
+                r.raise_for_status()
+                data = r.json()
+                u = data.get("usage") or {}
+                actual = spend(u, self.price)
+                self._log("chat", u, (data.get("choices") or [{}])[0].get("finish_reason"), None)
+                return data
+            except httpx.HTTPStatusError as e:
+                last = e
+                self._log("chat", None, None, f"HTTP {e.response.status_code}: {e.response.text[:300]}")
+                if e.response.status_code not in (408, 429) and e.response.status_code < 500:
+                    break
+                await asyncio.sleep(2**attempt)
+            except (httpx.HTTPError, ValueError) as e:
+                last = e
+                self._log("chat", None, None, f"{type(e).__name__}: {str(e)[:200]}")
+                await asyncio.sleep(2**attempt)
+            finally:
+                if self.budget:
+                    self.budget.settle(worst, actual)
+        raise RuntimeError(f"chat: {last}")
 
     def _log(self, name, usage, finish, error) -> None:
         if not self.log:

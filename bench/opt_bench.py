@@ -115,7 +115,10 @@ class BenchClient(Client):
     tag = ""  # one per arm: arms do not share a cached prefix, so the order of the arms does not change a result
 
     def _body_extra(self) -> dict:
-        return {"cache_salt": uuid.uuid4().hex} if self.salt else {}
+        extra = {"cache_salt": uuid.uuid4().hex} if self.salt else {}
+        if "openrouter.ai" in self.base_url:
+            extra["usage"] = {"include": True}  # the benchmark needs cached tokens and billed cost in every arm
+        return extra
 
 
 def arm_name(spec: dict) -> str:

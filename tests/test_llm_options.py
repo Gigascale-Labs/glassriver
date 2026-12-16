@@ -49,7 +49,14 @@ def test_default_request_is_unchanged():
     assert a.data == {"ok": True}
     assert body["messages"] == [{"role": "system", "content": "sys"}, {"role": "user", "content": "usr"}]
     assert body["response_format"]["json_schema"]["strict"] is True
-    assert "usage" not in body  # only OpenRouter gets the usage field
+    assert "usage" not in body  # the usage field is sent only when prompt_cache is set
+
+
+def test_empty_system_text_is_still_sent_by_default():
+    c = client_with([reply('{"ok": true}')], base_url="https://openrouter.ai/api/v1")
+    run(c, system="")
+    assert c.sent[0]["messages"] == [{"role": "system", "content": ""}, {"role": "user", "content": "usr"}]
+    assert "usage" not in c.sent[0]
 
 
 def test_cache_marker_goes_on_the_fixed_text():
@@ -64,7 +71,7 @@ def test_usage_cached_tokens_and_billed_cost():
     usage = {"prompt_tokens": 1000, "completion_tokens": 5, "cost": 0.0003,
              "prompt_tokens_details": {"cached_tokens": 900, "cache_write_tokens": 0}}
     c = client_with([reply('{"ok": true}', usage, provider="Anthropic")], base_url="https://openrouter.ai/api/v1",
-                    usd_per_m=[1.0, 1.0])
+                    usd_per_m=[1.0, 1.0], prompt_cache="marker")
     c.pool[0].post  # the client url is the mock
     a = run(c)
     assert (a.prompt_tokens, a.cached_tokens, a.cache_write_tokens) == (1000, 900, 0)
@@ -124,9 +131,38 @@ def test_bounded_thinking_needs_one_call_when_not_cut():
     assert a.calls == 1 and a.data == {"ok": True}
 
 
-def test_budget_settles_actual_cost(tmp_path):
+def test_budget_settles_larger_of_token_price_and_cost(tmp_path):
     b = Budget(tmp_path / "s.json", cap=1.0)
     c = client_with([reply('{"ok": true}', {"prompt_tokens": 1000, "completion_tokens": 10, "cost": 0.0002})],
                     budget=b, usd_per_m=[1.0, 1.0], base_url="http://mock")
     run(c)
-    assert b.spent == pytest.approx(0.0002) and b.reserved == pytest.approx(0)
+    # token price 1010 x 1 USD per M = 0.00101 is larger than the reported cost 0.0002
+    assert b.spent == pytest.approx(0.00101) and b.reserved == pytest.approx(0)
+
+
+@pytest.mark.parametrize("usage", [
+    {"prompt_tokens": 1000, "completion_tokens": 100},                        # no reported cost
+    {"prompt_tokens": 1000, "completion_tokens": 100, "cost": 0.0001},        # cost below token price (cache discount)
+    {"prompt_tokens": 1000, "completion_tokens": 100, "cost": 0.5},           # cost above token price
+])
+def test_chat_and_json_book_the_same_spend(tmp_path, usage):
+    """One rule for one ledger: the larger of the token price and the reported cost."""
+    booked = {}
+    for kind in ("chat", "json"):
+        budget = Budget(tmp_path / f"{kind}.json", cap=100.0)
+        c = client_with([reply('{"ok": true}', usage)], usd_per_m=[2.0, 10.0], budget=budget)
+
+        async def go():
+            try:
+                if kind == "chat":
+                    await c.chat({"messages": [{"role": "user", "content": "usr"}]})
+                else:
+                    await c.json("sys", "usr", SCHEMA, "t", max_tokens=50)
+            finally:
+                await c.aclose()
+
+        asyncio.run(go())
+        booked[kind] = budget.spent
+    token_price = (1000 * 2.0 + 100 * 10.0) / 1e6
+    assert booked["chat"] == pytest.approx(booked["json"])
+    assert booked["json"] == pytest.approx(max(token_price, usage.get("cost", 0)))
