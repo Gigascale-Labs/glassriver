@@ -31,8 +31,12 @@ jobs:
           T=.guardrails-base/.github/guardrails
           [ -f "$T/guardrails.py" ] || { echo "::notice::guardrails.py is not on the base commit yet; skipped"; exit 0; }
           # Warn mode: 9 of the last 30 merged PRs would have tripped PAUSE (limit: 3). Exit 2 (usage or git error) still fails.
-          code=0
-          python3 "$T/guardrails.py" --config "$T/guardrails.json" --base "$BASE" --head "$HEAD" | tee guardrails.out || code=$?
-          [ "$code" -eq 2 ] && exit 2
-          [ "$code" -eq 1 ] && echo "::warning::guardrails PAUSE (warn mode): $(grep -c '^PAUSE' guardrails.out) finding(s). See the log."
+          # No pipe: the default Actions shell is `bash -e` without pipefail.
+          set +e
+          python3 "$T/guardrails.py" --config "$T/guardrails.json" --base "$BASE" --head "$HEAD" > guardrails.out
+          code=$?
+          set -e
+          cat guardrails.out
+          if [ "$code" -eq 2 ]; then exit 2; fi
+          if [ "$code" -eq 1 ]; then echo "::warning::guardrails PAUSE (warn mode): $(grep -c '^PAUSE' guardrails.out) finding(s). See the log."; fi
           exit 0
