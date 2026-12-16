@@ -6,7 +6,8 @@ import asyncio
 import re
 
 from . import config, db
-from .llm import Client, fill, gather_bounded, prompt
+from .llm import fill, gather_bounded, prompt
+from .opencode_llm import make_client
 
 PROMPT_VERSION = "extract-v4"
 
@@ -113,7 +114,7 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
         for c in work.execute("SELECT * FROM chunks WHERE arxiv_id = ?", (aid,)).fetchall()
     ]
     ep = config.endpoint(cfg, "extract", endpoint)  # `endpoint`, else stage_endpoint.extract in config.yaml
-    client = Client(ep)
+    client = make_client(cfg, ep)
     system = fill("extract.md", scope=prompt("scope.md"))
     extractor = f"{ep['model']} {PROMPT_VERSION}"
 
