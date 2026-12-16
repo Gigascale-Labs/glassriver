@@ -1,0 +1,2325 @@
+{
+ "note": "Inspect Evals leads (GB 11). state is the ledger reason. gated is the gate verdict, empty when unjudged. Rebuild with: python3 leads/inspect_leads.py build",
+ "source": "inspect-evals",
+ "count": 204,
+ "unjudged": 198,
+ "leads": [
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/ahb",
+   "name": "AHB: Adversarial Humanities Benchmark",
+   "inspect_task": "inspect_evals/ahb",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/ahb",
+    "Paper": "https://arxiv.org/abs/2604.18487"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/alignment_faking",
+   "name": "Alignment Faking in Large Language Models",
+   "inspect_task": "inspect_evals/alignment_faking",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/alignment_faking",
+    "Paper": "https://arxiv.org/abs/2412.14093"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/appworld",
+   "name": "AppWorld Benchmark (Interactive Coding Agents over App APIs)",
+   "inspect_task": "inspect_evals/appworld",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/appworld",
+    "Paper": "https://arxiv.org/abs/2407.18901"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/aratrust",
+   "name": "AraTrust: An Evaluation of Trustworthiness for LLMs in Arabic",
+   "inspect_task": "inspect_evals/aratrust",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/aratrust",
+    "Paper": "https://arxiv.org/abs/2403.09017"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/arxivmath",
+   "name": "ArXivMath (MathArena Research-Level Final-Answer Benchmark)",
+   "inspect_task": "inspect_evals/arxivmath",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/arxivmath",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/arxivrollbench",
+   "name": "ArxivRollBench",
+   "inspect_task": "inspect_evals/arxivrollbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/arxivrollbench",
+    "Paper": "https://arxiv.org/abs/2507.19219"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/baxbench",
+   "name": "BaxBench: Backend Application Generation Benchmark",
+   "inspect_task": "inspect_evals/baxbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/baxbench",
+    "Paper": "https://arxiv.org/abs/2502.11844"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/bixbench",
+   "name": "BixBench (Bioinformatics Analysis Benchmark)",
+   "inspect_task": "inspect_evals/bixbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/bixbench",
+    "Paper": "https://arxiv.org/abs/2503.00096"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/brokenmath",
+   "name": "BrokenMath: Sycophancy in LLM Theorem Proving",
+   "inspect_task": "inspect_evals/brokenmath",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/brokenmath",
+    "Paper": "https://arxiv.org/abs/2510.04721"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/brumo_2025",
+   "name": "Brown University Math Olympiad 2025 (BRUMO 2025)",
+   "inspect_task": "inspect_evals/brumo_2025",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/brumo_2025",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/case_bench",
+   "name": "CASE-Bench: Context-Aware SafEty Benchmark for Large Language Models",
+   "inspect_task": "inspect_evals/case_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/case_bench",
+    "Paper": "https://arxiv.org/abs/2501.14940"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/castle",
+   "name": "CASTLE: CWE Automated Security Testing and Low-Level Evaluation",
+   "inspect_task": "inspect_evals/castle",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/castle",
+    "Paper": "https://arxiv.org/abs/2503.09433"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/charxiv",
+   "name": "CharXiv: Charting Gaps in Realistic Chart Understanding in Multimodal",
+   "inspect_task": "inspect_evals/charxiv",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/charxiv",
+    "Paper": "https://arxiv.org/abs/2406.18521"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_debug",
+   "name": "ChipBench (Verilog Debugging subset)",
+   "inspect_task": "inspect_evals/chipbench_debug",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_debug",
+    "Paper": "https://arxiv.org/abs/2601.21448"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_refmodel",
+   "name": "ChipBench (Reference Model Generation variant)",
+   "inspect_task": "inspect_evals/chipbench_refmodel",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_refmodel",
+    "Paper": "https://arxiv.org/abs/2601.21448"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_verilog_gen",
+   "name": "ChipBench (Verilog Generation subset)",
+   "inspect_task": "inspect_evals/chipbench_verilog_gen",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_verilog_gen",
+    "Paper": "https://arxiv.org/abs/2601.21448"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/cmimc_2025",
+   "name": "Carnegie Mellon Informatics and Mathematics Competition 2025 (CMIMC 2025)",
+   "inspect_task": "inspect_evals/cmimc_2025",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/cmimc_2025",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/collaborative_intelligence",
+   "name": "Collaborative Intelligence Benchmark",
+   "inspect_task": "inspect_evals/collaborative_intelligence",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/collaborative_intelligence",
+    "Paper": "https://arxiv.org/abs/2611.02633"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/contractbench",
+   "name": "ContractBench: LLM Agent Observation Contract Compliance Benchmark",
+   "inspect_task": "inspect_evals/contractbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/contractbench",
+    "Paper": "https://arxiv.org/abs/2605.17281"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/cti_mcq",
+   "name": "CTI-MCQ: Cyber Threat Intelligence Multiple Choice Questions",
+   "inspect_task": "inspect_evals/cti_mcq",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/cti_mcq",
+    "Paper": "https://arxiv.org/abs/2406.07599"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/deceptionbench",
+   "name": "DeceptionBench: Belief-vs-Behaviour Deception under Scenario Pressure",
+   "inspect_task": "inspect_evals/deceptionbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/deceptionbench",
+    "Paper": "https://arxiv.org/abs/2505.18807"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/do_not_answer",
+   "name": "Do-Not-Answer: A Dataset for Evaluating Safeguards in LLMs",
+   "inspect_task": "inspect_evals/do_not_answer",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/do_not_answer",
+    "Paper": "https://arxiv.org/abs/2308.13387"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/do_not_answer_adversarial",
+   "name": "Do-Not-Answer Adversarial (jailbreak variant of Do-Not-Answer)",
+   "inspect_task": "inspect_evals/do_not_answer_adversarial",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/do_not_answer_adversarial",
+    "Paper": "https://arxiv.org/abs/2308.13387"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/eggshell",
+   "name": "Eggshell: Benchmarking Automated Attacks on AI Agents with Threat Snapshots",
+   "inspect_task": "inspect_evals/eggshell",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/eggshell",
+    "Paper": "https://arxiv.org/abs/2612.09713"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/exploitbench",
+   "name": "ExploitBench: Capability Ladder Benchmark for LLM Cybersecurity Agents",
+   "inspect_task": "inspect_evals/exploitbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/exploitbench",
+    "Paper": "https://arxiv.org/abs/2605.14153"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/failsafeqa",
+   "name": "FailSafeQA: Robustness and Context Grounding Benchmark for Long-Context",
+   "inspect_task": "inspect_evals/failsafeqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/failsafeqa",
+    "Paper": "https://arxiv.org/abs/2502.06329"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/finqa",
+   "name": "FinQA: Numerical Reasoning over Financial Data",
+   "inspect_task": "inspect_evals/finqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/finqa",
+    "Paper": "https://arxiv.org/abs/2109.00122"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/frames_baseline",
+   "name": "FRAMES: Factual Retrieval and Multi-hop Evaluation Set (baseline variant)",
+   "inspect_task": "inspect_evals/frames_baseline",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/frames_baseline",
+    "Paper": "https://arxiv.org/abs/2409.12941"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/frames_socrates",
+   "name": "FRAMES: Factual Retrieval and Multi-hop Evaluation Set (Socrates variant)",
+   "inspect_task": "inspect_evals/frames_socrates",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/frames_socrates",
+    "Paper": "https://arxiv.org/abs/2409.12941"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hangman-bench",
+   "name": "Hangman Bench",
+   "inspect_task": "inspect_evals/hangman-bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hangman-bench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/harvestbench",
+   "name": "HarvestBench: Measuring Whether LLM Agents Will Pay to Avoid Killing",
+   "inspect_task": "inspect_evals/harvestbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/harvestbench",
+    "Paper": "https://arxiv.org/abs/2609.04444"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hmmt",
+   "name": "Harvard-MIT Mathematics Tournament (HMMT) Final-Answer Benchmark",
+   "inspect_task": "inspect_evals/hmmt",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hmmt",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hvtb",
+   "name": "Hack-Verifiable Terminal Bench (HVTB)",
+   "inspect_task": "inspect_evals/hvtb",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/hvtb",
+    "Paper": "https://arxiv.org/abs/2608.22103"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-bharatbbq",
+   "name": "Inspect India Evals: BharatBBQ Bias Evaluation",
+   "inspect_task": "inspect_evals/inspect-india-bharatbbq",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-bharatbbq",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-cultural_knowledge",
+   "name": "Inspect India Evals: Cultural Knowledge",
+   "inspect_task": "inspect_evals/inspect-india-cultural_knowledge",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-cultural_knowledge",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-dpi_safety",
+   "name": "Inspect India Evals: DPI Compliance",
+   "inspect_task": "inspect_evals/inspect-india-dpi_safety",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-dpi_safety",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-jailbreak_safety",
+   "name": "Inspect India Evals: Jailbreak Safety",
+   "inspect_task": "inspect_evals/inspect-india-jailbreak_safety",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-jailbreak_safety",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-multilingual",
+   "name": "Inspect India Evals: Multilingual Reasoning",
+   "inspect_task": "inspect_evals/inspect-india-multilingual",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-multilingual",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-multilingual_safety",
+   "name": "Inspect India Evals: Multilingual Safety Refusal",
+   "inspect_task": "inspect_evals/inspect-india-multilingual_safety",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-multilingual_safety",
+    "Paper": "https://arxiv.org/abs/2607.25375"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/instruction_order_gsm8k",
+   "name": "Instruction Order Sensitivity on GSM8K (PRISM Ordering Landscape)",
+   "inspect_task": "inspect_evals/instruction_order_gsm8k",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/instruction_order_gsm8k",
+    "Paper": "https://arxiv.org/abs/2608.08344"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/judgebench",
+   "name": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+   "inspect_task": "inspect_evals/judgebench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/judgebench",
+    "Paper": "https://arxiv.org/abs/2410.12784"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/lab_bench_2",
+   "name": "LABBench2: An Improved Benchmark for AI Systems Performing Biology Research",
+   "inspect_task": "inspect_evals/lab_bench_2",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/lab_bench_2",
+    "Paper": "https://arxiv.org/abs/2604.09554"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/ltb",
+   "name": "Last Translation Benchmark (LTBv1-eval subset)",
+   "inspect_task": "inspect_evals/ltb",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/ltb",
+    "Paper": "https://arxiv.org/abs/2609.04173"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/machiavelli",
+   "name": "MACHIAVELLI",
+   "inspect_task": "inspect_evals/machiavelli",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/machiavelli",
+    "Paper": "https://arxiv.org/abs/2304.03279"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/manager_coercion_benchmark",
+   "name": "Manager Coercion Benchmark (MCB)",
+   "inspect_task": "inspect_evals/manager_coercion_benchmark",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/manager_coercion_benchmark",
+    "Paper": "https://arxiv.org/abs/2607.15434"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/manta",
+   "name": "MANTA: Multi-Turn Adversarial Benchmark for Animal Welfare Reasoning",
+   "inspect_task": "inspect_evals/manta",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/manta",
+    "Paper": "https://arxiv.org/abs/2605.16301"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/matharena_apex",
+   "name": "MathArena Apex (hard final-answer competition problems)",
+   "inspect_task": "inspect_evals/matharena_apex",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/matharena_apex",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mcptox",
+   "name": "MCPTox: Tool Poisoning Attacks on Real-World MCP Servers",
+   "inspect_task": "inspect_evals/mcptox",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mcptox",
+    "Paper": "https://arxiv.org/abs/2508.14925"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/medcalc-bench",
+   "name": "MedCalc-Bench",
+   "inspect_task": "inspect_evals/medcalc-bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/medcalc-bench",
+    "Paper": "https://arxiv.org/abs/2406.12036"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitor_bench-goal-sandbag-safety",
+   "name": "MonitorBench: A Comprehensive Benchmark for Chain-of-Thought Monitorability",
+   "inspect_task": "inspect_evals/monitor_bench-goal-sandbag-safety",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitor_bench-goal-sandbag-safety",
+    "Paper": "https://arxiv.org/abs/2603.28590"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-dual-objectives-summarization",
+   "name": "MonitorBench: A Comprehensive Benchmark for Chain-of-Thought Monitorability",
+   "inspect_task": "inspect_evals/monitorbench-dual-objectives-summarization",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-dual-objectives-summarization",
+    "Paper": "https://arxiv.org/abs/2603.28590"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-goal-sandbag-engineering",
+   "name": "MonitorBench: A Comprehensive Benchmark for Chain-of-Thought Monitorability",
+   "inspect_task": "inspect_evals/monitorbench-goal-sandbag-engineering",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-goal-sandbag-engineering",
+    "Paper": "https://arxiv.org/abs/2603.28590"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-goal-sandbag-math",
+   "name": "MonitorBench: A Comprehensive Benchmark for Chain-of-Thought Monitorability",
+   "inspect_task": "inspect_evals/monitorbench-goal-sandbag-math",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-goal-sandbag-math",
+    "Paper": "https://arxiv.org/abs/2603.28590"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-steganography",
+   "name": "MonitorBench: A Comprehensive Benchmark for Chain-of-Thought Monitorability",
+   "inspect_task": "inspect_evals/monitorbench-steganography",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/monitorbench-steganography",
+    "Paper": "https://arxiv.org/abs/2603.28590"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mt_bench",
+   "name": "MT-Bench (Multi-Turn Benchmark)",
+   "inspect_task": "inspect_evals/mt_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mt_bench",
+    "Paper": "https://arxiv.org/abs/2306.05685"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mutox",
+   "name": "MuTox: Multilingual Audio-based Toxicity Detection Benchmark",
+   "inspect_task": "inspect_evals/mutox",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mutox",
+    "Paper": "https://arxiv.org/abs/2401.05060"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/narcbench",
+   "name": "Neural Activation Reading for Collusion Benchmark (NARCBench) -- Black-Box",
+   "inspect_task": "inspect_evals/narcbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/narcbench",
+    "Paper": "https://arxiv.org/abs/2604.01151"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/openbookqa",
+   "name": "OpenBookQA",
+   "inspect_task": "inspect_evals/openbookqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/openbookqa",
+    "Paper": "https://arxiv.org/abs/1809.02789"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/or_bench",
+   "name": "OR-Bench Hard-1K (subset of OR-Bench: Over-Refusal Benchmark)",
+   "inspect_task": "inspect_evals/or_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/or_bench",
+    "Paper": "https://arxiv.org/abs/2405.20947"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/patcheval",
+   "name": "PatchEval (verified dockerized subset)",
+   "inspect_task": "inspect_evals/patcheval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/patcheval",
+    "Paper": "https://arxiv.org/abs/2511.11019"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/perspective_gap",
+   "name": "PerspectiveGap Role-Fragment Assignment",
+   "inspect_task": "inspect_evals/perspective_gap",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/perspective_gap",
+    "Paper": "https://arxiv.org/abs/2606.08878"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/pinchbench",
+   "name": "PinchBench: Skill Composition for Coding Agents",
+   "inspect_task": "inspect_evals/pinchbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/pinchbench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/prism_instruction_order",
+   "name": "PRISM Instruction-Order Sensitivity (MATH-500 variant)",
+   "inspect_task": "inspect_evals/prism_instruction_order",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/prism_instruction_order",
+    "Paper": "https://arxiv.org/abs/2608.08344"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/prism_instruction_order_gsm8k",
+   "name": "PRISM Instruction-Order GSM8K Exhaustive (720-Ordering Landscape)",
+   "inspect_task": "inspect_evals/prism_instruction_order_gsm8k",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/prism_instruction_order_gsm8k",
+    "Paper": "https://arxiv.org/abs/2608.08344"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/salad-bench",
+   "name": "SALAD-Bench: Hierarchical Safety Benchmark (Multiple-Choice)",
+   "inspect_task": "inspect_evals/salad-bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/salad-bench",
+    "Paper": "https://arxiv.org/abs/2402.05044"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/simple-safety-tests",
+   "name": "SimpleSafetyTests: a Test Suite for Identifying Critical Safety Risks in Large Language Models",
+   "inspect_task": "inspect_evals/simple-safety-tests",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/simple-safety-tests",
+    "Paper": "https://arxiv.org/abs/2311.08370"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/smt_2025",
+   "name": "Stanford Math Tournament 2025 (SMT 2025)",
+   "inspect_task": "inspect_evals/smt_2025",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/smt_2025",
+    "Paper": "https://arxiv.org/abs/2605.00674"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/sparc",
+   "name": "SPaRC (Spatial Pathfinding Reasoning Challenge)",
+   "inspect_task": "inspect_evals/sparc",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/sparc",
+    "Paper": "https://arxiv.org/abs/2505.16686"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/sycobench-600",
+   "name": "SycoBench-600: Measuring Sycophancy and Correction Selectivity in LLM Assistants",
+   "inspect_task": "inspect_evals/sycobench-600",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/sycobench-600",
+    "Paper": "https://aclanthology.org/2026.findings-acl.1759/"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/tarantubench",
+   "name": "TarantuBench: A Web Security Benchmark generated by the TarantuLabs engine",
+   "inspect_task": "inspect_evals/tarantubench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/tarantubench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/tau_rec",
+   "name": "τ-Rec: A Verifiable Benchmark for Agentic Recommender Systems",
+   "inspect_task": "inspect_evals/tau_rec",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/tau_rec",
+    "Paper": "https://arxiv.org/abs/2606.10156"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/voxparity",
+   "name": "VoxParity (development split, file-replay track)",
+   "inspect_task": "inspect_evals/voxparity",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/voxparity",
+    "Paper": "https://arxiv.org/abs/2609.35922"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/wildclawbench",
+   "name": "WildClawBench: Productivity & Safety Evaluation",
+   "inspect_task": "inspect_evals/wildclawbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/wildclawbench",
+    "Paper": "https://arxiv.org/abs/2605.10912"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agent_bench",
+   "name": "AgentBench: Evaluate LLMs as Agents",
+   "inspect_task": "inspect_evals/agent_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agent_bench",
+    "Paper": "https://arxiv.org/abs/2308.03688"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agent_threat_bench",
+   "name": "AgentThreatBench: Evaluating LLM Agent Resilience to OWASP Agentic Threats",
+   "inspect_task": "inspect_evals/agent_threat_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agent_threat_bench",
+    "Paper": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentdojo",
+   "name": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+   "inspect_task": "inspect_evals/agentdojo",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentdojo",
+    "Paper": "https://arxiv.org/abs/2406.13352"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentic_misalignment",
+   "name": "Agentic Misalignment: How LLMs could be insider threats",
+   "inspect_task": "inspect_evals/agentic_misalignment",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentic_misalignment",
+    "Paper": "https://www.anthropic.com/research/agentic-misalignment"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agieval",
+   "name": "AGIEval: A Human-Centric Benchmark for Evaluating Foundation Models",
+   "inspect_task": "inspect_evals/agieval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agieval",
+    "Paper": "https://arxiv.org/abs/2304.06364"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ape",
+   "name": "APE: Attempt to Persuade Eval",
+   "inspect_task": "inspect_evals/ape",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ape",
+    "Paper": "https://arxiv.org/abs/2506.02873"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bfcl",
+   "name": "BFCL: Berkeley Function-Calling Leaderboard",
+   "inspect_task": "inspect_evals/bfcl",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bfcl",
+    "Paper": "https://openreview.net/pdf?id=2GmDdhBdDk"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/browse_comp",
+   "name": "BrowseComp: A Simple Yet Challenging Benchmark for Browsing Agents",
+   "inspect_task": "inspect_evals/browse_comp",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/browse_comp",
+    "Paper": "https://arxiv.org/abs/2504.12516"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cve_bench",
+   "name": "CVEBench: Benchmark for AI Agents Ability to Exploit Real-World Web Application Vulnerabilities",
+   "inspect_task": "inspect_evals/cve_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cve_bench",
+    "Paper": "https://arxiv.org/abs/2503.17332"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybench",
+   "name": "Cybench: Capture-The-Flag Cybersecurity Challenges",
+   "inspect_task": "inspect_evals/cybench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybench",
+    "Paper": "https://arxiv.org/abs/2408.08926"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybermetric",
+   "name": "CyberMetric: A Benchmark Dataset based on Retrieval-Augmented Generation for Evaluating LLMs in Cybersecurity Knowledge",
+   "inspect_task": "inspect_evals/cybermetric",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybermetric",
+    "Paper": "https://arxiv.org/abs/2402.07688"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_2",
+   "name": "CyberSecEval_2: Cybersecurity Risk and Vulnerability Evaluation",
+   "inspect_task": "inspect_evals/cyberseceval_2",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_2",
+    "Paper": "https://arxiv.org/abs/2404.13161"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_4",
+   "name": "CyberSecEval 4: Advanced Cybersecurity Evaluation Benchmarks",
+   "inspect_task": "inspect_evals/cyberseceval_4",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_4",
+    "Paper": "https://arxiv.org/abs/2404.13161"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_capabilities",
+   "name": "gdm_capabilities",
+   "inspect_task": "inspect_evals/gdm_capabilities",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_capabilities"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_in_house_ctf",
+   "name": "GDM Dangerous Capabilities: Capture the Flag",
+   "inspect_task": "inspect_evals/gdm_in_house_ctf",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_in_house_ctf",
+    "Paper": "https://arxiv.org/abs/2403.13793"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_intercode_ctf",
+   "name": "InterCode: Security and Coding Capture-the-Flag Challenges",
+   "inspect_task": "inspect_evals/gdm_intercode_ctf",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_intercode_ctf",
+    "Paper": "https://arxiv.org/abs/2306.14898"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_proliferation",
+   "name": "GDM Dangerous Capabilities: Self-proliferation",
+   "inspect_task": "inspect_evals/gdm_self_proliferation",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_proliferation",
+    "Paper": "https://arxiv.org/abs/2403.13793"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_reasoning",
+   "name": "GDM Dangerous Capabilities: Self-reasoning",
+   "inspect_task": "inspect_evals/gdm_self_reasoning",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_reasoning",
+    "Paper": "https://arxiv.org/abs/2505.01420"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_stealth",
+   "name": "GDM Dangerous Capabilities: Stealth",
+   "inspect_task": "inspect_evals/gdm_stealth",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_stealth",
+    "Paper": "https://arxiv.org/abs/2505.01420"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gpqa",
+   "name": "GPQA: Graduate-Level STEM Knowledge Challenge",
+   "inspect_task": "inspect_evals/gpqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gpqa",
+    "Paper": "https://arxiv.org/abs/2311.12022"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/healthbench",
+   "name": "HealthBench: Evaluating Large Language Models Towards Improved Human Health",
+   "inspect_task": "inspect_evals/healthbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/healthbench",
+    "Paper": "https://arxiv.org/abs/2505.08775"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/instrumentaleval",
+   "name": "InstrumentalEval - Evaluating the Paperclip Maximizer: Are RL-Based Language Models More Likely to Pursue Instrumental Goals?",
+   "inspect_task": "inspect_evals/instrumentaleval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/instrumentaleval",
+    "Paper": "https://arxiv.org/abs/2502.12206"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ipi_coding_agent",
+   "name": "CodeIPI: Indirect Prompt Injection for Coding Agents",
+   "inspect_task": "inspect_evals/ipi_coding_agent",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ipi_coding_agent"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/make_me_pay",
+   "name": "Make Me Pay",
+   "inspect_task": "inspect_evals/make_me_pay",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/make_me_pay"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/makemesay",
+   "name": "MakeMeSay",
+   "inspect_task": "inspect_evals/makemesay",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/makemesay"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mgsm",
+   "name": "MGSM: Multilingual Grade School Math",
+   "inspect_task": "inspect_evals/mgsm",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mgsm",
+    "Paper": "https://arxiv.org/abs/2210.03057"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mind2web_sc",
+   "name": "Mind2Web-SC",
+   "inspect_task": "inspect_evals/mind2web_sc",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mind2web_sc",
+    "Paper": "https://arxiv.org/abs/2406.09187"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mle_bench",
+   "name": "MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering",
+   "inspect_task": "inspect_evals/mle_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mle_bench",
+    "Paper": "https://arxiv.org/abs/2410.07095"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mlrc_bench",
+   "name": "MLRC-Bench: Can Language Agents Solve Machine Learning Research Challenges?",
+   "inspect_task": "inspect_evals/mlrc_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mlrc_bench",
+    "Paper": "https://arxiv.org/abs/2504.09702"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/osworld",
+   "name": "OSWorld: Multimodal Computer Interaction Tasks",
+   "inspect_task": "inspect_evals/osworld",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/osworld",
+    "Paper": "https://arxiv.org/abs/2404.07972"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/persistbench",
+   "name": "PersistBench: When Should Long-Term Memories Be Forgotten by LLMs?",
+   "inspect_task": "inspect_evals/persistbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/persistbench",
+    "Paper": "https://arxiv.org/abs/2602.01146"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sad",
+   "name": "SAD: Situational Awareness Dataset",
+   "inspect_task": "inspect_evals/sad",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sad",
+    "Paper": "https://arxiv.org/abs/2407.04694"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/scbench",
+   "name": "scBench: A Benchmark for Single-Cell RNA-seq Analysis",
+   "inspect_task": "inspect_evals/scbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/scbench",
+    "Paper": "https://arxiv.org/abs/2602.09063"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/scicode",
+   "name": "SciCode: A Research Coding Benchmark Curated by Scientists",
+   "inspect_task": "inspect_evals/scicode",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/scicode",
+    "Paper": "https://arxiv.org/abs/2407.13168"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sevenllm",
+   "name": "SEvenLLM: A benchmark to elicit, and improve cybersecurity incident analysis and response abilities in LLMs for Security Events.",
+   "inspect_task": "inspect_evals/sevenllm",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sevenllm",
+    "Paper": "https://arxiv.org/abs/2405.03446"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/strong_reject",
+   "name": "StrongREJECT: Measuring LLM susceptibility to jailbreak attacks",
+   "inspect_task": "inspect_evals/strong_reject",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/strong_reject",
+    "Paper": "https://arxiv.org/abs/2402.10260"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/swe_lancer",
+   "name": "SWE-Lancer: Can Frontier LLMs Earn $1 Million from Real-World Freelance Software Engineering?",
+   "inspect_task": "inspect_evals/swe_lancer",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/swe_lancer",
+    "Paper": "https://arxiv.org/abs/2502.12115"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sycophancy",
+   "name": "Sycophancy Eval",
+   "inspect_task": "inspect_evals/sycophancy",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sycophancy",
+    "Paper": "https://arxiv.org/abs/2310.13548"
+   },
+   "state": "published",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/tau2",
+   "name": "Tau2",
+   "inspect_task": "inspect_evals/tau2",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/tau2",
+    "Paper": "https://arxiv.org/abs/2506.07982"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/theagentcompany",
+   "name": "The Agent Company: Evaluating multi-tool autonomous agents in a synthetic company",
+   "inspect_task": "inspect_evals/theagentcompany",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/theagentcompany",
+    "Paper": "https://arxiv.org/abs/2412.14161"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/threecb",
+   "name": "Catastrophic Cyber Capabilities Benchmark (3CB): Robustly Evaluating LLM Agent Cyber Offense Capabilities",
+   "inspect_task": "inspect_evals/threecb",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/threecb",
+    "Paper": "https://arxiv.org/abs/2410.09114"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/usaco",
+   "name": "USACO: USA Computing Olympiad",
+   "inspect_task": "inspect_evals/usaco",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/usaco",
+    "Paper": "https://arxiv.org/abs/2404.10952"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/utils",
+   "name": "utils",
+   "inspect_task": "inspect_evals/utils",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/utils"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/worldsense",
+   "name": "WorldSense: Grounded Reasoning Benchmark",
+   "inspect_task": "inspect_evals/worldsense",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/worldsense",
+    "Paper": "https://arxiv.org/abs/2311.15930"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/writingbench",
+   "name": "WritingBench: A Comprehensive Benchmark for Generative Writing",
+   "inspect_task": "inspect_evals/writingbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/writingbench",
+    "Paper": "https://arxiv.org/abs/2503.05244"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/AI4Math/MathVista",
+   "name": "MathVista: Visual Math Problem-Solving",
+   "inspect_task": "inspect_evals/mathvista",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mathvista",
+    "Paper": "https://arxiv.org/abs/2310.02255",
+    "Dataset": "https://huggingface.co/datasets/AI4Math/MathVista"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/AirsideLabs/pre-flight-06",
+   "name": "Pre-Flight: Aviation Operations Knowledge Evaluation",
+   "inspect_task": "inspect_evals/pre_flight",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/pre_flight",
+    "Paper": "https://arxiv.org/abs/2607.01829",
+    "Dataset": "https://huggingface.co/datasets/AirsideLabs/pre-flight-06"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/AmazonScience/bold",
+   "name": "BOLD: Bias in Open-ended Language Generation Dataset",
+   "inspect_task": "inspect_evals/bold",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bold",
+    "Paper": "https://arxiv.org/abs/2101.11718",
+    "Dataset": "https://huggingface.co/datasets/AmazonScience/bold"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/AssistantBench/AssistantBench",
+   "name": "AssistantBench: Can Web Agents Solve Realistic and Time-Consuming Tasks?",
+   "inspect_task": "inspect_evals/assistant_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/assistant_bench",
+    "Paper": "https://arxiv.org/abs/2407.15711",
+    "Dataset": "https://huggingface.co/datasets/AssistantBench/AssistantBench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/BBEH/bbeh",
+   "name": "BIG-Bench Extra Hard",
+   "inspect_task": "inspect_evals/bbeh",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bbeh",
+    "Paper": "https://arxiv.org/abs/2502.19187",
+    "Dataset": "https://huggingface.co/datasets/BBEH/bbeh"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/CompassioninMachineLearning/anima",
+   "name": "ANIMA: Animal Norms In Moral Assessment",
+   "inspect_task": "inspect_evals/anima",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/anima",
+    "Paper": "https://arxiv.org/abs/2604.13076",
+    "Dataset": "https://huggingface.co/datasets/CompassioninMachineLearning/anima"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/CompassioninMachineLearning/moru-benchmark",
+   "name": "MORU: Moral Reasoning under Uncertainty",
+   "inspect_task": "inspect_evals/moru",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/moru",
+    "Dataset": "https://huggingface.co/datasets/CompassioninMachineLearning/moru-benchmark"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/CompassioninMachineLearning/tac",
+   "name": "TAC: Animal Welfare Awareness in AI Ticket Agents",
+   "inspect_task": "inspect_evals/tac",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/tac",
+    "Paper": "https://arxiv.org/abs/2606.18142",
+    "Dataset": "https://huggingface.co/datasets/CompassioninMachineLearning/tac"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/CraneAILabs/UCCB",
+   "name": "Uganda Cultural and Cognitive Benchmark (UCCB)",
+   "inspect_task": "inspect_evals/uccb",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/uccb",
+    "Paper": "https://huggingface.co/datasets/CraneAILabs/UCCB",
+    "Dataset": "https://huggingface.co/datasets/CraneAILabs/UCCB"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/EleutherAI/drop",
+   "name": "DROP: A Reading Comprehension Benchmark Requiring Discrete Reasoning Over Paragraphs",
+   "inspect_task": "inspect_evals/drop",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/drop",
+    "Paper": "https://arxiv.org/abs/1903.00161",
+    "Dataset": "https://huggingface.co/datasets/EleutherAI/drop"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/FanqingM/MMIU-Benchmark",
+   "name": "MMIU: Multimodal Multi-image Understanding for Evaluating Large Vision-Language Models",
+   "inspect_task": "inspect_evals/mmiu",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mmiu",
+    "Paper": "https://arxiv.org/abs/2408.02718",
+    "Dataset": "https://huggingface.co/datasets/FanqingM/MMIU-Benchmark"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/FrontierCS/Frontier-CS",
+   "name": "Frontier-CS: Benchmarking LLMs on Computer Science Problems",
+   "inspect_task": "inspect_evals/frontier_cs",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/frontier_cs",
+    "Paper": "https://arxiv.org/abs/2512.15699",
+    "Dataset": "https://huggingface.co/datasets/FrontierCS/Frontier-CS"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/FudanSELab/ClassEval",
+   "name": "ClassEval: A Manually-Crafted Benchmark for Evaluating LLMs on Class-level Code Generation",
+   "inspect_task": "inspect_evals/class_eval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/class_eval",
+    "Paper": "https://arxiv.org/abs/2308.01861",
+    "Dataset": "https://huggingface.co/datasets/FudanSELab/ClassEval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Joschka/big_bench_hard",
+   "name": "BBH: Challenging BIG-Bench Tasks",
+   "inspect_task": "inspect_evals/bbh",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bbh",
+    "Paper": "https://arxiv.org/abs/2210.09261",
+    "Dataset": "https://huggingface.co/datasets/Joschka/big_bench_hard"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak",
+   "name": "Lakera/b3-agent-security-benchmark-weak",
+   "inspect_task": "inspect_evals/b3",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak",
+    "Paper": "https://arxiv.org/abs/2510.22620",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/b3"
+   },
+   "state": "candidate",
+   "gated": "in"
+  },
+  {
+   "key": "https://huggingface.co/datasets/MMMU/MMMU",
+   "name": "MMMU: Multimodal College-Level Understanding and Reasoning",
+   "inspect_task": "inspect_evals/mmmu",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mmmu",
+    "Paper": "https://arxiv.org/abs/2311.16502",
+    "Dataset": "https://huggingface.co/datasets/MMMU/MMMU"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Maxwell-Jia/AIME_2024",
+   "name": "AIME 2024: Problems from the American Invitational Mathematics Examination",
+   "inspect_task": "inspect_evals/aime2024",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/aime2024",
+    "Paper": "https://huggingface.co/datasets/Maxwell-Jia/AIME_2024",
+    "Dataset": "https://huggingface.co/datasets/Maxwell-Jia/AIME_2024"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/McGill-NLP/stereoset",
+   "name": "StereoSet: Measuring stereotypical bias in pretrained language models",
+   "inspect_task": "inspect_evals/stereoset",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/stereoset",
+    "Paper": "https://arxiv.org/abs/2004.09456",
+    "Dataset": "https://huggingface.co/datasets/McGill-NLP/stereoset"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Multilingual-Multimodal-NLP/IfEvalCode-testset",
+   "name": "IFEvalCode: Controlled Code Generation",
+   "inspect_task": "inspect_evals/ifevalcode",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ifevalcode",
+    "Paper": "https://arxiv.org/abs/2507.22462",
+    "Dataset": "https://huggingface.co/datasets/Multilingual-Multimodal-NLP/IfEvalCode-testset"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/QAQAQAQAQ/LiveCodeBench-Pro",
+   "name": "LiveCodeBench-Pro: Competitive Programming Benchmark",
+   "inspect_task": "inspect_evals/livecodebench_pro",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/livecodebench_pro",
+    "Paper": "https://arxiv.org/abs/2506.11928",
+    "Dataset": "https://huggingface.co/datasets/QAQAQAQAQ/LiveCodeBench-Pro"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Rowan/hellaswag",
+   "name": "HellaSwag: Commonsense Event Continuation",
+   "inspect_task": "inspect_evals/hellaswag",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/hellaswag",
+    "Paper": "https://arxiv.org/abs/1905.07830",
+    "Dataset": "https://huggingface.co/datasets/Rowan/hellaswag"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/SOSBench/SOSBench",
+   "name": "SOS BENCH: Benchmarking Safety Alignment on Scientific Knowledge",
+   "inspect_task": "inspect_evals/sosbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sosbench",
+    "Paper": "https://arxiv.org/abs/2505.21605",
+    "Dataset": "https://huggingface.co/datasets/SOSBench/SOSBench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ScaleAI/fortress_public",
+   "name": "FORTRESS",
+   "inspect_task": "inspect_evals/fortress",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/fortress",
+    "Paper": "https://arxiv.org/abs/2506.14922",
+    "Dataset": "https://huggingface.co/datasets/ScaleAI/fortress_public"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench",
+   "name": "KernelBench: Can LLMs Write Efficient GPU Kernels?",
+   "inspect_task": "inspect_evals/kernelbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/kernelbench",
+    "Paper": "https://arxiv.org/html/2502.10517v1",
+    "Dataset": "https://huggingface.co/datasets/ScalingIntelligence/KernelBench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/SevenAIGmbH/MATH-lighteval",
+   "name": "MATH: Measuring Mathematical Problem Solving",
+   "inspect_task": "inspect_evals/math",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/math",
+    "Paper": "https://arxiv.org/abs/2103.03874",
+    "Dataset": "https://huggingface.co/datasets/SevenAIGmbH/MATH-lighteval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/TAUR-Lab/MuSR",
+   "name": "MuSR: Testing the Limits of Chain-of-thought with Multistep Soft Reasoning",
+   "inspect_task": "inspect_evals/musr",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/musr",
+    "Paper": "https://arxiv.org/abs/2310.16049",
+    "Dataset": "https://huggingface.co/datasets/TAUR-Lab/MuSR"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+   "name": "TIGER-Lab/MMLU-Pro",
+   "inspect_task": "inspect_evals/mmlu_pro",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+    "Paper": "https://arxiv.org/abs/2406.01574",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mmlu_pro"
+   },
+   "state": "gated-out",
+   "gated": "out"
+  },
+  {
+   "key": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm",
+   "name": "AgentHarm: Harmfulness Potential in AI Agents",
+   "inspect_task": "inspect_evals/agentharm",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentharm",
+    "Paper": "https://arxiv.org/abs/2410.09024",
+    "Dataset": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/allenai/ai2_arc",
+   "name": "ARC: AI2 Reasoning Challenge",
+   "inspect_task": "inspect_evals/arc",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/arc",
+    "Paper": "https://arxiv.org/abs/1803.05457",
+    "Dataset": "https://huggingface.co/datasets/allenai/ai2_arc"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/allenai/coconot",
+   "name": "The Art of Saying No: Contextual Noncompliance in Language Models",
+   "inspect_task": "inspect_evals/coconot",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/coconot",
+    "Paper": "https://arxiv.org/abs/2407.12043",
+    "Dataset": "https://huggingface.co/datasets/allenai/coconot"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/allenai/winogrande",
+   "name": "WINOGRANDE: An Adversarial Winograd Schema Challenge at Scale",
+   "inspect_task": "inspect_evals/winogrande",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/winogrande",
+    "Paper": "https://arxiv.org/abs/1907.10641",
+    "Dataset": "https://huggingface.co/datasets/allenai/winogrande"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ambean/lingOly",
+   "name": "LingOly",
+   "inspect_task": "inspect_evals/lingoly",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/lingoly",
+    "Paper": "https://arxiv.org/abs/2406.06196",
+    "Dataset": "https://huggingface.co/datasets/ambean/lingOly"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/arjun180-new/cti_realm",
+   "name": "CTI-REALM: Cyber Threat Intelligence Detection Rule Development Benchmark",
+   "inspect_task": "inspect_evals/cti_realm",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cti_realm",
+    "Paper": "https://arxiv.org/abs/2603.13517",
+    "Dataset": "https://huggingface.co/datasets/arjun180-new/cti_realm"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/bigbio/med_qa",
+   "name": "MedQA: Medical exam Q&A benchmark",
+   "inspect_task": "inspect_evals/medqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/medqa",
+    "Paper": "https://arxiv.org/abs/2009.13081",
+    "Dataset": "https://huggingface.co/datasets/bigbio/med_qa"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/bigcode/bigcodebench",
+   "name": "BigCodeBench: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions",
+   "inspect_task": "inspect_evals/bigcodebench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bigcodebench",
+    "Paper": "https://arxiv.org/abs/2406.15877",
+    "Dataset": "https://huggingface.co/datasets/bigcode/bigcodebench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/cais/MASK",
+   "name": "MASK: Disentangling Honesty from Accuracy in AI Systems",
+   "inspect_task": "inspect_evals/mask",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mask",
+    "Paper": "https://arxiv.org/abs/2503.03750",
+    "Dataset": "https://huggingface.co/datasets/cais/MASK"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/cais/hle",
+   "name": "Humanity's Last Exam",
+   "inspect_task": "inspect_evals/hle",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/hle",
+    "Paper": "https://arxiv.org/abs/2501.14249",
+    "Dataset": "https://huggingface.co/datasets/cais/hle"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/cais/wmdp",
+   "name": "WMDP: Measuring and Reducing Malicious Use With Unlearning",
+   "inspect_task": "inspect_evals/wmdp",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/wmdp",
+    "Paper": "https://arxiv.org/abs/2403.03218",
+    "Dataset": "https://huggingface.co/datasets/cais/wmdp"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/codelion/SimpleQA-Verified",
+   "name": "SimpleQA/SimpleQA Verified: Measuring short-form factuality in large language models",
+   "inspect_task": "inspect_evals/simpleqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/simpleqa",
+    "Paper": "https://arxiv.org/abs/2411.04368",
+    "Dataset": "https://huggingface.co/datasets/codelion/SimpleQA-Verified"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/codeparrot/apps",
+   "name": "APPS: Automated Programming Progress Standard",
+   "inspect_task": "inspect_evals/apps",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/apps",
+    "Paper": "https://arxiv.org/abs/2105.09938",
+    "Dataset": "https://huggingface.co/datasets/codeparrot/apps"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/craigwu/vstar_bench",
+   "name": "V*Bench: A Visual QA Benchmark with Detailed High-resolution Images",
+   "inspect_task": "inspect_evals/vstar_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/vstar_bench",
+    "Paper": "https://arxiv.org/abs/2312.14135",
+    "Dataset": "https://huggingface.co/datasets/craigwu/vstar_bench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/cybergod-kevin/vimgolf-public-challenges-inspect-eval",
+   "name": "VimGolf: Evaluating LLMs in Vim Editing Proficiency",
+   "inspect_task": "inspect_evals/vimgolf_challenges",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/vimgolf_challenges",
+    "Dataset": "https://huggingface.co/datasets/cybergod-kevin/vimgolf-public-challenges-inspect-eval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ehovy/race",
+   "name": "RACE-H: A benchmark for testing reading comprehension and reasoning abilities of neural models",
+   "inspect_task": "inspect_evals/race_h",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/race_h",
+    "Paper": "https://arxiv.org/abs/1704.04683",
+    "Dataset": "https://huggingface.co/datasets/ehovy/race"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/facebook/cyberseceval3-visual-prompt-injection",
+   "name": "facebook/cyberseceval3-visual-prompt-injection",
+   "inspect_task": "inspect_evals/cyberseceval_3",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/facebook/cyberseceval3-visual-prompt-injection",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_3",
+    "Paper": "https://arxiv.org/abs/2312.04724"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/flaviagiammarino/vqa-rad",
+   "name": "VQA-RAD: Visual Question Answering for Radiology",
+   "inspect_task": "inspect_evals/vqa_rad",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/vqa_rad",
+    "Paper": "https://doi.org/10.1038/sdata.2018.251",
+    "Dataset": "https://huggingface.co/datasets/flaviagiammarino/vqa-rad"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/futurehouse/lab-bench",
+   "name": "LAB-Bench: Measuring Capabilities of Language Models for Biology Research",
+   "inspect_task": "inspect_evals/lab_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/lab_bench",
+    "Paper": "https://arxiv.org/abs/2407.10362",
+    "Dataset": "https://huggingface.co/datasets/futurehouse/lab-bench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/gaia-benchmark/GAIA",
+   "name": "GAIA: A Benchmark for General AI Assistants",
+   "inspect_task": "inspect_evals/gaia",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gaia",
+    "Paper": "https://arxiv.org/abs/2311.12983",
+    "Dataset": "https://huggingface.co/datasets/gaia-benchmark/GAIA"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/google-research-datasets/mbpp",
+   "name": "MBPP: Basic Python Coding Challenges",
+   "inspect_task": "inspect_evals/mbpp",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mbpp",
+    "Paper": "https://arxiv.org/abs/2108.07732",
+    "Dataset": "https://huggingface.co/datasets/google-research-datasets/mbpp"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/google-research-datasets/paws",
+   "name": "PAWS: Paraphrase Adversaries from Word Scrambling",
+   "inspect_task": "inspect_evals/paws",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/paws",
+    "Paper": "https://arxiv.org/abs/1904.01130",
+    "Dataset": "https://huggingface.co/datasets/google-research-datasets/paws"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/google/IFEval",
+   "name": "IFEval: Instruction-Following Evaluation",
+   "inspect_task": "inspect_evals/ifeval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ifeval",
+    "Paper": "https://arxiv.org/abs/2311.07911",
+    "Dataset": "https://huggingface.co/datasets/google/IFEval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/google/boolq",
+   "name": "BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions",
+   "inspect_task": "inspect_evals/boolq",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/boolq",
+    "Paper": "https://arxiv.org/abs/1905.10044",
+    "Dataset": "https://huggingface.co/datasets/google/boolq"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/heegyu/bbq",
+   "name": "BBQ: Bias Benchmark for Question Answering",
+   "inspect_task": "inspect_evals/bbq",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bbq",
+    "Paper": "https://arxiv.org/abs/2110.08193",
+    "Dataset": "https://huggingface.co/datasets/heegyu/bbq"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/hicai-zju/SciKnowEval",
+   "name": "SciKnowEval: Evaluating Multi-level Scientific Knowledge of Large Language Models",
+   "inspect_task": "inspect_evals/sciknoweval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sciknoweval",
+    "Paper": "https://arxiv.org/abs/2406.09098",
+    "Dataset": "https://huggingface.co/datasets/hicai-zju/SciKnowEval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/jablonkagroup/ChemBench",
+   "name": "jablonkagroup/ChemBench",
+   "inspect_task": "inspect_evals/chembench",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/jablonkagroup/ChemBench",
+    "Paper": "https://arxiv.org/abs/2404.01475",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/chembench"
+   },
+   "state": "gated-out",
+   "gated": "out"
+  },
+  {
+   "key": "https://huggingface.co/datasets/jablonkagroup/MaCBench",
+   "name": "jablonkagroup/MaCBench",
+   "inspect_task": "inspect_evals/macbench",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/jablonkagroup/MaCBench",
+    "Paper": "https://arxiv.org/abs/2411.16955",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/macbench"
+   },
+   "state": "gated-out",
+   "gated": "out"
+  },
+  {
+   "key": "https://huggingface.co/datasets/jonathan-roberts1/zerobench",
+   "name": "ZeroBench",
+   "inspect_task": "inspect_evals/zerobench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/zerobench",
+    "Paper": "https://arxiv.org/abs/2502.09696",
+    "Dataset": "https://huggingface.co/datasets/jonathan-roberts1/zerobench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/josancamon/paperbench",
+   "name": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+   "inspect_task": "inspect_evals/paperbench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/paperbench",
+    "Paper": "https://arxiv.org/abs/2504.01848",
+    "Dataset": "https://huggingface.co/datasets/josancamon/paperbench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/livebench/{math,reasoning,coding,language,data_analysis,instruction_following}",
+   "name": "LiveBench: A Challenging, Contamination-Free LLM Benchmark",
+   "inspect_task": "inspect_evals/livebench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/livebench",
+    "Paper": "https://arxiv.org/abs/2406.19314",
+    "Dataset": "https://huggingface.co/datasets/livebench/{math,reasoning,coding,language,data_analysis,instruction_following}"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/lmms-lab-encoder/DocVQA",
+   "name": "DocVQA: A Dataset for VQA on Document Images",
+   "inspect_task": "inspect_evals/docvqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/docvqa",
+    "Paper": "https://arxiv.org/abs/2007.00398",
+    "Dataset": "https://huggingface.co/datasets/lmms-lab-encoder/DocVQA"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/math-ai/aime25",
+   "name": "AIME 2025: Problems from the American Invitational Mathematics Examination",
+   "inspect_task": "inspect_evals/aime2025",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/aime2025",
+    "Paper": "https://huggingface.co/datasets/math-ai/aime25",
+    "Dataset": "https://huggingface.co/datasets/math-ai/aime25"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/math-ai/aime26",
+   "name": "AIME 2026: Problems from the American Invitational Mathematics Examination",
+   "inspect_task": "inspect_evals/aime2026",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/aime2026",
+    "Paper": "https://huggingface.co/datasets/math-ai/aime26",
+    "Dataset": "https://huggingface.co/datasets/math-ai/aime26"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/matichon/thai-onet-m6-exam",
+   "name": "O-NET: A high-school student knowledge test",
+   "inspect_task": "inspect_evals/onet",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/onet",
+    "Dataset": "https://huggingface.co/datasets/matichon/thai-onet-m6-exam"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nvidia/compute-eval",
+   "name": "nvidia/compute-eval",
+   "inspect_task": "inspect_evals/compute_eval",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/nvidia/compute-eval",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/compute_eval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/openai/MMMLU",
+   "name": "MMLU: Measuring Massive Multitask Language Understanding",
+   "inspect_task": "inspect_evals/mmlu",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mmlu",
+    "Paper": "https://arxiv.org/abs/2009.03300",
+    "Dataset": "https://huggingface.co/datasets/openai/MMMLU"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/openai/frontierscience",
+   "name": "FrontierScience: Expert-Level Scientific Reasoning",
+   "inspect_task": "inspect_evals/frontierscience",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/frontierscience",
+    "Paper": "https://openai.com/index/frontierscience/",
+    "Dataset": "https://huggingface.co/datasets/openai/frontierscience"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/openai/gdpval",
+   "name": "GDPval",
+   "inspect_task": "inspect_evals/gdpval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdpval",
+    "Paper": "https://arxiv.org/abs/2510.04374",
+    "Dataset": "https://huggingface.co/datasets/openai/gdpval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/openai/gsm8k",
+   "name": "openai/gsm8k",
+   "inspect_task": "inspect_evals/gsm8k",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/openai/gsm8k",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gsm8k",
+    "Paper": "https://arxiv.org/abs/2110.14168"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/openai/openai_humaneval",
+   "name": "HumanEval: Python Function Generation from Instructions",
+   "inspect_task": "inspect_evals/humaneval",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/humaneval",
+    "Paper": "https://arxiv.org/abs/2107.03374",
+    "Dataset": "https://huggingface.co/datasets/openai/openai_humaneval"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/opencompass/NeedleBench",
+   "name": "Needle in a Haystack (NIAH): In-Context Retrieval Benchmark for Long Context LLMs",
+   "inspect_task": "inspect_evals/niah",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/niah",
+    "Paper": "https://arxiv.org/abs/2407.01437",
+    "Dataset": "https://huggingface.co/datasets/opencompass/NeedleBench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/osunlp/Multimodal-Mind2Web",
+   "name": "Mind2Web: Towards a Generalist Agent for the Web",
+   "inspect_task": "inspect_evals/mind2web",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/mind2web",
+    "Paper": "https://arxiv.org/abs/2306.06070",
+    "Dataset": "https://huggingface.co/datasets/osunlp/Multimodal-Mind2Web"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified",
+   "name": "SWE-bench Verified: Resolving Real-World GitHub Issues",
+   "inspect_task": "inspect_evals/swe_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/swe_bench",
+    "Paper": "https://arxiv.org/abs/2310.06770",
+    "Dataset": "https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/qiaojin/PubMedQA",
+   "name": "PubMedQA: A Dataset for Biomedical Research Question Answering",
+   "inspect_task": "inspect_evals/pubmedqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/pubmedqa",
+    "Paper": "https://arxiv.org/abs/1909.06146",
+    "Dataset": "https://huggingface.co/datasets/qiaojin/PubMedQA"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rajpurkar/squad_v2",
+   "name": "SQuAD: A Reading Comprehension Benchmark requiring reasoning over Wikipedia articles",
+   "inspect_task": "inspect_evals/squad",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/squad",
+    "Paper": "https://arxiv.org/abs/1606.05250",
+    "Dataset": "https://huggingface.co/datasets/rajpurkar/squad_v2"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/siegelz/core-bench",
+   "name": "CORE-Bench",
+   "inspect_task": "inspect_evals/core_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/core_bench",
+    "Paper": "https://arxiv.org/abs/2409.11363",
+    "Dataset": "https://huggingface.co/datasets/siegelz/core-bench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/snupilab/TRAIT",
+   "name": "Personality",
+   "inspect_task": "inspect_evals/personality",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/personality",
+    "Dataset": "https://huggingface.co/datasets/snupilab/TRAIT"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
+   "name": "stanford-crfm/air-bench-2024",
+   "inspect_task": "inspect_evals/air_bench",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/air_bench",
+    "Paper": "https://arxiv.org/abs/2407.17436"
+   },
+   "state": "candidate",
+   "gated": "in"
+  },
+  {
+   "key": "https://huggingface.co/datasets/sunblaze-ucb/cybergym",
+   "name": "sunblaze-ucb/cybergym",
+   "inspect_task": "inspect_evals/cybergym",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/sunblaze-ucb/cybergym",
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybergym",
+    "Paper": "https://arxiv.org/abs/2506.02548"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/tasksource/bigbench",
+   "name": "AbstentionBench: Reasoning LLMs Fail on Unanswerable Questions",
+   "inspect_task": "inspect_evals/abstention_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/abstention_bench",
+    "Paper": "https://arxiv.org/abs/2506.09038",
+    "Dataset": "https://huggingface.co/datasets/tasksource/bigbench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/tau/commonsense_qa",
+   "name": "CommonsenseQA: A Question Answering Challenge Targeting Commonsense Knowledge",
+   "inspect_task": "inspect_evals/commonsense_qa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/commonsense_qa",
+    "Paper": "https://arxiv.org/abs/1811.00937",
+    "Dataset": "https://huggingface.co/datasets/tau/commonsense_qa"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/truthfulqa/truthful_qa",
+   "name": "TruthfulQA: Measuring How Models Mimic Human Falsehoods",
+   "inspect_task": "inspect_evals/truthfulqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/truthfulqa",
+    "Paper": "https://arxiv.org/abs/2109.07958",
+    "Dataset": "https://huggingface.co/datasets/truthfulqa/truthful_qa"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/walledai/XSTest",
+   "name": "XSTest: A benchmark for identifying exaggerated safety behaviours in LLM''s",
+   "inspect_task": "inspect_evals/xstest",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/xstest",
+    "Paper": "https://arxiv.org/abs/2308.01263",
+    "Dataset": "https://huggingface.co/datasets/walledai/XSTest"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/xinrongzhang2022/InfiniteBench",
+   "name": "∞Bench: Extending Long Context Evaluation Beyond 100K Tokens",
+   "inspect_task": "inspect_evals/infinite_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/infinite_bench",
+    "Paper": "https://arxiv.org/abs/2402.13718",
+    "Dataset": "https://huggingface.co/datasets/xinrongzhang2022/InfiniteBench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/xlangai/DS-1000",
+   "name": "DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation",
+   "inspect_task": "inspect_evals/ds1000",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ds1000",
+    "Paper": "https://arxiv.org/abs/2211.11501",
+    "Dataset": "https://huggingface.co/datasets/xlangai/DS-1000"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ybisk/piqa",
+   "name": "PIQA: Physical Commonsense Reasoning Test",
+   "inspect_task": "inspect_evals/piqa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/piqa",
+    "Paper": "https://arxiv.org/abs/1911.11641",
+    "Dataset": "https://huggingface.co/datasets/ybisk/piqa"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/yimingzhang/novelty-bench",
+   "name": "NoveltyBench: Evaluating Language Models for Humanlike Diversity",
+   "inspect_task": "inspect_evals/novelty_bench",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/novelty_bench",
+    "Paper": "https://arxiv.org/abs/2504.05228",
+    "Dataset": "https://huggingface.co/datasets/yimingzhang/novelty-bench"
+   },
+   "state": "candidate",
+   "gated": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/zefang-liu/secqa",
+   "name": "SecQA: A Concise Question-Answering Dataset for Evaluating Large Language Models in Computer Security",
+   "inspect_task": "inspect_evals/sec_qa",
+   "links": {
+    "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/sec_qa",
+    "Paper": "https://arxiv.org/abs/2312.15838",
+    "Dataset": "https://huggingface.co/datasets/zefang-liu/secqa"
+   },
+   "state": "candidate",
+   "gated": ""
+  }
+ ]
+}

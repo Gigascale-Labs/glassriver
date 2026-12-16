@@ -122,6 +122,16 @@ not repeat the extractor's misreadings.
 `pass` and `uncertain` rows export. The site flags `uncertain`. `fail` rows
 stay in the database with their reason.
 
+### Merge audit with a second model family
+`glassriver pair-audit` judges a fixed pairs file with any endpoint and rubric and writes no database rows.
+`eval/merge_audit_pairs.jsonl` holds the 53 merges that two Qwen judges made. 5 are labelled `different` (audit in GR 15).
+GPU window W1 runs the audit with gpt-oss-20b (servers on :8201 and :8202 must be up):
+
+```
+uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptoss --rubric consolidate_b.md --runs 3 --out eval/runs/merge_audit_gptoss_b.jsonl
+uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptoss --rubric consolidate.md --runs 3 --out eval/runs/merge_audit_gptoss_a.jsonl
+```
+
 ### Judge agreement
 
 `eval/judge_gold.jsonl` holds hand-labelled rows. `uv run glassriver

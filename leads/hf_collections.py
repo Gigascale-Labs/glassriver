@@ -81,7 +81,7 @@ def sync(catalog, slugs, token, apply):
     elif apply:
         call("PATCH", f"/collections/{slug}", token, info)
     have = {(it["type"], it["id"]): it for it in call("GET", f"/collections/{slug}", token)["items"]}
-    changes, errors = [], []
+    changes, errors, skipped = [], [], []
     for (kind, ident), note in want.items():
         old = have.get((kind, ident))
         if old and (old.get("note") or {}).get("text") == note:
@@ -96,6 +96,10 @@ def sync(catalog, slugs, token, apply):
             else:
                 call("POST", f"/collections/{slug}/items", token, {"item": {"type": kind, "id": ident}, "note": note})
         except urllib.error.HTTPError as err:
+            if err.code == 404 and verb == "add":
+                print(f"WARNING: {kind} {ident} not found on Hugging Face (HTTP 404). Skipped.", file=sys.stderr)
+                skipped.append(f"{kind} {ident}")
+                continue
             errors.append(f"{verb} {kind} {ident}: HTTP {err.code}")
     for key, old in have.items():
         if key not in want:
@@ -103,7 +107,7 @@ def sync(catalog, slugs, token, apply):
             if apply:
                 call("DELETE", f"/collections/{slug}/items/{old['_id']}", token)
     print(f"{catalog}: {slug}, {len(want)} items, {len(changes)} changes")
-    for line in changes + [f"ERROR {e}" for e in errors]:
+    for line in changes + [f"SKIPPED (HTTP 404) {k}" for k in skipped] + [f"ERROR {e}" for e in errors]:
         print(f"  {line}")
     return errors
 
