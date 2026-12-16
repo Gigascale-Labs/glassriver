@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, lineage, live, metareview, pair_audit, verify
+from . import cards, chunk, config, consolidate, db, evalsci, export, extract, fetch, gate, ingest, judge_eval, lineage, live, metareview, pair_audit, verify
 
 
 def status(cfg: dict) -> dict:
@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--no-llm", action="store_true", help="write files from decided links only")
     s.add_argument("--no-write", action="store_true", help="decide links, write no files")
     sub.add_parser("status")
+    s = sub.add_parser("evalsci", help="confidence intervals, count checks and score deltas; reads the database only")
+    s.add_argument("--out", type=Path, help="also write the per-row intervals and comparisons as JSON")
     s = sub.add_parser("meta-review", help="compare paper numbers with eval reruns; reads the database only")
     s.add_argument("--runs", type=Path, default=config.ROOT / "eval" / "reruns.jsonl", help="JSONL, one rerun per line")
     s.add_argument("--tolerance", type=float, default=0.05, help="allowed gap outside the range of the runs, as a proportion")
@@ -120,6 +122,8 @@ def main(argv: list[str] | None = None) -> None:
         out = cards.run(cfg, a.glassbay, a.only, use_llm=not a.no_llm, write_files=not a.no_write)
     elif a.cmd == "export":
         out = export.run(cfg)
+    elif a.cmd == "evalsci":
+        out = evalsci.run(cfg, a.out)
     elif a.cmd == "meta-review":
         out = metareview.review(db.readonly(cfg), metareview.load_runs(a.runs), a.tolerance, a.min_runs)
     elif a.cmd == "status":
