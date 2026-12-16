@@ -177,6 +177,17 @@ class Discovery(unittest.TestCase):
         self.assertEqual(ledger["candidates"]["https://huggingface.co/org/sae-gpt2"]["reason"], "published")
         self.assertEqual([r["key"] for r in run["shortlist"]], ["https://arxiv.org/abs/2501.00001"])
 
+    def test_collect_planned_environments(self):
+        sources = [{"id": "environment-papers", "kind": "arxiv", "query": ["agent simulation"], "review": "agent"},
+                   {"id": "manual-environment", "kind": "html", "review": "human"}]
+        feed = Scraper.FEED.replace("Sparse  autoencoders for X", "Simulation environment for multiple agents")
+        with mock.patch.dict(catalog_collect.CATALOG_SPECS, {"environments": {"status": "planned", "sources": sources}}):
+            ledger = catalog_collect.run("environments", {}, "2026-12-14", "backfill", set(), fetch=lambda _: feed)
+        run = ledger["runs"][-1]
+        self.assertEqual(run["counts"], {"candidate": 1})
+        self.assertEqual(run["shortlist"][0]["key"], "https://arxiv.org/abs/2501.00001")
+        self.assertTrue(run["coverage"][1]["status"].startswith("not scraped:"))
+
     def test_critic(self):
         groups = entries()
         known = [(c, e) for c, group in groups.items() for e in group]

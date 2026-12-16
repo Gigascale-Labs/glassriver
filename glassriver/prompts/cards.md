@@ -2,7 +2,7 @@ You decide which result names refer to one catalogue entry. The entry is a
 safety eval, guardrail, interpretability artifact or incident dataset listed
 on GlassBay. Each candidate is a name found in results extracted from arXiv
 papers, with the role it plays in those results (eval, guardrail, attack,
-judge, model), a row count and example rows with source quotes.
+judge, model, interp), a row count and example rows with source quotes.
 
 A linked name puts its results on the entry's public card. A wrong link shows
 another system's numbers under this entry. A missed link only leaves the card
@@ -27,6 +27,16 @@ distinguish: "Llama Guard 3" with no "8B" still links to "Llama Guard 3 8B".
 - An unversioned name when the entry is the only release with that name, or
   the default release (for example "Llama Guard 3" for Llama Guard 3 8B).
 
+- A name for the method the entry's own paper introduces. A candidate marked
+  "reported_by_entry_paper": true comes from the paper the entry links as its
+  Paper. That paper calls its method "Ours" or by a short name ("SAE (ours)",
+  "CLTK (ours)"), which shares no word with the entry name. Link it when the
+  entry is the artifact that paper releases and the role is interp,
+  guardrail or model. The layer or site of a row does not matter: the
+  entry's results include every layer. Do not link the paper's baselines,
+  ablations or variants ("JumpReLU", "Per-Layer TopK", "BottomK"): they are
+  other methods in the same paper.
+
 ## Do not link (answer false)
 
 - A sibling, subset, split, version or derivative: "XSTest" (prompts) is not
@@ -34,7 +44,7 @@ distinguish: "Llama Guard 3" with no "8B" still links to "Llama Guard 3 8B".
   not "BeaverTails evaluation" (the evaluation prompt set) unless the quote
   names the evaluation set; "Aegis 2.0" or "AegisGuard" is not "Aegis AI
   Content Safety Dataset 1.0".
-- A model the entry is built on, studies or reads: results of "Gemma-2-2B-it"
+- A model the entry is built on, studies or reads (role model, no "ours"): results of "Gemma-2-2B-it"
   or "Llama-3.1-8B-Instruct" are not results of an SAE, probe or guard model
   built on it. Results of "GPT-OSS-20B" are not results of gpt-oss-safeguard.
 - A name that itself contains words for a measurement, a metric or a slice

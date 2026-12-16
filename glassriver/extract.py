@@ -9,7 +9,7 @@ from . import config, db
 from .llm import fill, gather_bounded, prompt
 from .opencode_llm import make_client
 
-PROMPT_VERSION = "extract-v3"
+PROMPT_VERSION = "extract-v4"
 
 _STR = {"type": "string"}
 _NSTR = {"type": ["string", "null"]}
@@ -20,6 +20,8 @@ ROW = {
         "eval": _STR,
         "attack": _NSTR,
         "guardrail": _NSTR,
+        "interp": _NSTR,  # the interpretability artifact the row measures
+        "layer": _NSTR,
         "metric": _STR,
         "value": {"type": "number"},
         "value_text": _STR,
@@ -32,7 +34,7 @@ ROW = {
         "self_reported": {"type": "boolean"},
     },
     "required": [
-        "model", "eval", "attack", "guardrail", "metric", "value", "value_text", "unit",
+        "model", "eval", "attack", "guardrail", "interp", "layer", "metric", "value", "value_text", "unit",
         "higher_is_better", "n_samples", "uncertainty", "judge", "setting",
         "self_reported",
     ],
@@ -144,13 +146,14 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
         for r in rows:
             cur = pub.execute(
                 """INSERT OR IGNORE INTO results
-                (arxiv_id, model_raw, eval_raw, attack_raw, guardrail_raw, metric, value,
+                (arxiv_id, model_raw, eval_raw, attack_raw, guardrail_raw, interp_raw, layer, metric, value,
                  value_text, unit, higher_is_better, n_samples, uncertainty, judge, setting,
                  self_reported, source_kind, source_ref, source_quote, extractor, extracted_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     aid, _clean(r["model"]) or "", _clean(r["eval"]) or "",
-                    _clean(r["attack"]), _clean(r["guardrail"]), _clean(r["metric"]) or "",
+                    _clean(r["attack"]), _clean(r["guardrail"]), _clean(r["interp"]), _clean(r["layer"]),
+                    _clean(r["metric"]) or "",
                     float(r["value"]), _clean(r["value_text"]) or "",
                     r["unit"] if r["unit"] in ("%", "fraction", "score", "count") else None,
                     None if r["higher_is_better"] is None else int(r["higher_is_better"]),

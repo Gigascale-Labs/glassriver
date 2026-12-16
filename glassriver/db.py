@@ -18,8 +18,18 @@ def _open(path: Path, schema: str) -> sqlite3.Connection:
     return con
 
 
+# Columns added after the first release. A database made earlier gets them on open.
+ADDED_COLUMNS = {"results": {"interp_raw": "TEXT", "layer": "TEXT"}}
+
+
 def published(cfg: dict) -> sqlite3.Connection:
-    return _open(cfg["db"], "schema.sql")
+    con = _open(cfg["db"], "schema.sql")
+    for table, cols in ADDED_COLUMNS.items():
+        have = {r["name"] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col, typ in cols.items():
+            if col not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    return con
 
 
 def work(cfg: dict) -> sqlite3.Connection:
