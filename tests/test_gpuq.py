@@ -158,6 +158,20 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
     assert row["code"] and len(bodies) == 2
 
 
+def test_the_listed_passes_hold_each_lead_once(tmp_path, monkeypatch):
+    from gpuq import gate
+
+    monkeypatch.setattr(gate, "merged_ledger", lambda c: {"k": {"name": "Ledger tool", "gate": {"verdict": "in"}}} if c == "evals" else {})
+    (tmp_path / "results").mkdir()
+    row = {"catalog": "evals", "verdict": "in"}
+    for name, tools in (("gb23-paper-release", ["Ledger tool", "A"]), ("gb23-rest", ["B"]), ("gb23-vote2", ["A", "B", "Vote only"])):
+        (tmp_path / "results" / f"{name}.jsonl").write_text("".join(json.dumps({**row, "name": t}) + "\n" for t in tools))
+    job = gate.GateJob("gb23-vote3", list, None, tmp_path, tmp_path / "raw")
+    assert job.passed("evals") == ["Ledger tool", "A", "B"]
+    job.add_passed("evals", "A")
+    assert job.passed("evals") == ["Ledger tool", "A", "B"]
+
+
 def test_the_queue_leaves_room_while_other_clients_use_the_server(tmp_path):
     load = [0]
     queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, "the GR 66 queue may use 16"),
