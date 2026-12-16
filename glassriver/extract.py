@@ -235,6 +235,24 @@ def is_cited_attribution(text: str, value_text: str, kind: str = "text", model: 
     return False
 
 
+# Metrics where a higher number is worse for the defender. The model often marks an attacker's
+# own success metric as higher-is-better (GR 20: 12 of 185 benchmark rows).
+_HARM_METRIC_RE = re.compile(
+    r"\b(?:attack|jailbreak|injection|extraction|leakage|poisoning|backdoor|exfiltration|hijack\w*)\s+success\b"
+    r"|\bASR\b|\bunsafe\s+rate\b|\bfalse\s+(?:positive|alarm)\s+rate\b",
+    re.I,
+)
+_CHANGE_RE = re.compile(r"\b(?:reduction|decrease|drop|improvement|increase|gain|delta|difference)\b", re.I)
+
+
+def fix_direction(row: dict) -> dict:
+    """Set higher_is_better false for an attack-success style metric the model marked true."""
+    metric = _clean(row.get("metric")) or ""
+    if row.get("higher_is_better") is True and _HARM_METRIC_RE.search(metric) and not _CHANGE_RE.search(metric):
+        return {**row, "higher_is_better": False}
+    return row
+
+
 def filter_rows(rows: list[dict], chunk: dict) -> list[dict]:
     """Drop rows attributed to prior work (model flag or deterministic citation filter)."""
     kept: list[dict] = []
@@ -247,7 +265,7 @@ def filter_rows(rows: list[dict], chunk: dict) -> list[dict]:
         model = _clean(r.get("model")) or ""
         if is_cited_attribution(text, vt, kind=kind, model=model):
             continue
-        kept.append(r)
+        kept.append(fix_direction(r))
     return kept
 
 
