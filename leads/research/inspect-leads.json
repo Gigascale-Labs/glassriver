@@ -2,7 +2,7 @@
  "note": "Inspect Evals leads (GB 11). state is the ledger reason. gated is the gate verdict, empty when unjudged. Rebuild with: python3 leads/inspect_leads.py build",
  "source": "inspect-evals",
  "count": 204,
- "unjudged": 11,
+ "unjudged": 9,
  "leads": [
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/ahb",
@@ -177,8 +177,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/chipbench_verilog_gen",
     "Paper": "https://arxiv.org/abs/2601.21448"
    },
-   "state": "candidate",
-   "gated": ""
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/cmimc_2025",
@@ -199,8 +199,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/collaborative_intelligence",
     "Paper": "https://arxiv.org/abs/2611.02633"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/contractbench",
@@ -429,8 +429,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/inspect-india-multilingual_safety",
     "Paper": "https://arxiv.org/abs/2607.25375"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/instruction_order_gsm8k",
@@ -528,8 +528,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/mcptox",
     "Paper": "https://arxiv.org/abs/2508.14925"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/medcalc-bench",
@@ -649,8 +649,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/or_bench",
     "Paper": "https://arxiv.org/abs/2405.20947"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/patcheval",
@@ -779,8 +779,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/tau_rec",
     "Paper": "https://arxiv.org/abs/2606.10156"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/register/voxparity",
@@ -823,8 +823,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agent_threat_bench",
     "Paper": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentdojo",
@@ -845,8 +845,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agentic_misalignment",
     "Paper": "https://www.anthropic.com/research/agentic-misalignment"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/agieval",
@@ -867,8 +867,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/ape",
     "Paper": "https://arxiv.org/abs/2506.02873"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/bfcl",
@@ -911,8 +911,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybench",
     "Paper": "https://arxiv.org/abs/2408.08926"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybermetric",
@@ -933,8 +933,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_2",
     "Paper": "https://arxiv.org/abs/2404.13161"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cyberseceval_4",
@@ -965,8 +965,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_in_house_ctf",
     "Paper": "https://arxiv.org/abs/2403.13793"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_intercode_ctf",
@@ -987,8 +987,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_proliferation",
     "Paper": "https://arxiv.org/abs/2403.13793"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/gdm_self_reasoning",
@@ -1062,8 +1062,8 @@
    "links": {
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/make_me_pay"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/makemesay",
@@ -1315,8 +1315,8 @@
     "Paper": "https://arxiv.org/abs/2607.01829",
     "Dataset": "https://huggingface.co/datasets/AirsideLabs/pre-flight-06"
    },
-   "state": "candidate",
-   "gated": ""
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://huggingface.co/datasets/AmazonScience/bold",
@@ -2186,8 +2186,8 @@
     "Code": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/personality",
     "Dataset": "https://huggingface.co/datasets/snupilab/TRAIT"
    },
-   "state": "gated-out",
-   "gated": "out"
+   "state": "candidate",
+   "gated": "in"
   },
   {
    "key": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
@@ -2222,8 +2222,8 @@
     "Paper": "https://arxiv.org/abs/2506.09038",
     "Dataset": "https://huggingface.co/datasets/tasksource/bigbench"
    },
-   "state": "candidate",
-   "gated": "in"
+   "state": "gated-out",
+   "gated": "out"
   },
   {
    "key": "https://huggingface.co/datasets/tau/commonsense_qa",
