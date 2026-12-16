@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--since", help="YYYY-MM-DD")
     s.add_argument("--usd-cap", type=float, help="override usd_cap for this run")
     s.add_argument("--las-new-papers", type=Path, help="override las_new_papers checkout path")
-    s.add_argument("--from-site", action="store_true", help="read new papers from largeagentsystems.org/papers (one GET) instead of a las-new-papers checkout")
+    s.add_argument("--no-sync", action="store_true", help="do not git fetch the las-new-papers clone first")
     s.add_argument("--gate-limit", type=int, help="max papers to gate")
     s.add_argument("--extract-limit", type=int, help="max papers to extract")
     s = sub.add_parser("cards", help="link GlassBay entries to verified results; write their results files")
@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> None:
             since=a.since,
             usd_cap=a.usd_cap,
             las_new_papers=a.las_new_papers,
-            from_site=a.from_site,
+            sync=not a.no_sync,
             gate_limit=a.gate_limit,
             extract_limit=a.extract_limit,
         )

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, las_site, ledger, verify
+from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, ledger, verify
 
 DEFAULT_LIVE_ENDPOINTS = {
     "gate": "local_qwen36",
@@ -81,8 +81,7 @@ def run(
     since: str | None = None,
     usd_cap: float | None = None,
     las_new_papers: Path | None = None,
-    from_site: bool = False,
-    site_html: str | None = None,
+    sync: bool = False,
     gate_limit: int | None = None,
     extract_limit: int | None = None,
 ) -> dict:
@@ -102,10 +101,9 @@ def run(
     finally:
         pub.close()
 
-    if from_site:
-        files, new_papers = las_site.from_site(c, since=since, skip_ids=skip_ids, html=site_html)
-    else:
-        files, new_papers = ingest.from_las_new_papers(c, since=since, skip_ids=skip_ids)
+    if sync:
+        ingest.sync_las_new_papers(c)
+    files, new_papers = ingest.from_las_new_papers(c, since=since, skip_ids=skip_ids)
     if pending_papers:
         work = db.work(c)
         try:
