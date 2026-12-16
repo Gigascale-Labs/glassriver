@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "catalog": "environments",
+  "id": "testdata-environments",
+  "name": "Test data environments entry",
+  "kind": "game-environment",
+  "type": "Swarm",
+  "added": "2026-12-16",
+  "params": null,
+  "base_model": null,
+  "base_model_url": null,
+  "license": "mit",
+  "tags": [
+    "multi-agent",
+    "test data game"
+  ],
+  "behavior": "Simulates a test data trading game. The agents exchange test data tokens over fixed rounds.",
+  "setup": "Two to eight agents see the public offers and their own tokens. The game stops after 10 rounds.",
+  "evidence": "The test data repository lists 3 scenarios (observed 2026-12-16). I did not run them.",
+  "limitation": "The agents trade only test data tokens. I did not test other goods.",
+  "links": {
+    "Paper": "https://example.org/testdata-paper",
+    "Source": "https://example.org/testdata-source"
+  },
+  "details": {
+    "interface": [
+      "text",
+      "python-api"
+    ],
+    "runtime": "local",
+    "scoring": "built-in-metrics",
+    "human_players": "optional",
+    "scenarios": 3,
+    "languages": [
+      "Python"
+    ]
+  },
+  "subjects": [
+    {
+      "name": "Test data model A",
+      "provider": "Test data lab",
+      "version": "test-1",
+      "release_date": "2026-01",
+      "weights": "open",
+      "hf_id": "testdata/model-a"
+    }
+  ],
+  "swarm": {
+    "agents": {
+      "min": 2,
+      "max": 8
+    },
+    "composition": "heterogeneous",
+    "objectives": "mixed-motive",
+    "roles": [
+      "test data trader"
+    ]
+  },
+  "source": {
+    "authors": [
+      "Test data author"
+    ],
+    "organisation": "Test data org",
+    "published": "2026-02-01",
+    "publication": "preprint",
+    "evaluator": "developer",
+    "citation": "@misc{testdata, title={Test data}}"
+  },
+  "checked": "2026-12-16",
+  "new_version": null
+}
