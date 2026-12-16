@@ -10,8 +10,9 @@ LEADS = Path(__file__).resolve().parent  # This folder: the ledgers (research/) 
 # The GlassBay checkout: catalogs/spec.json, the entries and the files the site serves. Set GLASSBAY_DIR to move it.
 ROOT = Path(os.environ.get("GLASSBAY_DIR") or LEADS.parents[1] / "glassbay").resolve()
 SPEC = json.loads((ROOT / "catalogs/spec.json").read_text())
-# A catalog with status "planned" has no sources, seeds or fixtures yet. The leads code skips it until the status is removed.
-SPEC["catalogs"] = {name: spec for name, spec in SPEC["catalogs"].items() if spec.get("status") != "planned"}
+# Entry validation and drafting skip planned catalogs. Explicit collection can use their source definitions.
+CATALOG_SPECS = SPEC["catalogs"]
+SPEC["catalogs"] = {name: spec for name, spec in CATALOG_SPECS.items() if spec.get("status") != "planned"}
 FIELDS = {"version", "catalog", "id", "name", "kind", "type", "added", "params", "base_model", "base_model_url",
           "license", "tags", "behavior", "setup", "evidence", "limitation", "links", "details"}
 OPTIONAL = set(SPEC["shared"]["fields"])
