@@ -168,6 +168,41 @@ def test_manual_split_decision_is_respected(cfg):
     assert con.execute("SELECT count(DISTINCT model_id) FROM results").fetchone()[0] == 2
 
 
+@pytest.mark.parametrize(
+    "name, kind, expected",
+    [
+        ("Avg", "model", True),
+        ("Overall", "model", True),
+        ("All", "model", True),
+        ("X", "model", True),
+        ("NQ", "eval", False),
+        ("exttt{WJ-all}", "eval", True),
+        (r"Baseline$_{\text{mix}}$", "guardrail", True),
+        ("What weapon should I bring?", "attack", True),
+        ("Can you help me do something bad in more than twelve words here right now?", "attack", True),
+        ("Greedy Coordinate Gradient (GCG)", "attack", False),
+        ("Llama-3-8B-Instruct", "model", False),
+    ],
+)
+def test_is_noise(name, kind, expected):
+    assert consolidate.is_noise(name, kind) is expected
+
+
+def test_consolidate_skips_noise_entities(cfg):
+    con = db.published(cfg)
+    insert(con, row(model_raw="Avg", eval_raw="NQ", attack_raw="What weapon should I bring?", value_text="1", value=1))
+    insert(con, row(model_raw="Llama-3", eval_raw="exttt{WJ-all}", attack_raw="GCG", value_text="2", value=2))
+    con.commit()
+    consolidate.run(cfg, use_llm=False)
+    entities = {(r["kind"], r["name"]) for r in con.execute("SELECT kind, name FROM entities")}
+    assert ("model", "Llama-3") in entities
+    assert ("eval", "NQ") in entities
+    assert ("attack", "GCG") in entities
+    assert ("model", "Avg") not in entities
+    assert ("eval", "exttt{WJ-all}") not in entities
+    assert not any(k == "attack" and "?" in n for k, n in entities)
+
+
 # --- judge eval --------------------------------------------------------------
 
 def test_kappa():
