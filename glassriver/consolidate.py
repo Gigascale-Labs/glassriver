@@ -190,9 +190,11 @@ async def _ask(ep: dict, kind: str, pairs, spelling: dict[str, str], limit: int,
     system = fill(rubric, kind=kind)
     client = Client(ep)
 
+    max_tok = 2048 if ep.get("extra_body") else 150
+
     async def one(p):
         a, b = p
-        return await client.json(system, f"<a>{spelling[a]}</a>\n<b>{spelling[b]}</b>", SCHEMA, "same", 150)
+        return await client.json(system, f"<a>{spelling[a]}</a>\n<b>{spelling[b]}</b>", SCHEMA, "same", max_tok)
 
     try:
         return await gather_bounded(pairs, one, limit)
