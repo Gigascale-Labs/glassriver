@@ -245,6 +245,7 @@ def find_tabular_bodies(block: str) -> list[tuple[str, str]]:
         # Match nested \begin{env} / \end{env} of the same environment name.
         depth = 1
         scan = body_start
+        pos = max(m.end(), body_start)
         begin_tok = f"\\begin{{{env}}}"
         end_tok = f"\\end{{{env}}}"
         while scan < len(block) and depth > 0:
@@ -262,8 +263,6 @@ def find_tabular_bodies(block: str) -> list[tuple[str, str]]:
                     pos = ne + len(end_tok)
                     break
                 scan = ne + len(end_tok)
-        else:
-            break
     return out
 
 

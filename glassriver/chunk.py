@@ -79,6 +79,7 @@ def _find_standalone_tabulars(body: str, excluded: list[tuple[int, int]]) -> lis
         end_tok = f"\\end{{{env}}}"
         depth = 1
         scan = m.end()
+        pos = m.end()
         while scan < len(body) and depth > 0:
             nb = body.find(begin_tok, scan)
             ne = body.find(end_tok, scan)
@@ -95,8 +96,6 @@ def _find_standalone_tabulars(body: str, excluded: list[tuple[int, int]]) -> lis
                     pos = end
                     break
                 scan = ne + len(end_tok)
-        else:
-            pos = m.end()
     return out
 
 

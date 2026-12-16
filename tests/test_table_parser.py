@@ -249,6 +249,14 @@ def test_table_block_fallback_without_tabular():
     assert latex_table.format_table_block(raw) == raw
 
 
+def test_unclosed_tabular_and_longtable_terminate():
+    broken = r"\begin{document}\begin{tabular}{ll} Model & ASR \\ A & 10.0\end{document}"
+    assert latex_table.parse_latex_tables(broken) == []
+    assert not any(c.kind == "table" for c in chunk.chunks_from_latex(broken))
+    broken_lt = r"\begin{longtable}{ll} Model & ASR \\ A & 10.0"
+    assert latex_table.parse_latex_tables(broken_lt) == []
+
+
 def test_parse_all_real_excerpts_tables():
     path = ROOT / "eval/extract_labels/excerpts.jsonl"
     excerpts = [json.loads(ln) for ln in path.read_text().splitlines() if ln.strip()]
