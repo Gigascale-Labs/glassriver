@@ -10,6 +10,8 @@
   and metric that a different paper reports as a baseline. The database holds no reproduction run, so
   this is the only independent check it supports.
 - Setting spread: one paper, one model, one eval, one metric, several values under different stated settings.
+- Stated uncertainty: the extracted `uncertainty` text, parsed into an interval, an sd (with a standard error
+  when the run count is stated), a bare number or a test. Checks that a value lies inside its own interval.
 
 Only 'pass' rows count. Nothing is written to the database.
 """
@@ -227,12 +229,78 @@ def setting_spread(rows: list[dict]) -> dict:
             "spread_min_median_max": [s[0], s[len(s) // 2], s[-1]] if s else None, "groups": spreads}
 
 
+_NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
+_INTERVAL = re.compile(rf"\[\s*({_NUM})\s*,\s*({_NUM})\s*\]|({_NUM})\s*%?\s+to\s+({_NUM})")
+_SD = re.compile(rf"±\s*({_NUM})\s*(?:sd|std)\b|\b(?:sd|std)\s+({_NUM})", re.I)
+_RUNS = re.compile(r"\b(?:over|across)\s+(\d+|two|three|four|five|ten)\s+(?:seeds|runs)\b", re.I)
+_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
+_BARE = re.compile(rf"\s*±?\s*({_NUM})\s*")
+_TEST = re.compile(r"\bp\s*[<=]|wilcoxon|signific", re.I)
+_OTHER_QUANTITY = re.compile(r"\b(difference|minus)\b", re.I)
+
+
+def parse_uncertainty(text: str | None) -> dict | None:
+    """Read the extracted `uncertainty` text into a kind and numbers. No model call.
+
+    Kinds: `interval` (first `[lo, hi]` or `lo to hi`), `sd` (± sd or std, with runs when stated),
+    `bare` (one number with no label: it can be an sd, a standard error or a half-width), `test`
+    (a significance statement), `other`. `of_value` is false when the text names another quantity.
+    """
+    if not text or not text.strip():
+        return None
+    if m := _INTERVAL.search(text):
+        lo, hi = (float(x) for x in (m.groups()[:2] if m.group(1) else m.groups()[2:]))
+        label = "ci" if re.search(r"\bCI\b|confiden", text, re.I) else "bounds" if "bound" in text.lower() else "none"
+        return {"kind": "interval", "label": label, "lo": lo, "hi": hi,
+                "of_value": not _OTHER_QUANTITY.search(text)}
+    if m := _SD.search(text):
+        sd = float(m.group(1) or m.group(2))
+        r = _RUNS.search(text)
+        runs = (int(r.group(1)) if r.group(1).isdigit() else _WORDS[r.group(1).lower()]) if r else None
+        return {"kind": "sd", "sd": sd, "runs": runs, "se": round(sd / math.sqrt(runs), 6) if runs else None}
+    if m := _BARE.fullmatch(text):
+        return {"kind": "bare", "number": float(m.group(1))}
+    return {"kind": "test" if _TEST.search(text) else "other"}
+
+
+def _interval_check(value: float, p: dict) -> str:
+    if not p["of_value"]:
+        return "other_quantity"
+    lo, hi = sorted((p["lo"], p["hi"]))
+    if lo <= value <= hi:
+        return "inside"
+    if any(lo <= value * f <= hi for f in (100.0, 0.01)):
+        return "inside_rescaled"
+    return "outside"
+
+
+def stated_uncertainty(rows: list[dict]) -> dict:
+    """Parse `uncertainty` on each row. For an interval, check that the reported value lies inside it.
+
+    `inside_rescaled` means the value lies inside after × 100 or ÷ 100 (a % against fraction mismatch).
+    `other_quantity` means the text says the interval is of a difference, so no check applies.
+    """
+    out = []
+    for r in rows:
+        p = parse_uncertainty(r.get("uncertainty"))
+        if p is None:
+            continue
+        if p["kind"] == "interval":
+            p["check"] = _interval_check(r["value"], p)
+        out.append({"id": r.get("id"), "arxiv_id": r.get("arxiv_id"), "value": r["value"], "unit": r.get("unit"),
+                    "uncertainty": r["uncertainty"]} | p)
+    return {"rows": len(out), "papers": len({x["arxiv_id"] for x in out}),
+            "kinds": dict(Counter(x["kind"] for x in out)),
+            "interval_check": dict(Counter(x["check"] for x in out if "check" in x)),
+            "sd_with_runs": sum(x["kind"] == "sd" and x["runs"] is not None for x in out), "parsed": out}
+
+
 def report(con: sqlite3.Connection) -> dict:
     rows = [dict(r) for r in con.execute("SELECT * FROM results WHERE verdict = 'pass' ORDER BY id")]
     ci = intervals(rows)
     deltas, skipped = top_deltas(rows)
     coverage, tags = contamination(rows, load_tags())
-    prov, spread = provenance(rows), setting_spread(rows)
+    prov, spread, stated = provenance(rows), setting_spread(rows), stated_uncertainty(rows)
     keep = ("id", "arxiv_id", "model_raw", "eval_raw", "metric", "unit", "value", "value_text",
             "n_samples", "ci95", "count_check")
     half = sorted((r["ci95"][1] - r["ci95"][0]) / 2 / SCALE[r["unit"]] * 100 for r in ci)
@@ -253,6 +321,7 @@ def report(con: sqlite3.Connection) -> dict:
             "contamination": coverage,
             "provenance": {k: v for k, v in prov.items() if k != "pairs"},
             "setting_spread": {k: v for k, v in spread.items() if k != "groups"},
+            "stated_uncertainty": {k: v for k, v in stated.items() if k != "parsed"},
             "assumptions": list(ASSUMPTIONS),
         },
         "intervals": [{k: r[k] for k in keep} for r in ci],
@@ -260,6 +329,7 @@ def report(con: sqlite3.Connection) -> dict:
         "contamination": tags,
         "provenance_pairs": prov["pairs"],
         "setting_spread": spread["groups"],
+        "stated_uncertainty": stated["parsed"],
     }
 
 
