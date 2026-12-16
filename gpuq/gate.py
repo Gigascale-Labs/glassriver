@@ -194,21 +194,18 @@ class GateJob(Job):
                 self._passed = {c: [r.get("name", k) for k, r in merged_ledger(c).items() if r.get("gate", {}).get("verdict") == "in"]
                                 for c in CATALOGS}
                 self._passed["environments"] = []
-                for path in [*(self.folder / "results").glob("gb23-*.jsonl"), self.folder / "results/env-gate.jsonl"]:
-                    if not path.exists():
-                        continue
-                    for line in path.read_text().splitlines():
-                        try:
-                            row = json.loads(line)
-                            if row["verdict"] == "in":
-                                self._passed[row["catalog"]].append(row["name"])
-                        except (ValueError, KeyError):
-                            continue
+                # The first pass of each lead only. The gb23-vote* files repeat these leads, so they are not read.
+                for name in (*GB23_JOBS, "env-gate"):
+                    for row in results(self.folder, name):
+                        if row.get("verdict") == "in":
+                            self._passed[row["catalog"]].append(row["name"])
+                self._passed = {c: list(dict.fromkeys(names)) for c, names in self._passed.items()}
             return self._passed[catalog][-LISTED_PASSED:]
 
     def add_passed(self, catalog, name):
         with self.lock:
-            self._passed[catalog].append(name)
+            if name not in self._passed[catalog]:
+                self._passed[catalog].append(name)
 
     def prepare(self, item):
         """Fetch the pages ahead of the model."""
