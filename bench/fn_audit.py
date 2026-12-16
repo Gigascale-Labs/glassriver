@@ -15,6 +15,7 @@ and scores a label for each sampled lead.
 `rerun` needs GLASSBAY_DIR (a glassbay checkout with catalogs/). Its calls go only to the endpoint in gpu/STATUS.json, at most 4 at a time.
 No ledger or database is written. The page cache and the rerun rows go to --dir (keep it outside the repo).
 A periodic review draws a new sample (`sample --sample-file NEW.json --seed N`), a person labels it, and `score` reads both files.
+The rerun rows of the GR 51 sample are in leads/research/fn-audit-rerun.jsonl. To draw that sample again, copy them to DIR/rerun.jsonl.
 Labels: leads/research/fn-audit-labels.json = {"labeller": ..., "labels": {key: {"label": "in"|"out"|"either", "note": ...}}}.
 """
 import argparse
@@ -146,21 +147,22 @@ def draw(rows, rerun, n, seed):
     return {s: rng.sample(groups[s], take[s]) for s in STRATA}, sizes
 
 
-def estimate(sizes, counts, seed=51, reps=4000):
-    """Population false-negative rate from per-stratum (k positives, n labelled): (rate, low, high). The interval is a percentile
-    bootstrap that resamples within each stratum. A stratum with no label takes the pooled rate."""
+def estimate(sizes, counts, seed=51, reps=200000):
+    """Population false-negative rate from per-stratum (k positives, n labelled): (rate, low, high).
+
+    rate is the stratum-weighted k/n. A stratum with no label takes the pooled rate. The interval is a 95% interval from
+    stratified Beta(k+0.5, n-k+0.5) draws (Jeffreys prior), so a stratum with 0 or n positives, or no label, keeps a width.
+    It has no finite-population correction. It is widened to hold `rate` when the prior moves the draws past it."""
     total = sum(sizes.values())
     labelled = sum(n for _, n in counts.values())
     if not total or not labelled:
         return (float("nan"),) * 3
     pooled = sum(k for k, _ in counts.values()) / labelled
-
-    def rate(c):
-        return sum(sizes[s] / total * ((c[s][0] / c[s][1]) if c[s][1] else pooled) for s in sizes)
+    strata = [(sizes[s] / total, *counts.get(s, (0, 0))) for s in sizes if sizes[s]]
+    rate = sum(w * (k / n if n else pooled) for w, k, n in strata)
     rng = random.Random(seed)
-    boots = sorted(rate({s: (sum(rng.random() < (k / n if n else pooled) for _ in range(n)), n) for s, (k, n) in counts.items()})
-                   for _ in range(reps))
-    return rate(counts), boots[int(0.025 * reps)], boots[int(0.975 * reps) - 1]
+    draws = sorted(sum(w * rng.betavariate(k + 0.5, n - k + 0.5) for w, k, n in strata) for _ in range(reps))
+    return rate, min(rate, draws[int(0.025 * reps)]), max(rate, draws[int(0.975 * reps) - 1])
 
 
 def load_rerun(folder):
@@ -320,7 +322,7 @@ def cmd_score(args):
     low, high = wilson(k, n)
     print(f"{'pooled (unweighted)':20} {sample['population']:>4} {n:>3} {k:>3} {sum(r[2] for r in rows.values()):>6} {k / n if n else float('nan'):>8.3f} {f'{low:.2f} to {high:.2f}':>14}")
     rate, lo, hi = estimate(sample["sizes"], {s: (rows[s][0], rows[s][1]) for s in STRATA}, seed=sample["seed"])
-    print(f"population estimate (stratum-weighted, bootstrap 95% interval): {rate:.3f} ({lo:.3f} to {hi:.3f}); "
+    print(f"population estimate (stratum-weighted, 95% interval from Beta draws): {rate:.3f} ({lo:.3f} to {hi:.3f}); "
           f"about {rate * sample['population']:.0f} of {sample['population']} rejections ({lo * sample['population']:.0f} to {hi * sample['population']:.0f})")
     keep = sum(1 for lead in sample["leads"] if given.get(lead["key"], {}).get("label") == "in")
     for lead in sample["leads"]:

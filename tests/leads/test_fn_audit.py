@@ -104,9 +104,30 @@ def test_draw_is_reproducible_and_stratified():
 def test_estimate_weights_by_stratum_size():
     sizes = {"uncertain+keyword": 10, "uncertain": 0, "keyword": 0, "other": 90}
     counts = {"uncertain+keyword": (5, 10), "uncertain": (0, 0), "keyword": (0, 0), "other": (0, 10)}
-    rate, low, high = fn_audit.estimate(sizes, counts, reps=500)
+    rate, low, high = fn_audit.estimate(sizes, counts, reps=2000)
     assert abs(rate - 0.05) < 1e-9
-    assert 0 <= low <= rate <= high <= 0.1
+    assert 0 <= low <= rate < high < 0.3
+
+
+def test_estimate_all_zero_strata_keep_a_width():
+    sizes = {"uncertain+keyword": 12, "uncertain": 9, "keyword": 33, "other": 106}
+    counts = {"uncertain+keyword": (0, 3), "uncertain": (0, 3), "keyword": (0, 8), "other": (0, 9)}
+    rate, low, high = fn_audit.estimate(sizes, counts, reps=2000)
+    assert rate == 0 and low == 0
+    assert 0.05 < high < 0.4
+
+
+def test_estimate_all_positive_strata_keep_a_width():
+    rate, low, high = fn_audit.estimate({"other": 50}, {"other": (5, 5)}, reps=2000)
+    assert rate == 1 and high == 1
+    assert 0.3 < low < 1
+
+
+def test_estimate_unlabelled_stratum_widens_the_interval():
+    counts = {"keyword": (2, 10), "other": (0, 0)}
+    narrow = fn_audit.estimate({"keyword": 100, "other": 0}, counts, reps=2000)
+    wide = fn_audit.estimate({"keyword": 50, "other": 50}, counts, reps=2000)
+    assert wide[2] - wide[1] > narrow[2] - narrow[1]
 
 
 def test_estimate_without_labels():
