@@ -113,6 +113,14 @@ class Fetcher(unittest.TestCase):
         with self.assertRaises(ValueError):
             common.get("https://evil.example/x")
 
+    def test_a_path_with_dot_segments_does_not_pass_the_bucket_prefix(self):
+        bucket = "https://storage.googleapis.com"
+        for path in ("/model-cards/../other-bucket/x.pdf", "/model-cards/%2e%2e/x.pdf", "/model-cards/%252e%252e/x.pdf",
+                     "/deepmind-media/model-cards/./../x.pdf", "/model-cards/..%2fx.pdf", "/model-cards\\..\\x.pdf"):
+            self.assertFalse(common.allowed(bucket + path), path)
+        self.assertTrue(common.allowed(bucket + "/model-cards/documents/x.pdf"))
+        self.assertFalse(common.allowed("https://cdn.openai.com/a/../b.pdf"))
+
     def test_a_redirect_is_followed_only_inside_the_allowlist(self):
         import urllib.request
         handler = common.Direct()
@@ -120,6 +128,17 @@ class Fetcher(unittest.TestCase):
         self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "https://assets.claude.com/a.pdf"))
         self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "https://evil.example/a.pdf"))
         self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "http://assets.claude.com/a.pdf"))
+
+    def test_pdf_parsing_has_a_wall_clock_limit(self):
+        import time
+        with mock.patch.object(common, "PDF_CHILD", "import time\ntime.sleep(30)"):
+            start = time.monotonic()
+            with self.assertRaisesRegex(ValueError, "took more than"):
+                common.pdf_text(b"%PDF-1.4", seconds=1)
+            self.assertLess(time.monotonic() - start, 10)
+        with mock.patch.object(common, "PDF_CHILD", "import sys\nsys.exit(3)"):
+            with self.assertRaisesRegex(ValueError, "no PDF reader"):
+                common.pdf_text(b"%PDF-1.4")
 
     def test_pdf_text_reads_a_pdf_and_refuses_a_broken_file(self):
         try:
