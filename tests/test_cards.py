@@ -36,11 +36,10 @@ def test_candidates_need_a_distinctive_shared_token():
 def test_write_uses_only_linked_names_and_passed_rows(cfg, tmp_path):
     gb = glassbay(tmp_path / "gb", [("evals", {"id": "harmbench", "name": "HarmBench"}), ("evals", {"id": "other", "name": "Other"})])
     pub = db.published(cfg)
-    pub.executescript(cards.TABLE)
     insert(pub, row(n_samples=200, uncertainty="95% CI [80.0, 90.0]"))
     insert(pub, row(model_raw="Llama", value=10.0))
     pub.execute("UPDATE results SET verdict = 'pass' WHERE model_raw = 'Vicuna-13B'")
-    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now')")
+    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now', NULL)")
     stale = gb / "catalogs" / "_results" / "evals" / "other.json"
     stale.parent.mkdir(parents=True)
     stale.write_text("[]")
@@ -55,9 +54,8 @@ def test_write_uses_only_linked_names_and_passed_rows(cfg, tmp_path):
 def test_manual_link_survives_an_llm_decision(cfg, tmp_path, monkeypatch):
     gb = glassbay(tmp_path / "gb", [("evals", {"id": "harmbench", "name": "HarmBench"})])
     pub = db.published(cfg)
-    pub.executescript(cards.TABLE)
     insert(pub, row())
-    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now')")
+    pub.execute("INSERT INTO card_links VALUES ('evals/harmbench', 'eval', 'HarmBench', 1, 'manual', NULL, NULL, 'now', NULL)")
     pub.commit()
     asked = []
     monkeypatch.setattr(cards, "link", lambda cfg, pub, todo, counts: asked.extend(todo) or 0)
