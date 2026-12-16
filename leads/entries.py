@@ -18,6 +18,8 @@ FIELDS = {"version", "catalog", "id", "name", "kind", "type", "added", "params",
 OPTIONAL = set(SPEC["shared"]["fields"])
 ENUMS = SPEC["shared_enums"]
 # Same patterns as glassbay scripts/entries.py.
+# package/task. The entry page shows it inside a shell command, so no other character is allowed.
+INSPECT_TASK = re.compile(r"[a-z0-9_]+/[a-z0-9_]+")
 DOCKER_IMAGE = re.compile(r"[a-z0-9][a-z0-9_./-]*:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}")
 INSPECT_REPO_TASK = re.compile(r"[A-Za-z0-9_./-]+\.py@[A-Za-z0-9_]+")
 TYPES = ["Model", "Agent", "Swarm", "Classifier", "Guardrail", "Benchmark", "Dataset", "Tool", "Unknown"]
@@ -231,6 +233,10 @@ def validate_entry(entry, catalog):
             check_detail(name, rule, details[name])
         elif rule.get("required"):
             raise ValueError(f"details.{name} is required")
+    if not all(INSPECT_TASK.fullmatch(t) for t in details.get("inspect_tasks", [])):
+        raise ValueError("details.inspect_tasks must be package/task names, for example inspect_evals/agentdojo")
+    if "inspect_commit" in details and not (re.fullmatch(r"[0-9a-f]{40}", details["inspect_commit"]) and details.get("inspect_tasks")):
+        raise ValueError("details.inspect_commit must be a full 40-character commit, and needs inspect_tasks")
     if not all(DOCKER_IMAGE.fullmatch(i) for i in details.get("docker_images", [])):
         raise ValueError("details.docker_images must be name:tag@sha256:<64 hex>")
     repo = [k for k in ("inspect_repo", "inspect_repo_commit", "inspect_repo_task") if k in details]
