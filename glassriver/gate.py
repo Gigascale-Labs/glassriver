@@ -10,7 +10,8 @@ import asyncio
 import re
 
 from . import config, db
-from .llm import Client, fill, gather_bounded, prompt
+from .llm import fill, gather_bounded, prompt
+from .opencode_llm import make_client
 
 KEYWORDS = re.compile(
     r"jailbreak|red[- ]?team|harmful|refus(al|e)|guardrail|safety|safe(ty)? alignment|"
@@ -92,7 +93,7 @@ def llm_gate(cfg: dict, limit: int | None = None) -> dict[str, int]:
     )
     rows = con.execute(q + (f" LIMIT {int(limit)}" if limit else ""), (cfg["prefilter_threshold"],)).fetchall()
     system = fill("gate.md", scope=prompt("scope.md"))
-    client = Client(config.endpoint(cfg, "gate"))
+    client = make_client(cfg, config.endpoint(cfg, "gate"))
 
     async def one(r):
         user = f"<title>{r['title']}</title>\n<abstract>{r['abstract']}</abstract>"
