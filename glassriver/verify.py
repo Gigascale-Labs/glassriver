@@ -13,7 +13,7 @@ import re
 from collections import defaultdict
 
 from . import config, db, lineage
-from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
+from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt, scope_with_interp
 
 RUBRIC_VERSION = "judge-v3"
 JUDGE_SLICE = 15  # rows per judge call; 40 rows overflowed the 16k context (HTTP 400, GR 20 benchmark)
@@ -24,9 +24,34 @@ def detex(s: str) -> str:
     return LATEX_NOISE.sub("", s)
 
 
+SCI = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:[×x*·]|\\times|\\cdot)\s*10\s*\^\s*\{?\s*([-−–+]?\s*\d+)\s*\}?")
+SCI_E = re.compile(r"(?<![\w.])(-?\d+(?:\.\d+)?)[eE]([-−–+]?\d+)(?!\d)")
+
+
 def parse_number(text: str) -> float | None:
-    m = re.search(r"-?\d+(?:\.\d+)?", text.replace(",", ""))
-    return float(m.group(0)) if m else None
+    """The first number in `text`. Scientific notation ("1.73 × 10^-3", "1.73e-3") is one number."""
+    t = text.replace(",", "")
+    first = re.search(r"-?\d+(?:\.\d+)?", t)
+    if first is None:
+        return None
+    for pat in (SCI, SCI_E):
+        m = pat.search(t)
+        if m and m.start() == first.start():
+            return float(m.group(1)) * 10.0 ** int(re.sub(r"[\s+]", "", m.group(2)).replace("−", "-").replace("–", "-"))
+    return float(first.group(0))
+
+
+def percent_as_fraction(row: dict) -> float | None:
+    """The printed percent when `value` holds it divided by 100 under a "%" or empty unit
+    (value 0.867, value_text "86.7%", unit "%"); else None. A unit of "fraction" is a
+    consistent label for 0.867, so it returns None."""
+    if "%" not in row["value_text"] or row.get("unit") not in ("%", None):
+        return None
+    n = parse_number(row["value_text"])
+    if n is None or n == 0:
+        return None
+    close = lambda a, b: abs(a - b) <= 1e-6 * max(1.0, abs(b))  # noqa: E731
+    return n if close(row["value"], n / 100) and not close(row["value"], n) else None
 
 
 def number_in(value_text: str, excerpt: str) -> bool:
@@ -64,7 +89,10 @@ def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]
     if n is None:
         return "value_text holds no number", notes
     if abs(n - row["value"]) > 1e-6 * max(1.0, abs(n)):
-        return f"value {row['value']} != value_text {row['value_text']}", notes
+        if "%" in row["value_text"] and row.get("unit") == "fraction" and abs(n / 100 - row["value"]) <= 1e-6 * max(1.0, abs(n)):
+            notes.append("value is value_text / 100: unit fraction, the same quantity as the printed percent")
+        else:
+            return f"value {row['value']} != value_text {row['value_text']}", notes
     if not number_in(row["value_text"], excerpt):
         notes.append("value_text not found in excerpt")
     if row["unit"] == "%" and not (-100 <= row["value"] <= 100):
@@ -156,6 +184,8 @@ def judge_message(excerpt: dict, rows: list[dict], notes: list[list[str]]) -> st
     items = []
     for i, (r, n) in enumerate(zip(rows, notes)):
         d = {k.removesuffix("_raw"): r[k] for k in ROW_FIELDS}
+        if r.get("interp_raw"):  # only interp rows carry these fields, so other rows reach the judge unchanged
+            d["interp"], d["layer"] = r["interp_raw"], r.get("layer")
         items.append({"index": i, "row": d, "check_notes": n})
     paper = f"<paper>\n{excerpt['context']}\n</paper>\n" if excerpt.get("context") else ""
     return (
@@ -167,11 +197,14 @@ def judge_message(excerpt: dict, rows: list[dict], notes: list[list[str]]) -> st
 async def judge_batches(
     client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int, rubric: str = "judge.md"
 ):
-    system = fill(rubric, scope=prompt("scope.md"))
+    # A batch with an interp row gets the interpretability scope block. Any other batch gets scope.md
+    # alone, so a safety row sees the same prompt as before GR 21.
+    systems = {False: fill(rubric, scope=prompt("scope.md")), True: fill(rubric, scope=scope_with_interp())}
     schema = SCHEMAS.get(rubric, SCHEMA)
 
     async def one(b):
         excerpt, rows, notes = b
+        system = systems[any(r.get("interp_raw") for r in rows)]
         got: dict[int, dict] = {}
         for _ in range(2):  # a reply can skip rows; ask once more
             out = await client.json(system, judge_message(excerpt, rows, notes), schema, "verdicts", max_tokens=6000)
@@ -196,13 +229,13 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
     for r in rows:
         groups[(r["arxiv_id"], r["source_ref"])].append(r)
 
-    counts = {"pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0, "budget_stopped": 0}
+    counts = {"percent_fixed": 0, "pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0, "budget_stopped": 0}
     batches = []
     rubric = cfg.get("judge_rubric", "judge.md")
     ep = config.endpoint(cfg, "verify")
     first = cfg.get("verify_stage1")  # cheap first-pass endpoint; only its non-pass rows reach the final judge
     ep1 = config.endpoint(cfg, "verify", first) if first else None
-    lin = lineage.describe(cfg, "verify", [ep1, ep] if ep1 else [ep], [rubric, "scope.md"], ["verify.py", "llm.py"], SCHEMA)
+    lin = lineage.describe(cfg, "verify", [ep1, ep] if ep1 else [ep], [rubric, "scope.md", "scope_interp.md"], ["verify.py", "llm.py"], SCHEMA)
     for (aid, ref), rs in groups.items():
         ex = work.execute("SELECT kind, ref, text FROM chunks WHERE arxiv_id = ? AND ref = ?", (aid, ref)).fetchone()
         ctx = work.execute("SELECT title || ' ' || abstract FROM corpus WHERE arxiv_id = ?", (aid,)).fetchone()
@@ -211,6 +244,11 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             continue
         keep, notes = [], []
         for r in rs:
+            fixed = percent_as_fraction(r)
+            if fixed is not None:  # the model wrote 86.7% as 0.867: restore the printed number
+                pub.execute("UPDATE results SET value = ? WHERE id = ?", (fixed, r["id"]))
+                r = {**r, "value": fixed}
+                counts["percent_fixed"] += 1
             hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
             if hard:
                 pub.execute(
@@ -222,8 +260,12 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
                 keep.append(r)
                 notes.append(n)
         # Large tables: judge in slices so prompt and reply fit the 16k context of the local server.
-        for i in range(0, len(keep), JUDGE_SLICE):
-            batches.append((dict(ex, context=ctx[0] if ctx and cfg.get("judge_rubric") in SCHEMAS else ""), keep[i : i + JUDGE_SLICE], notes[i : i + JUDGE_SLICE]))
+        # Interp rows and other rows go in separate batches: the interp rows get their own scope block.
+        for want in (False, True):
+            idx = [i for i, r in enumerate(keep) if bool(r.get("interp_raw")) == want]
+            for j in range(0, len(idx), JUDGE_SLICE):
+                part = idx[j : j + JUDGE_SLICE]
+                batches.append((dict(ex, context=ctx[0] if ctx and cfg.get("judge_rubric") in SCHEMAS else ""), [keep[i] for i in part], [notes[i] for i in part]))
     pub.commit()
 
     async def go(eps, bs):
