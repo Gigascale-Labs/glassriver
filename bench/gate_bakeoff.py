@@ -11,6 +11,7 @@ stop at --max-seconds, so a cut run is still an unbiased sample. Leads labelled 
 """
 import argparse
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -23,6 +24,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "leads"))
@@ -38,6 +40,51 @@ STATUS = Path("/home/stephen/glassland/gpu/STATUS.json")
 LABELS = HERE.parent / "leads" / "research" / "gate-labels.json"
 LEDGERS = HERE.parent / "leads" / "research" / "catalog-ledgers"
 FAILED = "__FAILED__"
+MAX_CONCURRENCY = 8
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+
+
+def active_endpoint(base_url=None, model=None):
+    """Validate the active server and any CLI assertions about its identity."""
+    try:
+        status = json.loads(STATUS.read_text())
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("Cannot read GPU STATUS.json.") from exc
+    if not isinstance(status, dict) or status.get("status") != "running":
+        raise RuntimeError("GPU STATUS.json must show a running server.")
+    status_url, status_model = status.get("base_url"), status.get("model")
+    if not isinstance(status_url, str) or not isinstance(status_model, str) or not status_model.strip():
+        raise RuntimeError("GPU STATUS.json must specify a base_url and served model.")
+    status_url = status_url.rstrip("/")
+    try:
+        url = urlsplit(status_url)
+        valid = (
+            not any(c.isspace() or ord(c) < 32 for c in status_url)
+            and url.scheme == "http"
+            and url.port
+            and url.username is None
+            and url.password is None
+            and url.path == "/v1"
+            and "?" not in status_url
+            and "#" not in status_url
+            and ipaddress.ip_address(url.hostname).is_loopback
+        )
+    except ValueError:
+        valid = False
+    if not valid:
+        raise RuntimeError("GPU STATUS.json base_url must be an HTTP loopback IP with a port and /v1 path.")
+    if base_url is not None and base_url.rstrip("/") != status_url:
+        raise RuntimeError("--base-url must match the active GPU STATUS.json base_url.")
+    if model is not None and model != status_model:
+        raise RuntimeError("--model must match the active GPU STATUS.json served model.")
+    return status_url, status_model
 
 
 def wilson(k, n, z=1.96):
@@ -90,7 +137,7 @@ def call_local(base_url, body, timeout):
     data = json.dumps(openrouter.local_body(body)).encode()
     request = urllib.request.Request(base_url + "/chat/completions", data=data, method="POST", headers={"Content-Type": "application/json"})
     start = time.monotonic()
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with LOCAL_OPENER.open(request, timeout=timeout) as response:
         result = json.loads(response.read())
     return result, time.monotonic() - start
 
@@ -99,8 +146,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--prefetch", action="store_true", help="cache the pages of every labelled lead, then stop")
     ap.add_argument("--tag", default="run")
-    ap.add_argument("--model", help="served model name; default: the model in STATUS.json")
-    ap.add_argument("--base-url", help="default: base_url in STATUS.json")
+    ap.add_argument("--model", help="assert the served model matches GPU STATUS.json")
+    ap.add_argument("--base-url", help="assert the base URL matches GPU STATUS.json")
     ap.add_argument("--limit", type=int, default=0, help="run only the first N items of the shuffled order")
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--max-seconds", type=float, default=420, help="stop starting new items after this many seconds")
@@ -109,6 +156,16 @@ def main():
     ap.add_argument("--extra-body", default="", help='JSON merged into each request, e.g. \'{"chat_template_kwargs": {"enable_thinking": false}}\'')
     ap.add_argument("--out", type=Path, help="write per-item rows as JSON")
     args = ap.parse_args()
+    if not 1 <= args.concurrency <= MAX_CONCURRENCY:
+        ap.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}")
+    if not args.prefetch:
+        try:
+            base_url, model = active_endpoint(args.base_url, args.model)
+            extra = json.loads(args.extra_body) if args.extra_body else {}
+        except (RuntimeError, ValueError) as exc:
+            ap.error(str(exc))
+        if not isinstance(extra, dict) or "model" in extra:
+            ap.error("--extra-body must be a JSON object without a model override")
 
     scored, either, missing = load_items()
     read = cached_read(args.cache)
@@ -119,10 +176,6 @@ def main():
         print(f"prefetched {len(everything)} leads; pages loaded per lead: min {min(n_pages)} max {max(n_pages)}; leads with no page: {n_pages.count(0)}")
         return
 
-    status = json.loads(STATUS.read_text())
-    base_url = (args.base_url or status["base_url"]).rstrip("/")
-    model = args.model or status["model"]
-    extra = json.loads(args.extra_body) if args.extra_body else {}
     todo = scored[: args.limit] if args.limit else scored
     print(f"model {model} at {base_url}; items {len(todo)} of {len(scored)} scored ({len(either)} either not run, {len(missing)} labels not in ledger)", flush=True)
 
@@ -136,7 +189,8 @@ def main():
         calls = []
 
         def send(body):
-            result, secs = call_local(base_url, {**body, **extra}, args.timeout)
+            active_endpoint(base_url, model)
+            result, secs = call_local(base_url, {**body, **extra, "model": model}, args.timeout)
             content = (result["choices"][0]["message"].get("content") or "")
             calls.append({"secs": secs, "tokens": (result.get("usage") or {}).get("completion_tokens", 0),
                           "json_ok": catalog_gate.parse(content) is not None, "finish": result["choices"][0].get("finish_reason")})
