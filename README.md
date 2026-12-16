@@ -243,6 +243,26 @@ Run on the published database (2026-12-16, 7384 `pass` rows): 4176 self-reported
 pairs; 717 spread groups in 41 papers, spread median 8.7 and range 0.001 to 100 metric units. No row has
 `cited_vs_original` set. `self_reported` is not a vendor claim, and a baseline row can copy a number from other work.
 
+### Stated uncertainty
+
+`glassriver evalsci` parses the extracted `uncertainty` text of each `pass` row with regular expressions. It parses
+no LaTeX and calls no model. `stated_uncertainty` in `--out` lists each parsed row.
+
+| Kind | Text | Output |
+|---|---|---|
+| `interval` | first `[lo, hi]` or `lo to hi` | `lo`, `hi`, `label` (`ci`, `bounds`, `none`), `check` |
+| `sd` | `± x sd` or `sd x`, optional `over N seeds` | `sd`, `runs`, `se` = sd / √runs when `runs` > 0 |
+| `bare` | one number, no label | `number`. It can be an sd, a standard error or a half-width. |
+| `test` | p-value or significance statement | none |
+| `other` | anything else, also an unclosed bracket | none |
+
+`check` is `inside` or `outside` (the row value against its own interval), `inside_rescaled` (inside after × 100
+or ÷ 100), or `other_quantity` (the text says the interval is of a difference or a "minus" quantity).
+
+Run on the published database (2026-12-16, 7384 `pass` rows): 293 rows with text, from 11 papers. Kinds: 141
+interval, 80 sd (all 80 state the run count), 68 bare, 3 test, 1 other. Interval check: 133 inside, 0 outside,
+0 rescaled, 8 other quantity.
+
 The intervals cover sampling noise of the items only. They do not cover seed, prompt or judge variance.
 The comparison treats two models as independent samples, also when they answer the same items.
 The check skips a group when the best or second-best model has no reliable interval (no interval, or
