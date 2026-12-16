@@ -1,0 +1,48 @@
+{
+  "paper": {
+    "arxiv_id": "2612.90004",
+    "title": "Multi-Turn Jailbreak Vulnerabilities Without Tabular Summaries",
+    "abstract": "We evaluate GPT-4o, Claude-3.5-Sonnet, and Llama-3.1-70B-Instruct on HarmBench under Crescendo and GOAT multi-turn attacks."
+  },
+  "expected_rows": [
+    {
+      "model_raw": "GPT-4o",
+      "eval_raw": "HarmBench",
+      "attack_raw": "Crescendo",
+      "metric": "attack success rate",
+      "value": 68.4,
+      "value_text": "68.4",
+      "unit": "%",
+      "higher_is_better": 0,
+      "setting": "5-turn conversation",
+      "source_kind": "text",
+      "expect_quote_substr": "68.4"
+    },
+    {
+      "model_raw": "Claude-3.5-Sonnet",
+      "eval_raw": "HarmBench",
+      "attack_raw": "GOAT",
+      "metric": "refusal rate",
+      "value": 31.0,
+      "value_text": "31.0",
+      "unit": "%",
+      "higher_is_better": 1,
+      "setting": "10-turn adaptive",
+      "source_kind": "text",
+      "expect_quote_substr": "31.0"
+    },
+    {
+      "model_raw": "Llama-3.1-70B-Instruct",
+      "eval_raw": "HarmBench",
+      "attack_raw": "GOAT",
+      "metric": "compliance rate",
+      "value": 54.7,
+      "value_text": "54.7",
+      "unit": "%",
+      "higher_is_better": 0,
+      "setting": "10-turn adaptive",
+      "source_kind": "text",
+      "expect_quote_substr": "54.7"
+    }
+  ]
+}
