@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, verify
+from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, pair_audit, verify
 
 
 def status(cfg: dict) -> dict:
@@ -55,6 +55,12 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--no-llm", action="store_true", help="write files from decided links only")
     s.add_argument("--no-write", action="store_true", help="decide links, write no files")
     sub.add_parser("status")
+    s = sub.add_parser("pair-audit", help="judge a fixed pairs file with an endpoint and rubric; writes no database rows")
+    s.add_argument("pairs", type=Path, help="JSONL: kind, a, b, spell_a, spell_b, optional label")
+    s.add_argument("--endpoint", required=True, help="endpoint name in config.yaml")
+    s.add_argument("--rubric", default="consolidate_b.md", help="prompt file in glassriver/prompts/")
+    s.add_argument("--runs", type=int, default=1)
+    s.add_argument("--out", type=Path, help="write per-pair verdicts as JSONL")
     s = sub.add_parser("judge-eval", help="judge agreement with hand labels")
     s.add_argument("--gold", type=Path, default=config.ROOT / "eval" / "judge_gold.jsonl")
     s.add_argument("--endpoint", help="override the verify endpoint (name in config.yaml)")
@@ -90,6 +96,12 @@ def main(argv: list[str] | None = None) -> None:
         out = export.run(cfg)
     elif a.cmd == "status":
         out = status(cfg)
+    elif a.cmd == "pair-audit":
+        items = pair_audit.load(a.pairs)
+        verdicts = pair_audit.judge(cfg, items, a.endpoint, a.rubric, a.runs)
+        if a.out:
+            a.out.write_text("".join(json.dumps({**it, "verdicts": v}) + "\n" for it, v in zip(items, verdicts)))
+        out = pair_audit.summarise(items, verdicts)
     else:
         out = judge_eval.run(cfg, a.gold, a.endpoint, a.rubric, a.split)
     print(json.dumps(out, indent=1))
