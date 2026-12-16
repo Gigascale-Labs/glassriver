@@ -59,6 +59,9 @@ MIN_OUT_TOKENS = 256
 CONNECT_RETRIES = 8  # waits of 5, 10, 20, 40, 60, 60, 60, 60 s (about 5 min) while the server restarts
 
 
+# Failures after the request went out: the provider may still bill it. A connect error or a connect, write or pool timeout is not here.
+SENT_FAILURES = (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)
+
 THINK_END = "</think>"
 THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
@@ -69,7 +72,7 @@ class Answer:
     """One parsed answer and what it took. Token and USD totals cover every HTTP call of the answer, retries included.
     `cached_tokens` is None when the server does not report it. `usd` is the billed cost when the server reports it,
     else tokens times the configured price (a measurement). `booked` is what the ledger and cap count: see spend().
-    A read timeout books the worst case of the call, and `estimated` records that part."""
+    A read timeout or read error books the worst case of the call, and `estimated` records that part."""
 
     data: Any = None
     prompt_tokens: int = 0
@@ -256,8 +259,8 @@ class Client:
         """One HTTP call. Adds its usage to `answer` and returns the first choice."""
         try:
             r = await http.post("/chat/completions", json=body)
-        except httpx.ReadTimeout:
-            # The request reached the server and no answer came back in time. The provider may still bill it.
+        except SENT_FAILURES:
+            # The request reached the server and no complete answer came back. The provider may still bill it.
             answer.booked += worst
             answer.estimated += worst
             raise
@@ -316,7 +319,7 @@ class Client:
         capped at `max_tokens_cap`. Returns the upstream reply as a dict. A call
         that could pass the cap raises BudgetExceeded and sends nothing. The
         spend is the larger of the token price and the cost the API reports, or
-        the worst case when the reply reports neither. A read timeout books the
+        the worst case when the reply reports neither. A read timeout or a read error books the
         worst case too, as an estimate: the provider may still bill the request."""
         body = dict(body, model=self.model, stream=False, **self.extra)
         body.pop("stream_options", None)
@@ -341,7 +344,7 @@ class Client:
                 self.turn += 1
                 try:
                     r = await http.post("/chat/completions", json=body)
-                except httpx.ReadTimeout:
+                except SENT_FAILURES:
                     actual = guessed = worst  # the request reached the server, which may still bill it
                     raise
                 r.raise_for_status()
