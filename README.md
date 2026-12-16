@@ -204,6 +204,23 @@ pass rate is the judge's verdict, not measured precision. Rows of one paper are
 not independent, so `ci95` is narrower than the true uncertainty. A re-extraction
 does not restamp a row that already exists.
 
+## Evaluation-science checks
+
+`glassriver evalsci [--out FILE]` reads the published database. It calls no model and writes no database row.
+
+| Check | Rows | Output |
+|---|---|---|
+| Wilson 95% interval | `pass`, unit `%` or `fraction`, metric names a rate or accuracy, `n_samples` set | `ci95` |
+| Count consistency (GRIM test) | the same rows | `consistent`, `inconsistent` or `uninformative` |
+| Best against second-best model in one paper table | all `pass` rows of the group are ranked | `delta`, Newcombe 95% interval, `separated` |
+
+`inconsistent` means that no k/`n_samples` rounds to the printed number. The paper can still be correct: the
+denominator can differ from `n_samples`, or the number can be a mean. The interval of such a row is not reliable.
+The intervals cover sampling noise of the items only. They do not cover seed, prompt or judge variance.
+The comparison treats two models as independent samples, also when they answer the same items.
+The check skips a group when the best or second-best model has no reliable interval (no interval, or
+`inconsistent`). The summary counts these groups. The output also lists these assumptions.
+
 ## Provenance
 
 Each row in `results` says where its number came from. The same fields are in `results_export` and
