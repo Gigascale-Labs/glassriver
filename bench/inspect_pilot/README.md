@@ -11,7 +11,7 @@ Question: can a worker run an official Inspect eval on an OpenRouter model, in a
 | Sandbox: no network, no capabilities, read-only root, 512 MB, 1 CPU, 128 processes | `compose.yaml` |
 | Summary of the Inspect logs | `compare.py`, output `results.json` |
 
-The proxy is the only holder of the key (read from `.env` by `glassriver/config.py`). Inspect gets a dummy key and talks to `127.0.0.1`. The ledger is `data/work/inspect_pilot/spend.json` (cap USD 1.00, all runs combined; the OpenRouter account floor of USD 0.75 also applies).
+The proxy is the only holder of the key (read from `.env` by `glassriver/config.py`). Inspect gets a dummy key and talks to `127.0.0.1`. The pilot ledger is `data/work/inspect_pilot/spend.json` (cap USD 1.00, all runs combined). Each call also counts against `usd_cap` in the shared ledger, and the OpenRouter account floor of USD 0.75 applies.
 
 ## Commands
 

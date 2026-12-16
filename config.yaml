@@ -95,7 +95,7 @@ live_stage_endpoint:
 judge_rubric: judge_v4.md
 # verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
 
-usd_cap: 10.0                    # hard cap on API spend, all runs combined (ledger: data/work/spend.json)
+usd_cap: 10.0                    # hard cap on API spend, all runs and worktrees (ledger: glassriver/ledger.py)
 usd_account_floor: 0.75           # never spend the shared OpenRouter account below this credit
 concurrency: 16                     # in-flight requests per stage
 harness: llm                        # "opencode" routes LOCAL endpoints through opencode (see glassriver/opencode_llm.py); API endpoints always use llm.py

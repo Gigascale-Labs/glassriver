@@ -1,6 +1,5 @@
 """GR 20: direction fix, strict checklist judge, benchmark scorer."""
 
-import json
 import sys
 from pathlib import Path
 
@@ -72,6 +71,7 @@ def test_cap_tokens_fits_context():
     assert c.cap_tokens("s", "u" * 100, 12000) == 12000  # short prompt: unchanged
     long_user = "x" * 40000  # ~16000 tokens at 2.5 chars/token: no room, floor applies
     assert c.cap_tokens("s", long_user, 12000) == 256
+    assert c.cap_tokens("s", long_user, 200) == 200  # the cap never raises a small request
     mid = "x" * 20000  # 8000 tokens estimated: 16384 - 512 - 8000 = 7872 left
     assert c.cap_tokens("", mid, 12000) == 7872
     free = Client({"model": "m", "base_url": "http://x/v1", "api_key": "k"})
@@ -161,10 +161,11 @@ def test_connect_waits_end_and_book_no_spend(monkeypatch, tmp_path):
 
     from glassriver import llm
 
-    sleeps = []
+    sleeps, held = [], []
 
     async def fake_sleep(s):
         sleeps.append(s)
+        held.append(budget.reserved)
 
     monkeypatch.setattr(llm.asyncio, "sleep", fake_sleep)
     calls = {"n": 0}
@@ -179,7 +180,8 @@ def test_connect_waits_end_and_book_no_spend(monkeypatch, tmp_path):
         asyncio.run(c.complete("s", "u", {"type": "object"}, "rows"))
     assert calls["n"] == llm.CONNECT_RETRIES + 3  # the waits, then the 3 attempts
     assert sleeps[: llm.CONNECT_RETRIES] == [5, 10, 20, 40, 60, 60, 60, 60]
-    assert budget.spent == 0 and abs(budget.reserved) < 1e-9
+    assert held[: llm.CONNECT_RETRIES] == [0] * llm.CONNECT_RETRIES  # no reservation during a wait
+    assert budget.spent == 0 and budget.reserved == 0
 
 
 def test_connect_waits_leave_three_attempts_for_server_errors(monkeypatch):

@@ -34,7 +34,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from glassriver import config  # noqa: E402
+from glassriver import config, ledger  # noqa: E402
 from glassriver.gate import SCHEMA, decide  # noqa: E402
 from glassriver.llm import Budget, BudgetExceeded, Client  # noqa: E402
 
@@ -111,8 +111,9 @@ def server_load(base_url: str) -> int | None:
 
 @contextlib.contextmanager
 def run_cap(budget: Budget | None, usd_cap: float):
-    """Limit this run to `usd_cap` more USD. The budget stays the shared one from config.endpoint: its ledger
-    (data/work/spend.json) gets the spend, and its cap and account floor still apply."""
+    """Limit this run to `usd_cap` more USD. The budget stays the shared one from config.endpoint: the shared
+    ledger (glassriver/ledger.py) gets the spend, and its cap and account floor still apply. Spend of other
+    processes during the run counts against `usd_cap` too."""
     if budget is None:
         yield
         return
@@ -399,10 +400,10 @@ def main() -> None:
         sys.exit("no option to run")
 
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    spent0 = ep["budget"].spent if priced else 0.0
+    booked0 = ledger.booked(ep["budget"].ledger) if priced else 0.0
     with run_cap(ep.get("budget"), args.usd_cap):
         out = asyncio.run(run_all(args, ep, arms, plan, items, prefix))
-    spent = ep["budget"].spent - spent0 if priced else 0.0
+    spent = ledger.booked(ep["budget"].ledger) - booked0 if priced else 0.0  # this run only
     data = {
         "started": started, "endpoint": args.endpoint, "model": ep["model"], "n_items": len(items),
         "repeats": args.repeats, "concurrency": args.concurrency, "priced": priced, "usd_spent": spent,

@@ -7,7 +7,8 @@ caps max_tokens, and stops with HTTP 402 when the cap would pass. It binds to 12
 
   python bench/inspect_pilot/proxy.py --port 8391 --cap 1.00
 
-The ledger is data/work/inspect_pilot/spend.json. It persists across runs, so the cap holds for the whole pilot.
+The pilot ledger is data/work/inspect_pilot/spend.json. It persists across runs, so the cap holds for the whole pilot.
+Each call also counts against usd_cap in the shared ledger (glassriver/ledger.py).
 """
 from __future__ import annotations
 
@@ -23,14 +24,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from glassriver import config  # noqa: E402
-from glassriver.llm import BudgetExceeded, Client  # noqa: E402
+from glassriver.llm import Budget, BudgetExceeded, Client  # noqa: E402
 
 
 def build_client(cap: float, endpoint: str) -> Client:
     cfg = config.load()
-    cfg["usd_cap"] = cap
     cfg["work_db"] = ROOT / "data" / "work" / "inspect_pilot" / "work.sqlite"  # ledger and call log live beside it
-    return Client(config.endpoint(cfg, "inspect_pilot", endpoint))
+    ep = config.endpoint(cfg, "inspect_pilot", endpoint)
+    if ep.get("budget"):  # the pilot's own cap, under the shared cap
+        ep["budget"] = Budget(cfg["work_db"].parent / "spend.json", cap, parent=ep["budget"])
+    return Client(ep)
 
 
 def make_handler(client: Client, loop: asyncio.AbstractEventLoop, max_tokens: int):
