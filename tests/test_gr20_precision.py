@@ -104,3 +104,105 @@ def test_connect_errors_wait_and_do_not_use_attempts(monkeypatch):
     out = asyncio.run(c.json("s", "u", {"type": "object"}, "rows"))
     assert out == {"rows": []} and calls["n"] == 6
     assert sleeps == [5, 10, 20, 40, 60]
+
+
+def _mock_client(handler, **ep):
+    import httpx
+
+    from glassriver import llm
+
+    c = llm.Client({"model": "m", "base_url": "http://x/v1", "api_key": "k", **ep})
+    c.pool = [httpx.AsyncClient(base_url="http://x/v1", transport=httpx.MockTransport(handler))]
+    return c
+
+
+def _answer(text='{"rows": []}', finish="stop", usage=None):
+    import httpx
+
+    return httpx.Response(200, json={"choices": [{"message": {"content": text}, "finish_reason": finish}],
+                                     "usage": usage or {}})
+
+
+def test_complete_sends_the_capped_max_tokens():
+    import asyncio
+    import json
+
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content)["max_tokens"])
+        return _answer()
+
+    c = _mock_client(handler, max_model_len=16384)
+    asyncio.run(c.complete("", "x" * 20000, {"type": "object"}, "rows", max_tokens=12000))
+    assert sent == [7872]
+
+
+def test_cap_keeps_room_for_the_thinking_turn():
+    import asyncio
+    import json
+
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content)["max_tokens"])
+        return _answer("thinking", "length") if len(sent) == 1 else _answer()
+
+    c = _mock_client(handler, max_model_len=16384, think_tokens=2000)
+    asyncio.run(c.complete("", "x" * 20000, {"type": "object"}, "rows", max_tokens=12000))
+    assert sent == [2000, 5872]  # 8000 prompt + 2000 thinking + 5872 answer = 16384 - 512
+
+
+def test_connect_waits_end_and_book_no_spend(monkeypatch, tmp_path):
+    import asyncio
+
+    import httpx
+    import pytest
+
+    from glassriver import llm
+
+    sleeps = []
+
+    async def fake_sleep(s):
+        sleeps.append(s)
+
+    monkeypatch.setattr(llm.asyncio, "sleep", fake_sleep)
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        raise httpx.ConnectError("down", request=request)
+
+    budget = llm.Budget(tmp_path / "spend.json", 1.0)
+    c = _mock_client(handler, budget=budget, usd_per_m=[1, 1])
+    with pytest.raises(RuntimeError, match="down"):
+        asyncio.run(c.complete("s", "u", {"type": "object"}, "rows"))
+    assert calls["n"] == llm.CONNECT_RETRIES + 3  # the waits, then the 3 attempts
+    assert sleeps[: llm.CONNECT_RETRIES] == [5, 10, 20, 40, 60, 60, 60, 60]
+    assert budget.spent == 0 and abs(budget.reserved) < 1e-9
+
+
+def test_connect_waits_leave_three_attempts_for_server_errors(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from glassriver import llm
+
+    async def fake_sleep(s):
+        pass
+
+    monkeypatch.setattr(llm.asyncio, "sleep", fake_sleep)
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise httpx.ConnectError("down", request=request)
+        if calls["n"] <= 4:
+            return httpx.Response(503)
+        return _answer()
+
+    a = asyncio.run(_mock_client(handler).complete("s", "u", {"type": "object"}, "rows"))
+    assert a.data == {"rows": []} and calls["n"] == 5
+    assert a.errors == ["ConnectError", "ConnectError", "HTTP 503", "HTTP 503"]
