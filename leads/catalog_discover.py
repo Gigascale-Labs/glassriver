@@ -12,6 +12,7 @@ and SHORTLIST_LIMIT (leads per catalog, default all).
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,6 +20,7 @@ from pathlib import Path
 from common import canonical, get, visible
 import catalog_gate
 import openrouter
+from catalog_check import primary
 from entries import LEADS, PROSE, ROOT, SPEC, australian, validate_entry
 
 # Structured output: the CLI checks the answer against this schema, so no prose parsing is needed.
@@ -155,6 +157,56 @@ def clean(entry, today):
             entry[key] = australian(entry[key])
 
 
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u00a0": " "})
+
+
+def snap_excerpt(excerpt, page):
+    """GR 105. A model copies a sentence but changes a quote mark or a word. Return the sentence of `page` that it most resembles
+    (at most 300 characters, an exact run of the page), or the excerpt unchanged when no sentence shares 60% of its words.
+    `page` and the excerpt are visible text (lower case)."""
+    excerpt = visible(str(excerpt))
+    if excerpt in page:
+        return excerpt
+    wanted = set(re.findall(r"[a-z0-9]+", excerpt.translate(QUOTES)))
+    best, score = None, 0.0
+    for sentence in re.split(r"(?<=[.;:])\s+", page):
+        found = set(re.findall(r"[a-z0-9]+", sentence.translate(QUOTES)))
+        overlap = len(wanted & found) / max(len(wanted), 1)
+        if overlap > score and len(sentence) >= 25:
+            best, score = sentence, overlap
+    if best is None or score < 0.6:
+        return excerpt
+    return best[:300].rsplit(" ", 1)[0] if len(best) > 300 else best
+
+
+def rule_hint(error):
+    """The spec's rule for the field that a validator error names (`swarm.agents ...`), or "". Lets a repair request say what the field takes."""
+    match = re.search(r"\b(\w+)\.\w+", str(error))
+    doc = SPEC["shared"]["fields"].get(match.group(1)) if match else None
+    return f" Rule for `{match.group(1)}`: {doc if isinstance(doc, str) else json.dumps(doc)} Leave the field out when the pages do not state it." if doc else ""
+
+
+def drop_bad_optional(entry, catalog, limit=6):
+    """Validate `entry`. While the error names an optional shared field part (`swarm.agents`, `source.published`), delete that part
+    and validate again. A value the validator refuses is worse than no value. Returns the parts deleted. Raises the last error otherwise."""
+    dropped = []
+    for _ in range(limit):
+        try:
+            validate_entry(entry, catalog)
+            return dropped
+        except ValueError as error:
+            match = re.search(r"\b(\w+)\.(\w+)\b", str(error))
+            group = entry.get(match.group(1)) if match and match.group(1) in OPTIONAL_FIELDS else None
+            if not isinstance(group, dict) or match.group(2) not in group:
+                raise
+            del group[match.group(2)]
+            dropped.append(f"{match.group(1)}.{match.group(2)}")
+            if not group:
+                del entry[match.group(1)]
+    validate_entry(entry, catalog)
+    return dropped
+
+
 def entry_problems(report, today):
     """What a local draft must fix before it goes on: the catalogue key, the validator and the excerpt length. Returns a list."""
     problems = []
@@ -165,15 +217,31 @@ def entry_problems(report, today):
             continue
         try:
             clean(entry, today)
-            validate_entry(entry, catalog)
+            report.setdefault("dropped", {})[entry.get("id")] = drop_bad_optional(entry, catalog)
         except (ValueError, KeyError, TypeError) as error:
-            problems.append(f"{entry.get('id')}: {error}")
+            problems.append(f"{entry.get('id')}: {error}.{rule_hint(error)}")
         excerpt = (report.get("citations") or {}).get(entry.get("id"), {}).get("excerpt", "")
         if not 25 <= len(str(excerpt)) <= 300:
             problems.append(f"{entry.get('id')}: the excerpt has {len(str(excerpt))} characters. Use 25 to 300, one sentence or one table row.")
     return problems
 
 
+def example_for(catalog, leads):
+    """The richest accepted entry of the catalogue that shares no link with any lead, as JSON text, or "".
+    A local model gets it as a model of the form (field types, length). It is never a lead's own entry or a sibling that cites the same paper."""
+    taken = {canonical(u) for lead in leads for u in lead["links"].values()}
+    best = None
+    for path in sorted((ROOT / "catalogs" / catalog).glob("*.json")):
+        entry = json.loads(path.read_text())
+        if {canonical(u) for u in entry["links"].values()} & taken:
+            continue
+        size = (len(entry), len(json.dumps(entry)))
+        if best is None or size > best[0]:
+            best = (size, entry)
+    return json.dumps(best[1], indent=1, ensure_ascii=False) if best else ""
+
+
+OPTIONAL_FIELDS = set(SPEC["shared"]["fields"])
 LOCAL_ANSWER_TOKENS = 5000
 LOCAL_PAGES = 4  # Pages for one lead at most (release page and paper page).
 
@@ -186,6 +254,11 @@ def local_report(prompt, shortlists, model, today, send=None, read=get, log=None
     for rows in shortlists.values():
         for lead in rows:
             pages.update(dict(list(catalog_gate.read_pages(lead, read).items())[:LOCAL_PAGES]))
+    for catalog, rows in shortlists.items():
+        example = example_for(catalog, rows)
+        if example:
+            prompt += (f"\n\n=== An accepted {catalog} entry, for the form only: its field names, types and length. Do not copy its values. ===\n"
+                       + example)
     prompt += "\n\n=== Pages you may cite. They are the only pages you have read. ===\n" + "\n\n".join(f"--- PAGE {u} ---\n{t}" for u, t in pages.items())
     post = send or openrouter.post
     messages = [{"role": "user", "content": prompt}]
@@ -210,6 +283,14 @@ def local_report(prompt, shortlists, model, today, send=None, read=get, log=None
                                      for k, e in report["entries"].items()}
             if isinstance(report.get("citations"), dict):  # The model can key a citation "catalogue/id". Citations are keyed by ID.
                 report["citations"] = {k.rsplit("/", 1)[-1]: v for k, v in report["citations"].items()}
+            for catalog, entry in (report.get("entries") or {}).items():  # Snap each excerpt to its page before the checks.
+                try:
+                    url = primary(entry)
+                    cited = (report.get("citations") or {}).get(entry.get("id"))
+                    if url in pages and isinstance(cited, dict) and "excerpt" in cited:
+                        cited["excerpt"] = snap_excerpt(cited["excerpt"], pages[url])
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    pass
             problems = citation_problems(report, pages) + entry_problems(report, today)
         if not problems or attempt:
             break
@@ -249,6 +330,9 @@ def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, lim
         report["sources"] = sorted(run["pages"])
     elif backend == "local":
         # No tool calls on the local server. The prompt carries the pages. The model is the served model.
+        if not model or not openrouter.local_url(model):
+            # The local backend books USD 0. An OpenRouter model would cost money and bypass the spend ledger.
+            raise ValueError(f"DRAFT_BACKEND=local refuses a model that is not local: {model!r}. Use backend openrouter, which books the cost.")
         log = []
         report, _ = local_report(prompt_for(shortlists, [e for e in existing if e.split("/")[0] in shortlists], [e["id"] for e in pending], today, tools=False),
                                  shortlists, model, today, log=log)

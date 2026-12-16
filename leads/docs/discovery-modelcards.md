@@ -12,7 +12,7 @@ An entry passes when all of these hold.
 2. The document reports at least one safety evaluation.
 3. A public HTTPS link opens the document without an account.
 
-The developer is the credible source. A technical report by the developer that reports safety evaluations counts, with kind `other`.
+The developer is the credible source. A technical report by the developer that reports safety evaluations counts as a model card, with kind `other` (decision of 2026-12-16). The reader opens PDF files on the OpenAI, Anthropic and Google card hosts.
 
 Rejection reasons:
 
@@ -30,7 +30,7 @@ Rejection reasons:
 | --- | --- | --- | --- |
 | arxiv-modelcards | arxiv | agent | The agent drafts from the abstract and the paper. |
 | hf-models-modelcards | hf-hub | human | Leads only. |
-| developer-card-pages | manual | human | Leads from `research/seed-leads/developer-card-pages.json`. A seed lead with `review: agent` is gated and drafted. |
+| developer-card-pages | manual | human | Leads from `research/seed-leads/developer-card-pages.json`. Every seed sets `review: agent` (user decision of 2026-12-16): the gate judges them and the user reads only what passes. A seed without `review` is a human lead; the gate and the drafter skip it. |
 
 ## Drafting
 

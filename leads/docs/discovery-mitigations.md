@@ -19,7 +19,7 @@ Rejection reasons:
 | Reason | Use it when |
 | --- | --- |
 | `no-threat` | The source names no bad behaviour that it targets. |
-| `classifier-only` | The lead is one released classifier or rule set. It belongs in Guardrails. |
+| `classifier-only` | The lead is a released classifier, rule set or safety-monitor model (weights or an API that flags unsafe input, output or actions). It belongs in Guardrails. Mitigations holds methods and protocols. |
 | `training-only` | The method changes training and does not act at run time or on outputs. |
 | `no-method` | The lead is an opinion, a position, a survey or a policy document with no method. |
 | `evaluation-only` | The lead tests a mitigation or attacks one and proposes none. It belongs in Evals. |

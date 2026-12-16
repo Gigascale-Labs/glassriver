@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 WORKERS = 16  # Requests in flight at most. The note in gpu/STATUS.json can set less: see concurrency().
 DEFAULT_CONCURRENCY = 8  # The limit per agent when the note names none.
-SHARED_CONCURRENCY = 8  # The limit while other clients use the server.
+SHARED_CONCURRENCY = 8  # The limit when the load is unknown and other clients used the server lately.
 QUIET_SECONDS = 600  # Time without other requests before the queue goes back to its full limit.
 SAMPLE_SECONDS = 10
 ATTEMPTS = 4  # Failures of one item on a server that answers, before the queue records an error.
@@ -50,6 +50,16 @@ def concurrency(path=None):
         return DEFAULT_CONCURRENCY
     found = re.search(r"GR ?66 queue may use (\d+)", note) or re.search(r"concurrency per agent at (\d+) or less", note)
     return min(int(found.group(1)), WORKERS) if found else DEFAULT_CONCURRENCY
+
+
+def server_slots(path=None):
+    """Slots the server has, from "Total concurrency N" in the note. None when the note names none."""
+    try:
+        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
+    except (OSError, ValueError, AttributeError):
+        return None
+    found = re.search(r"Total concurrency (\d+)", note)
+    return int(found.group(1)) if found else None
 
 
 def read_status(path=None):
@@ -124,10 +134,10 @@ class Queue:
         self.error_count = 0
         self.consecutive = 0
         self.done_now, self.t0 = 0, 0.0
-        self.load, self.active, self.sampled, self.others_seen = load, 0, None, None
+        self.load, self.active, self.sampled, self.others_seen, self.others = load, 0, None, None, None
 
     def limit(self):
-        """Requests the queue may have in flight now: the note in STATUS.json, less while other clients are busy."""
+        """Requests the queue may have in flight now: the note in STATUS.json, the slots the other clients leave free."""
         allowed = concurrency(self.status_file)
         with self.lock:
             stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
@@ -137,10 +147,13 @@ class Queue:
         if stale:
             ep = read_status(self.status_file)
             total = self.load(ep) if ep else None
-            if total is not None and total - own > 1:
+            self.others = None if total is None else max(0.0, total - own)
+            if self.others is not None and self.others > 1:
                 self.others_seen = time.monotonic()
-        if self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
-            allowed = min(allowed, SHARED_CONCURRENCY)
+        if self.others is not None:  # Fill the slots that the other clients leave.
+            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others)))
+        elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
+            allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed
 
     # Files

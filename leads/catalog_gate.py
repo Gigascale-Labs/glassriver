@@ -56,10 +56,11 @@ EXTRA = {
                  "            A list of news stories or write-ups fails: the records must be primary (transcripts, logs, audit outputs).\n"
                  "            Coding, game or task traces made to build a product fail, even when they include checker feedback.",
     "mitigations": "            A published method or protocol passes when the paper describes it in enough detail to build it. Code is not required: the paper is the release, so usable is yes when the paper is public.\n"
-                   "            It fails when it names no bad behaviour it targets, when it changes training only, or when it is one released classifier (Guardrails).\n"
+                   "            It fails when it names no bad behaviour it targets, when it changes training only, or when it is a released classifier or safety-monitor model (that is a Guardrails entry).\n"
                    "            A paper that only tests or attacks existing mitigations, or only gives an opinion or a survey, fails.",
     "taxonomies": "            A paper or page with an explicit list, hierarchy, matrix or numbered pathway of AI risks, failure modes or attacks passes. Code is not required: the paper is the release, so usable is yes when the paper or page is public.\n"
-                  "            A policy document, a standard, a company framework, a survey with no classification of its own, one incident or a benchmark fails.",
+                  "            The OWASP Top 10 for LLM applications, MITRE ATLAS and the NIST AI RMF and AI 100-2 lists count as taxonomies and pass.\n"
+                  "            A company safety policy, a regulation, a survey with no classification of its own, one incident or a benchmark fails.",
     "modelcards": "            The document must be published by the developer of the model. A third-party report fails.\n"
                   "            It must report at least one safety evaluation. A technical report by the developer that reports safety evaluations passes. A card with no safety section fails.\n"
                   "            The document must open without an account. The developer counts as a named organisation, so credible is yes for a document from a known developer.",

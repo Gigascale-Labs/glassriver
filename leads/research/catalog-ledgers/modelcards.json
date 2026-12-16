@@ -1420,6 +1420,171 @@
    },
    "view": "safety",
    "reason": "published"
+  },
+  "https://cdn.openai.com/papers/gpt-4-system-card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "GPT-4 System Card (OpenAI)",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/papers/gpt-4-system-card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://cdn.openai.com/o3-mini-system-card-feb10.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "OpenAI o3-mini System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/o3-mini-system-card-feb10.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://cdn.openai.com/gpt-4-5-system-card-2272025.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "OpenAI GPT-4.5 System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/gpt-4-5-system-card-2272025.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "OpenAI o3 and o4-mini System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://cdn.openai.com/deep-research-system-card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "OpenAI Deep Research System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/deep-research-system-card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://cdn.openai.com/operator_system_card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "OpenAI Operator System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://cdn.openai.com/operator_system_card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "Model Card: Claude 3 (Anthropic)",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "Model Card Addendum: Claude 3.5 Haiku and upgraded Claude 3.5 Sonnet",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "Claude 3.7 Sonnet System Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Flash-Model-Card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "Gemini 2.5 Flash Model Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Flash-Model-Card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
+  },
+  "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf": {
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "name": "Gemini 3 Pro Model Card",
+   "sources": [
+    "developer-card-pages"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Source": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf"
+   },
+   "view": "safety",
+   "reason": "candidate"
   }
  },
  "runs": [
@@ -1446,7 +1611,7 @@
      "kind": "manual",
      "review": "human",
      "status": "bounded sample",
-     "count": 29
+     "count": 40
     }
    ],
    "shortlist": [
@@ -1619,7 +1784,7 @@
     }
    ],
    "counts": {
-    "candidate": 54,
+    "candidate": 65,
     "human-review": 4,
     "no topic signal": 18,
     "published": 5

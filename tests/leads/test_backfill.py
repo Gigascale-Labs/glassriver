@@ -9,6 +9,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "leads")]
 import catalog_collect
+import common
 import catalog_discover
 import catalog_gate
 from entries import SPEC
@@ -64,6 +65,7 @@ class Seeds(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 20)
         for row in rows:
             self.assertEqual(row["view"], "safety")
+            self.assertEqual(row["review"], "agent")  # The user sent the seeds to the gate (2026-12-16).
             self.assertTrue(all(u.startswith("https://") for u in row["links"].values()))
         self.assertEqual(len({tuple(r["links"].values()) for r in rows}), len(rows))
 
@@ -97,6 +99,60 @@ class View(unittest.TestCase):
         self.assertEqual(calls, ["https://arxiv.org/abs/2412.08905"])
 
 
+class Fetcher(unittest.TestCase):
+    """GR 105: card hosts, redirects inside the allowlist, and PDF text."""
+
+    def test_the_card_hosts_are_allowed_and_a_shared_bucket_only_on_its_card_paths(self):
+        for url in ("https://cdn.openai.com/o3-mini-system-card-feb10.pdf", "https://www-cdn.anthropic.com/x.pdf",
+                    "https://assets.claude.com/x.pdf", "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf",
+                    "https://storage.googleapis.com/model-cards/documents/x.pdf"):
+            self.assertTrue(common.allowed(url), url)
+        for url in ("http://cdn.openai.com/x.pdf", "https://storage.googleapis.com/other-bucket/x.pdf", "https://evil.example/x.pdf",
+                    "https://storage.googleapis.com/deepmind-media/other/x.pdf"):
+            self.assertFalse(common.allowed(url), url)
+        with self.assertRaises(ValueError):
+            common.get("https://evil.example/x")
+
+    def test_a_path_with_dot_segments_does_not_pass_the_bucket_prefix(self):
+        bucket = "https://storage.googleapis.com"
+        for path in ("/model-cards/../other-bucket/x.pdf", "/model-cards/%2e%2e/x.pdf", "/model-cards/%252e%252e/x.pdf",
+                     "/deepmind-media/model-cards/./../x.pdf", "/model-cards/..%2fx.pdf", "/model-cards\\..\\x.pdf"):
+            self.assertFalse(common.allowed(bucket + path), path)
+        self.assertTrue(common.allowed(bucket + "/model-cards/documents/x.pdf"))
+        self.assertFalse(common.allowed("https://cdn.openai.com/a/../b.pdf"))
+
+    def test_a_redirect_is_followed_only_inside_the_allowlist(self):
+        import urllib.request
+        handler = common.Direct()
+        request = urllib.request.Request("https://www-cdn.anthropic.com/a.pdf")
+        self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "https://assets.claude.com/a.pdf"))
+        self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "https://evil.example/a.pdf"))
+        self.assertIsNone(handler.redirect_request(request, None, 302, "Found", {}, "http://assets.claude.com/a.pdf"))
+
+    def test_pdf_parsing_has_a_wall_clock_limit(self):
+        import time
+        with mock.patch.object(common, "PDF_CHILD", "import time\ntime.sleep(30)"):
+            start = time.monotonic()
+            with self.assertRaisesRegex(ValueError, "took more than"):
+                common.pdf_text(b"%PDF-1.4", seconds=1)
+            self.assertLess(time.monotonic() - start, 10)
+        with mock.patch.object(common, "PDF_CHILD", "import sys\nsys.exit(3)"):
+            with self.assertRaisesRegex(ValueError, "no PDF reader"):
+                common.pdf_text(b"%PDF-1.4")
+
+    def test_pdf_text_reads_a_pdf_and_refuses_a_broken_file(self):
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("pymupdf is not installed")
+        document = pymupdf.open()
+        document.new_page().insert_text((72, 72), "System card. Safety evaluation results.")
+        text = common.pdf_text(document.tobytes())
+        self.assertIn("Safety evaluation results", text)
+        with self.assertRaises(ValueError):
+            common.pdf_text(b"%PDF-1.4 not a pdf")
+
+
 class LocalDraft(unittest.TestCase):
     """The no-tool draft path of the local model (the server has no tool-call parser)."""
 
@@ -107,7 +163,7 @@ class LocalDraft(unittest.TestCase):
         page = "<html>" + good["evidence"] + " " + "x" * 50 + "</html>"
         url = good["links"]["Paper"]
         excerpt = good["evidence"][:100]
-        bad = {**good, "source": {"authors": "A. Author"}}  # A string where the validator wants a list.
+        bad = {**good, "behavior": "word " * 300}  # Over 200 words. Not an optional part: the model must fix it.
         answers = [json.dumps({"entries": {good["id"]: bad}, "citations": {good["id"]: {"locator": "abstract", "excerpt": excerpt}}, "sources": []}),
                    json.dumps({"entries": {"mitigations": good}, "citations": {good["id"]: {"locator": "abstract", "excerpt": excerpt}}, "sources": []})]
         sent = []
@@ -120,11 +176,56 @@ class LocalDraft(unittest.TestCase):
         with mock.patch.object(catalog_gate, "read_pages", lambda lead, read=None: {catalog_gate.canonical(url): catalog_gate.visible(page)}):
             report, pages = catalog_discover.local_report("PROMPT", {"mitigations": [lead]}, "m", "2026-12-16", send=send)
         self.assertEqual(len(sent), 2)  # One repair request.
-        self.assertIn("authors", sent[1]["messages"][-1]["content"])
+        self.assertIn("200 words", sent[1]["messages"][-1]["content"])
         self.assertFalse(sent[0]["chat_template_kwargs"]["enable_thinking"])
         self.assertEqual(list(report["entries"]), ["mitigations"])
         self.assertEqual(report["sources"], sorted(pages))
         self.assertEqual(catalog_discover.entry_problems(report, "2026-12-16"), [])
+
+    def test_the_example_is_the_richest_entry_that_shares_no_link_with_the_lead(self):
+        from entries import ROOT as GLASSBAY
+        entries = [json.loads(p.read_text()) for p in sorted((GLASSBAY / "catalogs/mitigations").glob("*.json"))]
+        lead = {"links": dict(entries[0]["links"])}
+        example = json.loads(catalog_discover.example_for("mitigations", [lead]))
+        self.assertTrue(set(example["links"].values()).isdisjoint(lead["links"].values()))
+        self.assertEqual(catalog_discover.example_for("mitigations", [{"links": {"Paper": "https://arxiv.org/abs/1"}}]) != "", True)
+
+    def test_an_excerpt_snaps_to_the_page_sentence_it_resembles(self):
+        page = "intro text here. we develop and evaluate pipelines of safety techniques (\u201cprotocols\u201d) that are robust to subversion. end."
+        snapped = catalog_discover.snap_excerpt("We develop pipelines of safety techniques ('protocols') that are robust to subversion.", page)
+        self.assertIn(snapped, page)
+        self.assertTrue(snapped.startswith("we develop and evaluate"))
+        self.assertEqual(catalog_discover.snap_excerpt("nothing like it at all in this document", page), "nothing like it at all in this document")
+        self.assertEqual(catalog_discover.snap_excerpt("intro text here.", page), "intro text here.")
+
+    def test_a_validator_error_gets_the_rule_of_its_field(self):
+        self.assertIn("agents", catalog_discover.rule_hint("swarm.agents must be a positive integer, {min, max} or null"))
+        self.assertEqual(catalog_discover.rule_hint("Entry needs name"), "")
+
+    def test_an_optional_part_that_the_validator_refuses_is_dropped_and_other_errors_stay(self):
+        from entries import ROOT as GLASSBAY
+        entry = json.loads(next(iter(sorted((GLASSBAY / "catalogs/environments").glob("*.json")))).read_text())
+        entry["swarm"] = {"agents": {"max": 5}, "composition": "heterogeneous"}
+        self.assertEqual(catalog_discover.drop_bad_optional(entry, "environments"), ["swarm.agents"])
+        self.assertEqual(entry["swarm"], {"composition": "heterogeneous"})
+        entry["details"].pop("interface")  # A required detail is not optional. The error stays.
+        with self.assertRaises(ValueError):
+            catalog_discover.drop_bad_optional(entry, "environments")
+
+    def test_the_local_backend_refuses_a_model_that_is_not_local(self):
+        import tempfile as tf
+        import openrouter
+        with tf.TemporaryDirectory() as tmp, mock.patch.dict("os.environ", {"GATE_LOCAL_MODELS": "served/model=http://127.0.0.1:1/v1"}):
+            temp = Path(tmp)
+            (temp / "ledgers").mkdir()
+            (temp / "pending-entries.json").write_text("[]")
+            for catalog in catalog_discover.SPEC["catalogs"]:
+                (temp / "ledgers" / f"{catalog}.json").write_text(json.dumps({"candidates": {}, "runs": [{"shortlist": [], "human": []}]}))
+            lead = {"key": "k", "name": "n", "links": {"Paper": "https://arxiv.org/abs/2301.00001"}}
+            self.assertTrue(openrouter.local_url("served/model"))
+            for model in ("anthropic/claude-sonnet-5.5", None):
+                with self.assertRaisesRegex(ValueError, "refuses a model that is not local"):
+                    catalog_discover.draft(temp, backend="local", model=model, shortlists={"mitigations": [lead]})
 
     def test_an_answer_that_is_not_json_twice_gives_an_error_report(self):
         sent = []
