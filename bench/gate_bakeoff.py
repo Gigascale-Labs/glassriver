@@ -1,0 +1,200 @@
+"""Bake-off of local models for the catalog gate (GB 23).
+
+Runs the production judge, catalog_gate.judge (same RUBRIC, same parse, same retry rule), on hand-labelled leads
+through a local vLLM endpoint. Reports accuracy with a Wilson 95% CI, valid-JSON rate, seconds per item and output tokens.
+
+  python3 bench/gate_bakeoff.py --prefetch                      # once: cache the pages (public reads, no model)
+  python3 bench/gate_bakeoff.py --tag qwen3-30b [--limit 5]     # score the model in gpu/STATUS.json
+
+Needs GLASSBAY_DIR (a glassbay checkout with catalogs/). Items run in a fixed shuffled order (seed 7) and
+stop at --max-seconds, so a cut run is still an unbiased sample. Leads labelled "either" are not run; they are counted.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import random
+import statistics
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "leads"))
+os.environ.setdefault("GLASSBAY_DIR", "")
+if not os.environ["GLASSBAY_DIR"]:
+    sys.exit("Set GLASSBAY_DIR to a glassbay checkout (needs catalogs/spec.json). Do not use the working tree on evaluations-label.")
+
+import catalog_gate  # noqa: E402
+import openrouter  # noqa: E402
+from common import get  # noqa: E402
+
+STATUS = Path("/home/stephen/glassland/gpu/STATUS.json")
+LABELS = HERE.parent / "leads" / "research" / "gate-labels.json"
+LEDGERS = HERE.parent / "leads" / "research" / "catalog-ledgers"
+FAILED = "__FAILED__"
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (c - h, c + h)
+
+
+def load_items():
+    """Returns (scored items, either items, missing keys). Item = (catalog, key, label, lead)."""
+    data = json.loads(LABELS.read_text())
+    ledgers = {c: json.loads((LEDGERS / f"{c}.json").read_text())["candidates"] for c in catalog_gate.PAGES}
+    scored, either, missing = [], [], []
+    for split in ("labels", "heldout"):
+        for catalog, leads in data[split].items():
+            for key, label in leads.items():
+                if key not in ledgers[catalog]:
+                    missing.append(key)
+                    continue
+                item = (catalog, key, label, ledgers[catalog][key], split)
+                (either if label == "either" else scored).append(item)
+    random.Random(7).shuffle(scored)
+    return scored, either, missing
+
+
+def cached_read(folder):
+    """A page reader backed by a disk cache. A failed read is cached too, so a run makes no network call."""
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def read(url):
+        path = folder / hashlib.sha1(url.encode()).hexdigest()
+        if not path.exists():
+            try:
+                path.write_text(get(url))
+            except (OSError, ValueError):
+                path.write_text(FAILED)
+        text = path.read_text()
+        if text == FAILED:
+            raise OSError("cached failure")
+        return text
+    return read
+
+
+def call_local(base_url, body, timeout):
+    """One chat call to the local server. Same body as production (openrouter.local_body). Returns (result, seconds)."""
+    data = json.dumps(openrouter.local_body(body)).encode()
+    request = urllib.request.Request(base_url + "/chat/completions", data=data, method="POST", headers={"Content-Type": "application/json"})
+    start = time.monotonic()
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        result = json.loads(response.read())
+    return result, time.monotonic() - start
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--prefetch", action="store_true", help="cache the pages of every labelled lead, then stop")
+    ap.add_argument("--tag", default="run")
+    ap.add_argument("--model", help="served model name; default: the model in STATUS.json")
+    ap.add_argument("--base-url", help="default: base_url in STATUS.json")
+    ap.add_argument("--limit", type=int, default=0, help="run only the first N items of the shuffled order")
+    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--max-seconds", type=float, default=420, help="stop starting new items after this many seconds")
+    ap.add_argument("--timeout", type=float, default=240, help="seconds for one call")
+    ap.add_argument("--cache", type=Path, default=HERE / ".gate-pages")
+    ap.add_argument("--extra-body", default="", help='JSON merged into each request, e.g. \'{"chat_template_kwargs": {"enable_thinking": false}}\'')
+    ap.add_argument("--out", type=Path, help="write per-item rows as JSON")
+    args = ap.parse_args()
+
+    scored, either, missing = load_items()
+    read = cached_read(args.cache)
+    if args.prefetch:
+        everything = scored + either
+        with ThreadPoolExecutor(4) as pool:
+            n_pages = list(pool.map(lambda it: len(catalog_gate.read_pages(it[3], read)), everything))
+        print(f"prefetched {len(everything)} leads; pages loaded per lead: min {min(n_pages)} max {max(n_pages)}; leads with no page: {n_pages.count(0)}")
+        return
+
+    status = json.loads(STATUS.read_text())
+    base_url = (args.base_url or status["base_url"]).rstrip("/")
+    model = args.model or status["model"]
+    extra = json.loads(args.extra_body) if args.extra_body else {}
+    todo = scored[: args.limit] if args.limit else scored
+    print(f"model {model} at {base_url}; items {len(todo)} of {len(scored)} scored ({len(either)} either not run, {len(missing)} labels not in ledger)", flush=True)
+
+    t0 = time.monotonic()
+    lock = threading.Lock()
+
+    def one(item):
+        catalog, key, label, lead, split = item
+        if time.monotonic() - t0 > args.max_seconds:
+            return None
+        calls = []
+
+        def send(body):
+            result, secs = call_local(base_url, {**body, **extra}, args.timeout)
+            content = (result["choices"][0]["message"].get("content") or "")
+            calls.append({"secs": secs, "tokens": (result.get("usage") or {}).get("completion_tokens", 0),
+                          "json_ok": catalog_gate.parse(content) is not None, "finish": result["choices"][0].get("finish_reason")})
+            return result
+
+        start = time.monotonic()
+        error = ""
+        try:
+            pages = catalog_gate.read_pages(lead, read)
+            if not pages:
+                return {"key": key, "catalog": catalog, "label": label, "verdict": "out", "reason": "unread", "calls": [], "secs": 0.0, "error": "no page"}
+            answer = catalog_gate.judge(model, catalog, lead, pages, send=send, hide_self=True)
+            verdict, reason = answer["verdict"], answer["reason"]
+        except (OSError, urllib.error.URLError, TimeoutError, RuntimeError, KeyError) as e:
+            verdict, reason, error = "error", "error", f"{type(e).__name__}: {str(e)[:150]}"
+        return {"key": key, "catalog": catalog, "label": label, "verdict": verdict, "reason": reason, "calls": calls,
+                "secs": sum(c["secs"] for c in calls), "wall": time.monotonic() - start, "error": error}
+
+    with ThreadPoolExecutor(args.concurrency) as pool:
+        rows = [r for r in pool.map(one, todo) if r]
+    wall = time.monotonic() - t0
+
+    ran = [r for r in rows if r["verdict"] != "error"]
+    errors = [r for r in rows if r["verdict"] == "error"]
+    ok = sum(r["label"] == ("in" if r["verdict"] == "in" else "out") for r in ran)
+    n = len(rows)  # an error counts as wrong
+    ok_all = ok
+    lo, hi = wilson(ok_all, n)
+    tp = sum(r["label"] == "in" and r["verdict"] == "in" for r in rows)
+    fp = sum(r["label"] == "out" and r["verdict"] == "in" for r in rows)
+    fn = sum(r["label"] == "in" and r["verdict"] != "in" for r in rows)
+    calls = [c for r in rows for c in r["calls"]]
+    first = [r["calls"][0] for r in rows if r["calls"]]
+    secs = [r["secs"] for r in rows if r["calls"]]
+    toks = [sum(c["tokens"] for c in r["calls"]) for r in rows if r["calls"]]
+    sd = lambda xs: statistics.stdev(xs) if len(xs) > 1 else 0.0  # noqa: E731
+    base_out = sum(r["label"] == "out" for r in rows)
+    blo, bhi = wilson(base_out, n)
+    final_ok = sum(1 for r in rows if r["reason"] != "no-answer" and r["verdict"] != "error")
+    truncated = sum(c["finish"] == "length" for c in calls)
+    print(f"\n== {args.tag}: {model} ==")
+    print(f"items run {n} of {len(scored)} scored in {wall:.0f} s wall (concurrency {args.concurrency}); errors {len(errors)}; either {len(either)} not scored")
+    print(f"accuracy {ok_all}/{n} = {ok_all / max(n, 1):.3f}  Wilson 95% CI [{lo:.3f}, {hi:.3f}]")
+    print(f"baseline always-out {base_out}/{n} = {base_out / max(n, 1):.3f} [{blo:.3f}, {bhi:.3f}]")
+    print(f"true in {tp}, false in {fp}, missed in {fn}")
+    print(f"valid JSON, first attempt {sum(c['json_ok'] for c in first)}/{len(first)}; all calls {sum(c['json_ok'] for c in calls)}/{len(calls)}; "
+          f"items with an answer {final_ok}/{n}; calls cut at max_tokens {truncated}")
+    if secs:
+        print(f"seconds per item (all attempts) mean {statistics.mean(secs):.1f} sd {sd(secs):.1f} n {len(secs)}; "
+              f"output tokens per item mean {statistics.mean(toks):.0f} sd {sd(toks):.0f}")
+    for r in errors[:5]:
+        print("error:", r["key"][-60:], r["error"])
+    for r in rows:
+        if r["verdict"] != "error" and r["label"] != ("in" if r["verdict"] == "in" else "out"):
+            print(f"  XX label {r['label']:3} got {r['verdict']:3} {r['reason'][:14]:14} {r['key'].split('/', 3)[-1][:70]}")
+    if args.out:
+        args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "rows": rows}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
