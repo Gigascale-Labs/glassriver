@@ -6,6 +6,10 @@
   print step is finer than 1/n.
 - Best against second-best model in one paper table: is the difference larger than sampling noise?
 - Contamination tags from `eval/contamination.json`. Each tag carries a source URL and a quote.
+- Provenance: `self_reported` rows (the paper introduces the method) against rows of the same model, eval
+  and metric that a different paper reports as a baseline. The database holds no reproduction run, so
+  this is the only independent check it supports.
+- Setting spread: one paper, one model, one eval, one metric, several values under different stated settings.
 
 Only 'pass' rows count. Nothing is written to the database.
 """
@@ -167,11 +171,68 @@ def contamination(rows: list[dict], tags: list[dict]) -> tuple[dict, list[dict]]
              "pass_rows_by_tag": {k: sum(names[n] for n in v) for k, v in by_tag.items()}}, entries)
 
 
+POINT_KEY = ("model_id", "eval_id", "metric", "unit", "attack_id", "guardrail_id", "setting", "judge")
+
+
+def provenance(rows: list[dict]) -> dict:
+    """Split of `self_reported`, and pairs where two papers report the same number.
+
+    A pair is one self-reported row and one baseline row from a different paper. Both rows must share every
+    field of POINT_KEY, and the model and eval must be matched to an id. `self_reported` means the paper
+    introduces the method it measures. It does not mean a vendor claim, and a baseline row is not a
+    reproduction run: the paper may copy the number from elsewhere.
+    """
+    own = [r for r in rows if r["self_reported"] == 1]
+    base = [r for r in rows if r["self_reported"] == 0]
+    index: dict[tuple, list[dict]] = {}
+    for r in base:
+        if r["model_id"] is not None and r["eval_id"] is not None:
+            index.setdefault(tuple(r[f] for f in POINT_KEY), []).append(r)
+    pairs = []
+    for r in own:
+        for b in index.get(tuple(r[f] for f in POINT_KEY), []):
+            if b["arxiv_id"] != r["arxiv_id"]:
+                pairs.append({"model_id": r["model_id"], "eval_id": r["eval_id"], "metric": r["metric"],
+                              "unit": r["unit"], "self_reported_id": r["id"], "self_reported_paper": r["arxiv_id"],
+                              "self_reported_value": r["value"], "baseline_id": b["id"],
+                              "baseline_paper": b["arxiv_id"], "baseline_value": b["value"],
+                              "difference": round(b["value"] - r["value"], 4)})
+    return {"self_reported": len(own), "baseline": len(base),
+            "source_kind": dict(Counter(str(r["source_kind"]) for r in rows)),
+            "cited_vs_original": dict(Counter(str(r["cited_vs_original"]) for r in rows)),
+            "cross_paper_pairs": len(pairs), "pairs": pairs}
+
+
+def setting_spread(rows: list[dict]) -> dict:
+    """Groups with two or more values for one paper, model, eval and metric under different stated settings.
+
+    The settings are not controlled perturbations: a setting can be a subset or a language. The spread is
+    the largest value minus the smallest, in the unit of the metric.
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for r in rows:
+        if r["model_id"] is not None and r["eval_id"] is not None:
+            groups.setdefault((r["arxiv_id"],) + tuple(r[f] for f in POINT_KEY[:6]), []).append(r)
+    spreads = []
+    for key, g in groups.items():
+        conds = {(r["setting"], r["judge"]) for r in g}
+        if len(conds) < 2 or len({r["value"] for r in g}) < 2:
+            continue
+        vals = [r["value"] for r in g]
+        spreads.append({"arxiv_id": key[0], "model_id": key[1], "eval_id": key[2], "metric": key[3],
+                        "unit": key[4], "values": len(g), "conditions": len(conds),
+                        "spread": round(max(vals) - min(vals), 4)})
+    s = sorted(x["spread"] for x in spreads)
+    return {"groups_with_spread": len(spreads), "papers": len({x["arxiv_id"] for x in spreads}),
+            "spread_min_median_max": [s[0], s[len(s) // 2], s[-1]] if s else None, "groups": spreads}
+
+
 def report(con: sqlite3.Connection) -> dict:
     rows = [dict(r) for r in con.execute("SELECT * FROM results WHERE verdict = 'pass' ORDER BY id")]
     ci = intervals(rows)
     deltas, skipped = top_deltas(rows)
     coverage, tags = contamination(rows, load_tags())
+    prov, spread = provenance(rows), setting_spread(rows)
     keep = ("id", "arxiv_id", "model_raw", "eval_raw", "metric", "unit", "value", "value_text",
             "n_samples", "ci95", "count_check")
     half = sorted((r["ci95"][1] - r["ci95"][0]) / 2 / SCALE[r["unit"]] * 100 for r in ci)
@@ -190,11 +251,15 @@ def report(con: sqlite3.Connection) -> dict:
             "comparison_papers": len({d["arxiv_id"] for d in deltas}),
             "comparisons_separated": sum(d["separated"] for d in deltas),
             "contamination": coverage,
+            "provenance": {k: v for k, v in prov.items() if k != "pairs"},
+            "setting_spread": {k: v for k, v in spread.items() if k != "groups"},
             "assumptions": list(ASSUMPTIONS),
         },
         "intervals": [{k: r[k] for k in keep} for r in ci],
         "deltas": deltas,
         "contamination": tags,
+        "provenance_pairs": prov["pairs"],
+        "setting_spread": spread["groups"],
     }
 
 
