@@ -48,6 +48,10 @@ class Budget:
         if self.ledger.exists():
             self.spent = json.loads(self.ledger.read_text()).get("spent_usd", 0.0)
 
+    def can_afford_eventually(self, worst: float) -> bool:
+        """True when spent + worst fits in cap once in-flight reserves settle."""
+        return self.cap is None or self.spent + worst <= self.cap
+
     def reserve(self, worst: float) -> None:
         if self.cap is not None and self.spent + self.reserved + worst > self.cap:
             raise BudgetExceeded(
@@ -111,8 +115,15 @@ class Client:
         ) / 1e6
         last: Exception | None = None
         for attempt in range(3):
-            if self.budget:
-                self.budget.reserve(worst)
+            while self.budget:
+                try:
+                    self.budget.reserve(worst)
+                    break
+                except BudgetExceeded:
+                    if self.budget.reserved > 0 and self.budget.can_afford_eventually(worst):
+                        await asyncio.sleep(0.1)
+                        continue
+                    raise
             actual = 0.0
             try:
                 http = self.pool[self.turn % len(self.pool)]

@@ -24,7 +24,7 @@ import unicodedata
 from collections import Counter, defaultdict
 
 from . import config, db
-from .llm import Client, fill, gather_bounded, prompt
+from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
 RUBRIC_VERSION = "consolidate-v2"
 EMBED_CANDIDATE = 0.80
@@ -116,16 +116,25 @@ def candidates(keys: list[str], spelling: dict[str, str], model) -> list[tuple[s
     return out
 
 
-def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
+def run(
+    cfg: dict,
+    use_llm: bool = True,
+    endpoint: str | None = None,
+    endpoint_b: str | None = None,
+) -> dict[str, int]:
     pub = db.published(cfg)
-    counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0}
-    model = ep = None
+    counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0, "budget_stopped": 0}
+    model = ep = ep_b = None
+    tag = ""
     if use_llm:
         from sentence_transformers import SentenceTransformer
 
         model = SentenceTransformer(cfg["embed_model"], device="cpu")
-        ep = config.endpoint(cfg, "consolidate")
-        ep_b = config.endpoint(cfg, "consolidate_b") if "consolidate_b" in cfg["stage_endpoint"] else None
+        ep = config.endpoint(cfg, "consolidate", endpoint)
+        if endpoint is not None:
+            ep_b = config.endpoint(cfg, "consolidate_b", endpoint_b) if endpoint_b else None
+        else:
+            ep_b = config.endpoint(cfg, "consolidate_b") if cfg["stage_endpoint"].get("consolidate_b") else None
         tag = f"{ep['model']} {RUBRIC_VERSION}" + (f" + {ep_b['model']} B" if ep_b else "")
 
     pub.execute("UPDATE results SET model_id = NULL, eval_id = NULL, attack_id = NULL, guardrail_id = NULL")
@@ -151,11 +160,11 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
         }
         pairs = candidates(keys, spelling, model) if model is not None else []
         ask = [p for p in pairs if p not in decided]
-        if ask and ep is not None:
+        if ask and ep is not None and not counts["budget_stopped"]:
             first = dict(asyncio.run(_ask(ep, kind, ask, spelling, cfg["concurrency"], "consolidate.md")))
             if ep_b is not None:
                 yes = [p for p in ask if not isinstance(first[p], BaseException) and first[p]["same"]]
-                second = dict(asyncio.run(_ask(ep_b, kind, yes, spelling, cfg["concurrency"], "consolidate_b.md")))
+                second = dict(asyncio.run(_ask(ep_b, kind, yes, spelling, cfg["concurrency"], "consolidate_b.md"))) if yes else {}
                 for p in yes:
                     o = second[p]
                     if isinstance(o, BaseException):
@@ -163,6 +172,9 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
                     elif not o["same"]:
                         first[p] = {"same": False, "reason": "B: " + o["reason"]}
             for (a, b), out in first.items():
+                if isinstance(out, BudgetExceeded):
+                    counts["budget_stopped"] += 1
+                    continue
                 if isinstance(out, BaseException):
                     continue
                 pub.execute(

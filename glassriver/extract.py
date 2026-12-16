@@ -6,7 +6,7 @@ import asyncio
 import re
 
 from . import config, db
-from .llm import fill, gather_bounded, prompt
+from .llm import BudgetExceeded, fill, gather_bounded, prompt
 from .opencode_llm import make_client
 
 PROMPT_VERSION = "extract-v4"
@@ -128,11 +128,15 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
         finally:
             await client.aclose()
 
-    counts = {"papers": len(ids), "chunks": len(chunks), "rows": 0, "errors": 0}
+    counts = {"papers": len(ids), "chunks": len(chunks), "rows": 0, "errors": 0, "budget_stopped": 0}
     failed: set[str] = set()
     stamp = db.now()
     for c, rows in asyncio.run(go()):
         aid = c["arxiv_id"]
+        if isinstance(rows, BudgetExceeded):
+            counts["budget_stopped"] += 1
+            failed.add(aid)
+            continue
         if isinstance(rows, BaseException):
             counts["errors"] += 1
             failed.add(aid)

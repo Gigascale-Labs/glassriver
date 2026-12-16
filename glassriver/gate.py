@@ -10,7 +10,7 @@ import asyncio
 import re
 
 from . import config, db
-from .llm import fill, gather_bounded, prompt
+from .llm import BudgetExceeded, fill, gather_bounded, prompt
 from .opencode_llm import make_client
 
 KEYWORDS = re.compile(
@@ -105,8 +105,11 @@ def llm_gate(cfg: dict, limit: int | None = None) -> dict[str, int]:
         finally:
             await client.aclose()
 
-    counts = {"yes": 0, "no": 0, "error": 0}
+    counts = {"yes": 0, "no": 0, "error": 0, "budget_stopped": 0}
     for r, out in asyncio.run(run()):
+        if isinstance(out, BudgetExceeded):
+            counts["budget_stopped"] += 1
+            continue
         if isinstance(out, BaseException):
             verdict, reason = "error", str(out)[:300]
         else:
