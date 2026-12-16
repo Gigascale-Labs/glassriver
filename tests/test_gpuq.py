@@ -1,0 +1,269 @@
+"""gpuq (glassriver issue 66): no model, no network."""
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "leads")]
+
+from gpuq import pages, runner  # noqa: E402
+
+MODEL = "nvidia/Qwen3.6-35B-A3B-NVFP4"
+
+
+def status_file(tmp_path, note="Keep concurrency per agent at 8 or less.", **extra):
+    path = tmp_path / "STATUS.json"
+    path.write_text(json.dumps({"status": "running", "model": MODEL, "base_url": "http://127.0.0.1:1/v1", "note": note, **extra}))
+    return path
+
+
+class Echo(runner.Job):
+    name = "echo"
+    model = MODEL
+
+    def __init__(self, n=20, fail=()):
+        self.n, self.fail, self.ran = n, set(fail), []
+        self.lock = threading.Lock()
+        self.active, self.peak = 0, 0
+
+    def items(self):
+        return [{"id": str(i)} for i in range(self.n)]
+
+    def run(self, item, ep):
+        with self.lock:
+            self.ran.append(item["id"])
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+        threading.Event().wait(0.005)
+        with self.lock:
+            self.active -= 1
+        if item["id"] in self.fail:
+            raise ValueError("bad item")
+        return {"value": item["id"]}
+
+
+def make(tmp_path, job, note="Keep concurrency per agent at 8 or less."):
+    return runner.Queue(tmp_path / "run", [job], status_file=status_file(tmp_path, note), sleep=lambda s: None, check=lambda ep: True)
+
+
+def rows(tmp_path, name="echo"):
+    return [json.loads(line) for line in (tmp_path / "run/results" / f"{name}.jsonl").read_text().splitlines()]
+
+
+@pytest.mark.parametrize("note,expected", [
+    ("Keep concurrency per agent at 8 or less.", 8),
+    ("Keep concurrency per agent at 8 or less; the GR 66 queue may use 16.", 16),
+    ("Keep concurrency per agent at 4 or less.", 4),
+    ("No limit here.", 8),
+    ("the GR 66 queue may use 99", 16),
+])
+def test_concurrency_follows_the_note(tmp_path, note, expected):
+    assert runner.concurrency(status_file(tmp_path, note)) == expected
+
+
+def test_queue_stays_under_the_limit_and_ends(tmp_path):
+    job = Echo(n=60)
+    make(tmp_path, job, "Keep concurrency per agent at 3 or less.").main()
+    assert job.peak <= 3
+    assert sorted(int(r["id"]) for r in rows(tmp_path)) == list(range(60))
+
+
+def test_a_restart_skips_done_items_and_closes_a_cut_line(tmp_path):
+    first = Echo(n=5)
+    make(tmp_path, first).main()
+    path = tmp_path / "run/results/echo.jsonl"
+    path.write_text("".join(path.read_text().splitlines(True)[:3]) + '{"id": "4", "va')
+    second = Echo(n=5)
+    make(tmp_path, second).main()
+    assert len(second.ran) == 2
+    done = [json.loads(line)["id"] for line in path.read_text().splitlines() if line.endswith("}")]
+    assert sorted(done) == ["0", "1", "2", "3", "4"]
+
+
+def test_a_failed_item_does_not_stop_the_job(tmp_path):
+    queue = make(tmp_path, Echo(n=6, fail={"2"}))
+    queue.main(passes=1)
+    assert len(rows(tmp_path)) == 5
+    assert queue.table["echo"]["state"] == "incomplete"
+    errors = (tmp_path / "run/errors.jsonl").read_text()
+    assert "bad item" in errors
+    assert json.loads((tmp_path / "run/status.json").read_text())["state"] == "finished"
+
+
+def test_the_queue_stops_at_the_window_end(tmp_path):
+    job = Echo()
+    queue = runner.Queue(tmp_path / "run", [job], status_file=status_file(tmp_path, window_end="2000-01-01T00:00:00Z"),
+                         sleep=lambda s: None, check=lambda ep: True)
+    queue.main()
+    assert job.ran == []
+    assert queue.state.startswith("stopped")
+
+
+def test_only_a_running_loopback_server_is_used(tmp_path):
+    path = tmp_path / "s.json"
+    for status, url in (("starting", "http://127.0.0.1:1/v1"), ("running", "http://10.0.0.1:1/v1"), ("running", "https://127.0.0.1:1/v1")):
+        path.write_text(json.dumps({"status": status, "base_url": url, "model": MODEL}))
+        assert runner.read_status(path) is None
+
+
+def test_the_page_reader_caches_and_does_not_keep_a_transient_failure(tmp_path):
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        if "down" in url:
+            raise OSError("down")
+        return "text"
+
+    reader = pages.Pages(tmp_path, fetch=fetch, sleep=lambda s: None, gaps={})
+    assert reader.read("https://example.org/a") == "text"
+    assert reader.read("https://example.org/a") == "text"
+    assert len(calls) == 1
+    reader.start()
+    with pytest.raises(OSError):
+        reader.read("https://example.org/down")
+    assert reader.transient()
+    assert len(list(tmp_path.glob("*"))) == 1
+
+
+def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_path, monkeypatch):
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    import catalog_gate
+    import openrouter
+    from gpuq import gate
+
+    answer = json.dumps({"is_resource": True, "usable": True, "original": True, "credible": True, "verdict": "in",
+                         "reason": "useful", "why": "w", "quote": ""})
+    bodies = []
+
+    def post(body):
+        bodies.append(body)
+        if body.get("continue_final_message"):
+            return {"choices": [{"message": {"content": answer}, "finish_reason": "stop"}], "usage": {"completion_tokens": 50}}
+        return {"choices": [{"message": {"content": "thinking"}, "finish_reason": "length"}], "usage": {"completion_tokens": 1000}}
+
+    monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setenv("LLM_TIMEOUT", "900")
+    monkeypatch.setenv("GATE_LOCAL_MODELS", "")
+    job = gate.GateJob("gb23-test", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw")
+    lead = {"key": "k", "name": "A tool", "links": {"Paper": "https://example.org/x"}}
+    row = job.run({"id": "evals|k", "catalog": "evals", "lead": lead}, {"model": MODEL, "base_url": "http://127.0.0.1:1/v1"})
+    assert (row["calls"], row["think_cut"], row["cut"], row["output_tokens"]) == (2, 1, 0, 1050)
+    assert row["think_tokens"] == catalog_gate.THINK_TOKENS[MODEL]
+    assert row["code"] and len(bodies) == 2
+
+
+def test_the_queue_leaves_room_while_other_clients_use_the_server(tmp_path):
+    load = [0]
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, "the GR 66 queue may use 16"),
+                         check=lambda ep: True, load=lambda ep: load[0])
+    assert queue.limit() == 16
+    load[0], queue.sampled = 12, None
+    assert queue.limit() == runner.SHARED_CONCURRENCY
+    load[0], queue.sampled = 0, None
+    assert queue.limit() == runner.SHARED_CONCURRENCY  # Still within the quiet time.
+    queue.others_seen -= runner.QUIET_SECONDS
+    assert queue.limit() == 16
+
+
+def test_a_job_that_depends_on_results_lists_its_items_when_it_starts(tmp_path):
+    class Later(Echo):
+        name = "later"
+        est_items = 3
+
+        def items(self):
+            return [{"id": r["id"]} for r in rows(tmp_path)]
+
+    first, later = Echo(n=3), Later()
+    queue = runner.Queue(tmp_path / "run", [first, later], status_file=status_file(tmp_path), sleep=lambda s: None,
+                         check=lambda ep: True, load=lambda ep: 0)
+    queue.main()
+    assert sorted(later.ran) == ["0", "1", "2"]
+    assert queue.table["later"]["state"] == "done"
+
+
+@pytest.fixture
+def studies():
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    from gpuq import studies
+    return studies
+
+
+def test_the_labelled_sets_give_unique_items_and_production_requests(studies):
+    for items, build in ((studies.extract_items, studies.extract_build), (studies.verify_items, studies.verify_build),
+                         (studies.merge_items, studies.merge_build)):
+        listed, make_body = items(repeats=2), build()
+        assert listed and len({i["id"] for i in listed}) == len(listed)
+        guided = make_body(next(i for i in listed if i["mode"] == "guided" and i["repeat"] == 0))
+        think = make_body(next(i for i in listed if i["mode"] == "think" and i["repeat"] == 1))
+        assert guided["temperature"] == 0 and guided["response_format"]["json_schema"]["strict"]
+        assert think["temperature"] == 0.7 and "response_format" not in think
+        assert "JSON schema" in think["messages"][0]["content"]
+
+
+def test_a_think_answer_is_read_after_the_thinking(studies, tmp_path, monkeypatch):
+    import openrouter
+    sizes = []
+
+    def post(body):
+        sizes.append(body["max_tokens"])
+        if len(sizes) == 1:
+            raise RuntimeError("Local server HTTP 400: maximum context length")
+        return {"choices": [{"message": {"content": 'draft {"same": true}</think>{"same": false}'}, "finish_reason": "stop"}], "usage": {}}
+
+    monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setenv("LLM_TIMEOUT", "900")
+    monkeypatch.setenv("GATE_LOCAL_MODELS", "")
+    job = studies.ChatJob("merge", list, lambda item: {"messages": [], "max_tokens": 4000, "temperature": 0}, tmp_path)
+    row = job.run({"id": "x", "label": "same"}, {"model": MODEL, "base_url": "http://127.0.0.1:1/v1"})
+    assert row["answer"] == {"same": False} and row["label"] == "same"
+    assert sizes == [4000, 2666]
+
+
+def test_gate_variants_set_the_module_settings(monkeypatch, tmp_path):
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    import catalog_gate
+    from gpuq import gate
+
+    monkeypatch.setattr(catalog_gate, "THINK_TOKENS", dict(catalog_gate.THINK_TOKENS))
+    monkeypatch.setattr(catalog_gate, "EXTRA", dict(catalog_gate.EXTRA))
+    reader = pages.Pages(tmp_path / "p", gaps={})
+    args = (list, reader, tmp_path, tmp_path / "raw")
+    gate.GateJob("a", *args, thinking=False, extra_notes=False).configure()
+    assert MODEL not in catalog_gate.THINK_TOKENS and catalog_gate.EXTRA["evals"] == ""
+    gate.GateJob("b", *args).configure()
+    assert catalog_gate.THINK_TOKENS[MODEL] == gate.BUDGET and catalog_gate.EXTRA["evals"]
+    assert len(gate.labelled_items(1)) == len({i["id"] for i in gate.labelled_items(1)}) > 0
+
+
+def test_the_report_reads_every_kind_of_result(tmp_path, capsys):
+    from gpuq import report
+
+    results = tmp_path / "results"
+    results.mkdir()
+
+    def write(name, data):
+        (results / f"{name}.jsonl").write_text("".join(json.dumps({"id": str(i), **r}) + "\n" for i, r in enumerate(data)))
+
+    gate_row = {"verdict": "in", "reason": "in-scope", "catalog": "evals", "key": "k"}
+    write("gatevar-prod", [{**gate_row, "label": "in", "repeat": 0}, {**gate_row, "label": "out", "repeat": 1}])
+    write("audit-rejected", [gate_row])
+    write("audit-flips", [gate_row])
+    write("audit-accepted", [{**gate_row, "verdict": "out", "reason": "not-useful"}])
+    write("merge-variants", [{"rubric": "r", "mode": "guided", "repeat": 0, "label": "different", "answer": {"same": True}}])
+    write("verify-variants", [{"rubric": "j", "mode": "guided", "repeat": 0, "labels": ["OK", "E6"],
+                              "answer": {"verdicts": [{"index": 0, "verdict": "pass"}, {"index": 1, "verdict": "fail"}]}}])
+    report.gate(tmp_path)
+    report.merge(tmp_path)
+    report.verify(tmp_path)
+    flagged = report.review(tmp_path)
+    text = capsys.readouterr().out
+    assert "mean 0.500" in text and "false merges" in text and "OK rows: mean 1.000" in text and "error rows: mean 0.000" in text
+    assert [r["kind"] for r in flagged] == ["rejected, 2 of 3 let in", "accepted, second judge rejects"]
