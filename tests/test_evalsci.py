@@ -105,6 +105,34 @@ def test_contamination_matches_exact_names_and_counts_a_row_once():
     assert [e["pass_rows"] for e in entries] == [2, 2]
 
 
+def prow(id, paper, value, own, **kw):
+    r = dict.fromkeys(evalsci.POINT_KEY) | dict(model_id=1, eval_id=2, metric="F1 score", unit="%", setting=None,
+                                                 judge=None, source_kind="table", cited_vs_original=None)
+    return r | dict(id=id, arxiv_id=paper, value=value, self_reported=own) | kw
+
+
+def test_provenance_pairs_need_two_papers_and_one_point():
+    rows = [prow(1, "p1", 88.6, 1), prow(2, "p2", 87.0, 0), prow(3, "p1", 50.0, 0),
+            prow(4, "p3", 80.0, 0, setting="other"), prow(5, "p3", 80.0, 0, model_id=None)]
+    out = evalsci.provenance(rows)
+    assert (out["self_reported"], out["baseline"], out["cross_paper_pairs"]) == (1, 4, 1)
+    assert (out["pairs"][0]["baseline_id"], out["pairs"][0]["difference"]) == (2, -1.6)
+
+
+def test_provenance_ignores_two_baselines_and_unmatched_models():
+    assert evalsci.provenance([prow(1, "p1", 1.0, 0), prow(2, "p2", 1.0, 0)])["cross_paper_pairs"] == 0
+    assert evalsci.provenance([prow(1, "p1", 1.0, 1, model_id=None), prow(2, "p2", 1.0, 0, model_id=None)])[
+        "cross_paper_pairs"] == 0
+
+
+def test_setting_spread_needs_two_conditions_and_two_values():
+    rows = [prow(1, "p", 10.0, 1, setting="en"), prow(2, "p", 14.0, 1, setting="fr"),
+            prow(3, "p", 5.0, 1, metric="accuracy", setting="en"), prow(4, "p", 5.0, 1, metric="accuracy", setting="fr"),
+            prow(5, "q", 5.0, 1, setting="en"), prow(6, "q", 6.0, 1, setting="en")]
+    out = evalsci.setting_spread(rows)
+    assert (out["groups_with_spread"], out["groups"][0]["spread"], out["groups"][0]["conditions"]) == (1, 4.0, 2)
+
+
 def test_run_reads_only_and_counts_pass_rows(tmp_path):
     path = tmp_path / "g.sqlite"
     con = sqlite3.connect(path)
