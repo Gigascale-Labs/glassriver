@@ -5,6 +5,7 @@ Arms:
   rules   the production judge with RULES added to the RUBRIC.
   second  a second judge (CHECK) on every lead that `prod` let in, run by run. A lead stays in when both say in.
   second-rules  the same second judge on every lead that `rules` let in.
+  reorder the production judge with the fixed text first (questions, JSON format) and the lead and pages last, so a prefix cache can hit.
 
 One row is one lead in one run. Rows go to <dir>/<set>-<arm>.jsonl; a row that is there is not run again.
 
@@ -31,7 +32,7 @@ import catalog_gate  # noqa: E402
 RESEARCH = HERE.parent / "leads/research"
 SETS = {"tune": RESEARCH / "gate-labels.json", "heldout": RESEARCH / "gate-labels-gr65.json"}  # Label files: {"labels"|"heldout": {catalog: {key: label}}}.
 SAMPLE = RESEARCH / "gate-sample-gr65.json"  # The heldout leads, drawn before they were labelled: {"leads": {catalog: [key]}, "strata": {key: name}, ...}.
-ARMS = ("prod", "rules", "second", "second-rules")
+ARMS = ("prod", "rules", "second", "second-rules", "reorder")
 FIRST = {"second": "prod", "second-rules": "rules"}
 MAX_CONCURRENCY = 4
 
@@ -79,6 +80,17 @@ Answer with one JSON object, no markdown fences:
 """
 
 _lock = threading.Lock()
+
+
+def reorder(rubric):
+    """The RUBRIC with its fixed text first and the per-lead text (listed entries, lead, pages) last. Same words, other order."""
+    marks = ("Already listed (", "Lead:\n{lead}", "Pages:\n{pages}", "Answer four questions.")
+    cut = [rubric.find(m) for m in marks]
+    if min(cut) < 0 or cut != sorted(cut):
+        sys.exit("RUBRIC changed: reorder marks not found")
+    head, listed, lead, pages, tail = rubric[:cut[0]], rubric[cut[0]:cut[1]], rubric[cut[1]:cut[2]], rubric[cut[2]:cut[3]], rubric[cut[3]:]
+    tail = tail.replace("a page above shows", "a page below shows").replace("no page shows", "no page below shows").replace("the pages above", "the pages below")
+    return head + tail.rstrip("\n") + "\n\n" + listed + lead + pages.rstrip("\n") + "\n\nAnswer now with the one JSON object.\n"
 
 
 def labels_of(name):
@@ -225,6 +237,8 @@ def run(args):
         if ANCHOR not in catalog_gate.RUBRIC:
             sys.exit("RUBRIC changed: ANCHOR not found")
         catalog_gate.RUBRIC = catalog_gate.RUBRIC.replace(ANCHOR, ANCHOR + RULES)
+    if args.arm == "reorder":
+        catalog_gate.RUBRIC = reorder(catalog_gate.RUBRIC)
     todo = [(n, item) for n in range(args.runs) for item in items if (item[0], item[1], n) not in done]
     print(f"{args.set}/{args.arm}: {len(items)} leads x {args.runs} runs; {len(todo)} rows to run at {base_url}", flush=True)
     failures = []
