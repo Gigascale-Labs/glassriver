@@ -37,8 +37,9 @@ def fetch(url, body=None):
 
 
 def clean_title(title):
-    """Semantic Scholar drops the spaces around "&" in some titles (for example "gpt-oss-120b&gpt-oss-20b"). Put one space on each side."""
-    return re.sub(r"\s*&\s*", " & ", title).strip()
+    """Semantic Scholar drops the spaces around "&" in some titles (for example "gpt-oss-120b&gpt-oss-20b").
+    Add spaces only when 3 or more non-space characters touch the "&" on each side. "Q&A", "R&D" and "AT&T" stay unchanged."""
+    return re.sub(r"(?<=\S\S\S)&(?=\S\S\S)", " & ", title)
 
 
 def hub_repo(entry):
