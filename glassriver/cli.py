@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, live, pair_audit, verify
+from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, lineage, live, pair_audit, verify
 
 
 def status(cfg: dict) -> dict:
@@ -63,6 +63,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--no-llm", action="store_true", help="write files from decided links only")
     s.add_argument("--no-write", action="store_true", help="decide links, write no files")
     sub.add_parser("status")
+    s = sub.add_parser("lineage", help="quality per prompt/harness version; reads the database only")
+    s.add_argument("--stage", choices=["gate", "extract", "verify", "consolidate", "cards"])
+    q = s.add_mutually_exclusive_group()
+    q.add_argument("--diff", nargs=2, metavar=("A", "B"), help="what differs between two lineage ids")
+    q.add_argument("--commits", metavar="ID", help="the git commit of each file version in a lineage")
     s = sub.add_parser("pair-audit", help="judge a fixed pairs file with an endpoint and rubric; writes no database rows")
     s.add_argument("pairs", type=Path, help="JSONL: kind, a, b, spell_a, spell_b, optional label")
     s.add_argument("--endpoint", required=True, help="endpoint name in config.yaml")
@@ -113,6 +118,14 @@ def main(argv: list[str] | None = None) -> None:
         out = export.run(cfg)
     elif a.cmd == "status":
         out = status(cfg)
+    elif a.cmd == "lineage":
+        pub = db.readonly(cfg)
+        if a.diff:
+            out = lineage.diff(pub, *a.diff)
+        elif a.commits:
+            out = lineage.commits(pub, a.commits)
+        else:
+            out = lineage.report(pub, a.stage)
     elif a.cmd == "pair-audit":
         items = pair_audit.load(a.pairs)
         verdicts = pair_audit.judge(cfg, items, a.endpoint, a.rubric, a.runs)
