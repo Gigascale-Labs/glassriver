@@ -170,6 +170,21 @@ python3 leads/catalog_mass.py work --search-usd 1.6 --gate-usd 1.5 --draft-usd 2
 
 Run the lead tests with `uv run --group dev pytest tests/leads`.
 
+## Contract with glassbay and the MCP server
+
+`glassriver/contract.py` is the single source of the JSON Schema in
+`contract/glassbay.schema.json` (write it with `python -m glassriver.contract`).
+It covers the per-model result record, the catalogue entry, `catalogs.json`
+and the output of each GlassBay MCP tool. `tests/test_contract.py` checks that
+the `cards` stage writes records that match it and that glassbay `staging`
+accepts them. It also runs glassbay's `tests/test_contract.py` against this
+file. glassbay CI checks its build, its results tables and its MCP outputs
+against this file on `main`, in every pull request.
+
+To add a value that glassbay can reject (a role, a required field): merge the
+glassbay change that accepts it first, then change `glassriver/contract.py`.
+To remove a field: stop writing it, then remove it from the contract.
+
 ## Untrusted input
 
 Paper text is written by third parties and reaches model prompts. Every
