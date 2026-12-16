@@ -233,6 +233,7 @@ def test_live_pipeline_end_to_end_and_processed_tracking(cfg, tmp_path, monkeypa
                         "judge": None,
                         "setting": None,
                         "self_reported": False,
+                        "cited_from_other_work": False,
                     }
                 ]
             }
@@ -330,6 +331,7 @@ def test_live_pipeline_usd_cap_soft_stop_and_resume(cfg, tmp_path, monkeypatch):
                         "judge": None,
                         "setting": None,
                         "self_reported": False,
+                        "cited_from_other_work": False,
                     }
                 ]
             }
