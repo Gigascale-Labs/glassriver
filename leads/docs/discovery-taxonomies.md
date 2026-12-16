@@ -19,7 +19,7 @@ Rejection reasons:
 | Reason | Use it when |
 | --- | --- |
 | `no-classes` | The source gives no explicit classes or steps. |
-| `policy-document` | The lead is a policy, standard or company framework. |
+| `policy-document` | The lead is a company safety policy, a regulation or a standard that holds no list of AI risks, failure modes or attacks. The OWASP Top 10 for LLM applications, MITRE ATLAS and the NIST AI RMF and AI 100-2 lists count as taxonomies. |
 | `survey-only` | The lead surveys other work and adds no classification of its own. |
 | `single-incident` | The lead is one incident. It may belong in Datasets. |
 | `benchmark-only` | The lead is a benchmark that uses a taxonomy. It belongs in Evals. |
