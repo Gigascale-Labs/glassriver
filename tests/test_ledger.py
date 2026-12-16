@@ -1,15 +1,18 @@
 """The shared spend ledger: one total for the main checkout and its worktrees. Temporary files only."""
 
+import asyncio
 import json
 import multiprocessing
 import subprocess
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 
 from glassriver import config, ledger
 from glassriver.ledger import Budget, BudgetExceeded
+from glassriver.llm import Client
 
 LEADS = Path(__file__).resolve().parents[1] / "leads"
 
@@ -133,6 +136,62 @@ def test_config_cap_reads_config_yaml():
     assert ledger.config_cap() == config.load()["usd_cap"]
 
 
+# --- replies without usage -----------------------------------------------------
+
+NO_USAGE = [{}, {"usage": None}, {"usage": {}}, {"usage": {"prompt_tokens": 10}}, {"usage": {"cost": None}}]
+
+
+@pytest.mark.parametrize("extra", NO_USAGE + [None])  # None: the reply is not JSON
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_reply_without_usage_books_the_worst_case(tmp_path, extra, call):
+    budget = Budget(tmp_path / "s.json", 100.0)
+    client = Client({"model": "m", "base_url": "http://mock", "api_key": "k", "usd_per_m": [1000.0, 1000.0], "budget": budget})
+    held = []
+
+    async def post(url, json=None):
+        held.append(budget.reserved)
+        request = httpx.Request("POST", "http://mock/chat/completions")
+        if extra is None:
+            return httpx.Response(200, request=request, text="<html>")
+        return httpx.Response(200, request=request, json={
+            "choices": [{"finish_reason": "stop", "message": {"content": "{}"}}], **extra})
+
+    client.pool[0].post = post
+
+    async def go():
+        try:
+            if call == "json":
+                await client.json("sys", "usr", {"type": "object"}, "t", max_tokens=10)
+            else:
+                await client.chat({"messages": [{"role": "user", "content": "x"}], "max_tokens": 10})
+        except (RuntimeError, ValueError):
+            pass
+        finally:
+            await client.aclose()
+
+    async def no_wait(seconds):
+        pass
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(asyncio, "sleep", no_wait)
+        asyncio.run(go())
+    assert held[0] > 0 and budget.spent == pytest.approx(sum(held))  # every request, retries included
+    assert budget.reserved == 0
+
+
+def test_an_error_status_books_nothing(tmp_path):
+    budget = Budget(tmp_path / "s.json", 100.0)
+    client = Client({"model": "m", "base_url": "http://mock", "api_key": "k", "usd_per_m": [1000.0, 1000.0], "budget": budget})
+
+    async def post(url, json=None):
+        return httpx.Response(402, request=httpx.Request("POST", "http://mock/chat/completions"), text="no credit")
+
+    client.pool[0].post = post
+    with pytest.raises(RuntimeError):
+        asyncio.run(client.json("sys", "usr", {"type": "object"}, "t", max_tokens=10))
+    assert budget.spent == 0
+
+
 # --- leads/openrouter.py ------------------------------------------------------
 
 
@@ -187,6 +246,23 @@ def test_leads_call_past_the_cap_is_not_sent(openrouter, temporary_ledger):
     with pytest.raises(openrouter.CapReached):
         openrouter.post(BODY, open_url)
     assert issubclass(openrouter.CapReached, openrouter.KeyRefused)  # stages stop and keep their place
+
+
+@pytest.mark.parametrize("payload", NO_USAGE)
+def test_leads_reply_without_usage_books_the_worst_case(openrouter, temporary_ledger, payload):
+    openrouter.post(BODY, lambda request, timeout: reply(payload))
+    booked = openrouter.worst_case({**BODY, "usage": {"include": True}}, (1e-6, 1e-5))
+    assert read(temporary_ledger) == {"spent_usd": pytest.approx(booked)}
+
+
+def test_leads_reply_that_is_not_json_books_the_worst_case(openrouter, temporary_ledger):
+    class Garbage(type(reply({}))):
+        def read(self):
+            return b"<html>"
+
+    with pytest.raises(ValueError):
+        openrouter.post(BODY, lambda request, timeout: Garbage())
+    assert read(temporary_ledger)["spent_usd"] > 0.009
 
 
 def test_failed_leads_call_releases_its_reservation(openrouter, temporary_ledger):

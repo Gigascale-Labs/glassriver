@@ -207,10 +207,11 @@ def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
     actual = 0.0
     try:
         result = _send(body, None, open_url, sleep)
-        usage = result.get("usage") or {}
-        tokens = (usage.get("prompt_tokens") or 0) * rates[0] + (usage.get("completion_tokens") or 0) * rates[1]
-        actual = max(tokens, float(usage.get("cost") or 0))
+        actual = ledger.spend(result.get("usage") or {}, [rates[0] * 1e6, rates[1] * 1e6], worst)
         return result
+    except ValueError:  # the server answered with text that is not JSON, so it may have billed
+        actual = worst
+        raise
     finally:
         budget.settle(worst, actual)
 

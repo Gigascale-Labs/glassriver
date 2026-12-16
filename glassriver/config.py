@@ -43,6 +43,9 @@ def endpoint(cfg: dict, stage: str, name: str | None = None) -> dict:
     if env and not ep["api_key"]:
         raise SystemExit(f"{stage}: set ${env} for {ep['base_url']}")
     ep.setdefault("usd_per_m", [0, 0])
+    if "openrouter.ai" in ep["base_url"] and not all(p > 0 for p in ep["usd_per_m"]):
+        # No price means no ledger and no cap.
+        raise SystemExit(f"{stage}: set usd_per_m [input, output] for {ep['model']} on OpenRouter")
     ep["call_log"] = cfg["work_db"].parent / "logs" / "api_calls.jsonl"
     if any(ep["usd_per_m"]):
         from . import ledger

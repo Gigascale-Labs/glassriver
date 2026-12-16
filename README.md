@@ -88,6 +88,8 @@ git ignores). Spend is capped:
   does not change it. The main checkout's `data/work/spend.json` counts by
   itself. `python3 -m glassriver.ledger` shows the total.
 - Separate clones and GitHub Actions runners have their own ledgers.
+- An OpenRouter endpoint without `usd_per_m` is refused. A reply without
+  `usage` books the worst case of the call.
 - Before each call the client reserves the worst-case cost. A call that
   would pass the cap is not sent.
 - `usd_account_floor` keeps that much OpenRouter credit unspent.

@@ -54,6 +54,18 @@ def config_cap(path: Path = ROOT / "config.yaml") -> float | None:
     return float(found[1]) if found else None
 
 
+def spend(usage: dict, price: list, worst: float = 0.0) -> float:
+    """USD that a response books against the ledger and cap: the larger of the token price (`price` is per million
+    tokens) and the cost the API reports. The reported cost is lower than the token price when the provider discounts
+    cached tokens. The cap stays conservative. A response that reports neither a cost nor both token counts books
+    at least `worst`."""
+    prompt, completion = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    tokens = ((prompt or 0) * price[0] + (completion or 0) * price[1]) / 1e6
+    booked = max(tokens, float(usage.get("cost") or 0))
+    reported = usage.get("cost") is not None or (prompt is not None and completion is not None)
+    return booked if reported else max(booked, worst)
+
+
 def _amount(path: Path) -> float:
     return float(json.loads(path.read_text()).get("spent_usd", 0.0))
 
