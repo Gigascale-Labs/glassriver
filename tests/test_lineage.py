@@ -151,7 +151,7 @@ def test_each_pipeline_stage_stamps_its_rows_and_logs_a_run(cfg, harness, monkey
     assert pub.execute("SELECT count(*) FROM runs").fetchone()[0] == 3
 
 
-def test_a_check_failure_is_stamped_with_the_verify_lineage(cfg, harness):
+def test_a_check_failure_gets_no_judge_lineage_but_is_counted_in_the_run(cfg, harness):
     cfg["stage_endpoint"] = {"verify": "local_qwen"}
     work = db.work(cfg)
     work.execute("INSERT INTO corpus (arxiv_id, title, abstract, url) VALUES ('0000.00001','t','a','u')")
@@ -162,7 +162,8 @@ def test_a_check_failure_is_stamped_with_the_verify_lineage(cfg, harness):
     pub.commit()
     assert verify.run(cfg)["check_fail"] == 1
     r = pub.execute("SELECT judge_lineage FROM results").fetchone()
-    assert r["judge_lineage"] == pub.execute("SELECT lineage_id FROM runs").fetchone()["lineage_id"]
+    assert r["judge_lineage"] is None  # no model decided it
+    assert json.loads(pub.execute("SELECT counts FROM runs").fetchone()["counts"])["check_fail"] == 1
 
 
 def test_consolidate_stamps_new_merge_decisions_only(cfg, harness, monkeypatch):

@@ -175,8 +175,8 @@ Run the lead tests with `uv run --group dev pytest tests/leads`.
 Each stage that calls a model records which bytes it ran with: the model, its
 prompts and rubric, the reply schema, the stage code, and the harness files
 (`CLAUDE.md`, `.claude/agents/worker.md`) when a glassland directory holds them.
-Files are git blob SHA-1s. The lineage id is stamped on the rows the run
-decided, and `runs` keeps each run's counts. CI has no harness directory, so it
+Files are git blob SHA-1s. The lineage id is stamped on the rows a model
+decided (not on rows that the deterministic checks fail), and `runs` keeps each run's counts. CI has no harness directory, so it
 records those two files as null. Rows older than this have no lineage.
 
 ```sh
@@ -189,6 +189,21 @@ To roll back a bad edit, `git revert` the commit, then re-run the stage. The
 pass rate is the judge's verdict, not measured precision. Rows of one paper are
 not independent, so `ci95` is narrower than the true uncertainty. A re-extraction
 does not restamp a row that already exists.
+
+## Contract with glassbay and the MCP server
+
+`glassriver/contract.py` is the single source of the JSON Schema in
+`contract/glassbay.schema.json` (write it with `python -m glassriver.contract`).
+It covers the per-model result record, the catalogue entry, `catalogs.json`
+and the output of each GlassBay MCP tool. `tests/test_contract.py` checks that
+the `cards` stage writes records that match it and that glassbay `staging`
+accepts them. It also runs glassbay's `tests/test_contract.py` against this
+file. glassbay CI checks its build, its results tables and its MCP outputs
+against this file on `main`, in every pull request.
+
+To add a value that glassbay can reject (a role, a required field): merge the
+glassbay change that accepts it first, then change `glassriver/contract.py`.
+To remove a field: stop writing it, then remove it from the contract.
 
 ## Untrusted input
 

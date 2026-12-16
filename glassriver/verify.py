@@ -172,9 +172,8 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
             if hard:
                 pub.execute(
-                    "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks', "
-                    "judge_lineage = ? WHERE id = ?",
-                    (f"check: {hard}", lineage.save(pub, lin), r["id"]),
+                    "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks' WHERE id = ?",
+                    (f"check: {hard}", r["id"]),
                 )
                 counts["check_fail"] += 1
             else:
