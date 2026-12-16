@@ -4,7 +4,7 @@ See docs/discovery-evals.md, discovery-guardrails.md, discovery-interp.md and di
 Daily mode searches new releases: Hugging Face by creation date, arXiv in a submission window.
 Backfill mode searches the most used releases: Hugging Face by downloads, arXiv by relevance.
 Usage:
-  python3 scripts/catalog_collect.py LEDGER_DIR [--day YYYY-MM-DD] [--days 2] [--backfill] [--pending pending.json]
+  python3 leads/catalog_collect.py LEDGER_DIR [--day YYYY-MM-DD] [--days 2] [--backfill] [--pending pending.json]
 """
 import argparse
 import datetime as dt
@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 
 from common import canonical
-from entries import LEADS, ROOT, SPEC
+from entries import CATALOG_SPECS, LEADS, ROOT, SPEC
 import scrape_catalog
 
 COOLDOWN_DAYS = 28
@@ -29,7 +29,10 @@ SIGNAL = {
     "guardrails": re.compile(r"classif|guard|moderat|detect|filter|monitor|safeguard", re.I),
     "interp": re.compile(r"sparse.?autoencoder|(?<![a-z])saes?(?![a-z])|transcoder|crosscoder|(?<![a-z])prob(es?|ing)(?![a-z])|steering|circuit|dictionary.?learning|saelens|gemma.?scope", re.I),
     "incidents": re.compile(r"incident|transcript|audit|failure|harm", re.I),
+    "environments": re.compile(r"multi[\s\-–—]*agent|simulat|environment|negotiat|bargain|auction|testbed|agent societ|role[\s-]*play", re.I),
 }
+# Collect planned Environments leads only when explicitly requested. Validation and discovery still use the active catalogues.
+COLLECTABLE = set(SPEC["catalogs"]) | ({"environments"} & CATALOG_SPECS.keys())
 # Sources that list papers. A paper needs a topic word in its title or abstract.
 PAPERS = {"arxiv", "openalex", "neurips", "acl-anthology"}
 RELEASE = re.compile(r"releas|open.source|publicly available|we provide|code (is|and)|github\.com|huggingface\.co", re.I)
@@ -101,7 +104,7 @@ def run(catalog, ledger, day, mode, known, fetch=None, limit=None, window=7, onl
     records = ledger.setdefault("candidates", {})
     coverage = []
     end = dt.date.fromisoformat(day)
-    for source in SPEC["catalogs"][catalog]["sources"]:
+    for source in CATALOG_SPECS[catalog]["sources"]:
         if only and source["id"] not in only:
             continue
         log = {"source": source["id"], "kind": source["kind"], "review": source["review"], "status": "incomplete", "count": 0}
@@ -197,7 +200,7 @@ def main():
     parser.add_argument("--backfill", action="store_true")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--pending", type=Path, help="JSON array of entries in open pull requests")
-    parser.add_argument("--catalog", choices=sorted(SPEC["catalogs"]), action="append")
+    parser.add_argument("--catalog", choices=sorted(COLLECTABLE), action="append")
     parser.add_argument("--source", action="append", help="Read this source only. Repeat for several. Use with --backfill --force to fill one source")
     parser.add_argument("--force", action="store_true", help="Backfill even when research/collection-mode.json says test")
     args = parser.parse_args()
