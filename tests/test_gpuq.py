@@ -156,3 +156,88 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
     assert (row["calls"], row["think_cut"], row["cut"], row["output_tokens"]) == (2, 1, 0, 1050)
     assert row["think_tokens"] == catalog_gate.THINK_TOKENS[MODEL]
     assert row["code"] and len(bodies) == 2
+
+
+def test_the_queue_leaves_room_while_other_clients_use_the_server(tmp_path):
+    load = [0]
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, "the GR 66 queue may use 16"),
+                         check=lambda ep: True, load=lambda ep: load[0])
+    assert queue.limit() == 16
+    load[0], queue.sampled = 12, None
+    assert queue.limit() == runner.SHARED_CONCURRENCY
+    load[0], queue.sampled = 0, None
+    assert queue.limit() == runner.SHARED_CONCURRENCY  # Still within the quiet time.
+    queue.others_seen -= runner.QUIET_SECONDS
+    assert queue.limit() == 16
+
+
+def test_a_job_that_depends_on_results_lists_its_items_when_it_starts(tmp_path):
+    class Later(Echo):
+        name = "later"
+        est_items = 3
+
+        def items(self):
+            return [{"id": r["id"]} for r in rows(tmp_path)]
+
+    first, later = Echo(n=3), Later()
+    queue = runner.Queue(tmp_path / "run", [first, later], status_file=status_file(tmp_path), sleep=lambda s: None,
+                         check=lambda ep: True, load=lambda ep: 0)
+    queue.main()
+    assert sorted(later.ran) == ["0", "1", "2"]
+    assert queue.table["later"]["state"] == "done"
+
+
+@pytest.fixture
+def studies():
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    from gpuq import studies
+    return studies
+
+
+def test_the_labelled_sets_give_unique_items_and_production_requests(studies):
+    for items, build in ((studies.extract_items, studies.extract_build), (studies.verify_items, studies.verify_build),
+                         (studies.merge_items, studies.merge_build)):
+        listed, make_body = items(repeats=2), build()
+        assert listed and len({i["id"] for i in listed}) == len(listed)
+        guided = make_body(next(i for i in listed if i["mode"] == "guided" and i["repeat"] == 0))
+        think = make_body(next(i for i in listed if i["mode"] == "think" and i["repeat"] == 1))
+        assert guided["temperature"] == 0 and guided["response_format"]["json_schema"]["strict"]
+        assert think["temperature"] == 0.7 and "response_format" not in think
+        assert "JSON schema" in think["messages"][0]["content"]
+
+
+def test_a_think_answer_is_read_after_the_thinking(studies, tmp_path, monkeypatch):
+    import openrouter
+    sizes = []
+
+    def post(body):
+        sizes.append(body["max_tokens"])
+        if len(sizes) == 1:
+            raise RuntimeError("Local server HTTP 400: maximum context length")
+        return {"choices": [{"message": {"content": 'draft {"same": true}</think>{"same": false}'}, "finish_reason": "stop"}], "usage": {}}
+
+    monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setenv("LLM_TIMEOUT", "900")
+    monkeypatch.setenv("GATE_LOCAL_MODELS", "")
+    job = studies.ChatJob("merge", list, lambda item: {"messages": [], "max_tokens": 4000, "temperature": 0}, tmp_path)
+    row = job.run({"id": "x", "label": "same"}, {"model": MODEL, "base_url": "http://127.0.0.1:1/v1"})
+    assert row["answer"] == {"same": False} and row["label"] == "same"
+    assert sizes == [4000, 2666]
+
+
+def test_gate_variants_set_the_module_settings(monkeypatch, tmp_path):
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    import catalog_gate
+    from gpuq import gate
+
+    monkeypatch.setattr(catalog_gate, "THINK_TOKENS", dict(catalog_gate.THINK_TOKENS))
+    monkeypatch.setattr(catalog_gate, "EXTRA", dict(catalog_gate.EXTRA))
+    reader = pages.Pages(tmp_path / "p", gaps={})
+    args = (list, reader, tmp_path, tmp_path / "raw")
+    gate.GateJob("a", *args, thinking=False, extra_notes=False).configure()
+    assert MODEL not in catalog_gate.THINK_TOKENS and catalog_gate.EXTRA["evals"] == ""
+    gate.GateJob("b", *args).configure()
+    assert catalog_gate.THINK_TOKENS[MODEL] == gate.BUDGET and catalog_gate.EXTRA["evals"]
+    assert len(gate.labelled_items(1)) == len({i["id"] for i in gate.labelled_items(1)}) > 0

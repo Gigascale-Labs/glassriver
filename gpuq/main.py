@@ -9,16 +9,50 @@ sys.path.insert(0, str(ROOT / "leads"))
 
 
 def jobs(folder):
-    from gpuq.gate import GateJob, open_leads
+    """The jobs, in the order they run: the candidates of glassriver issue 66, then repeat votes on the GB 23 leads."""
+    from gpuq import gate, studies
     from gpuq.pages import Pages
     pages = Pages(folder / "pages")
-    gate = dict(pages=pages, folder=folder, raw_folder=folder / "raw")
-    measured = "GR 61 bench think1000: 85 leads in 227 s at 8 in flight on a shared server (2.7 s per lead)"
-    return [
-        GateJob("gb23-paper-release", lambda: open_leads(True), note="glassbay #23: open leads with a paper and a release", sec_per_item=2.7,
-                rate_source=measured, **gate),
-        GateJob("gb23-rest", lambda: open_leads(False), note="glassbay #23: all other open leads", sec_per_item=2.7, rate_source=measured, **gate),
+    gate.register_environments()
+    common = dict(pages=pages, folder=folder, raw_folder=folder / "raw")
+    bench = "GR 61 bench think1000: 85 leads in 227 s at 8 in flight on a shared server (2.7 s per lead)"
+    assumed = "assumed from output length; not measured"
+
+    def judge(name, items, note, sec=2.7, rate=bench, **variant):
+        return gate.GateJob(name, items, note=note, sec_per_item=sec, rate_source=rate, **variant, **common)
+
+    def chat(name, items, build, note, sec):
+        return studies.ChatJob(name, items, build(), folder / "raw", note=note, sec_per_item=sec, rate_source=assumed)
+
+    listed = [
+        judge("gb23-paper-release", lambda: gate.open_leads(True), "glassbay #23: open leads with a paper and a release"),
+        judge("gb23-rest", lambda: gate.open_leads(False), "glassbay #23: all other open leads"),
+        judge("env-gate", lambda: gate.environment_leads(folder / "env-ledgers"), "glassbay #1: environment leads, provisional gate rules"),
+        chat("extract-variants", studies.extract_items, studies.extract_build,
+             "GR 20: extract prompt v5 and v4 draft 3, guided and think, 5 repeats, 42 labelled excerpts", 6.5),
+        chat("merge-variants", studies.merge_items, studies.merge_build,
+             "GR 17: three merge rubrics, guided and think, 5 repeats, 215 labelled pairs", 1.5),
+        chat("verify-variants", studies.verify_items, studies.verify_build,
+             "GR 20: verify rubrics judge_v4 and judge, guided and think, 5 repeats, labelled rows", 6.5),
     ]
+    # Gate variants on the hand-labelled leads: accuracy and its spread over repeats.
+    variants = {"prod": ({}, 5, 2.7), "temp07": ({"temperature": 0.7}, 5, 2.7), "think750": ({"budget": 750}, 3, 2.3),
+                "think2000": ({"budget": 2000}, 3, 3.5), "think4000": ({"budget": 4000}, 3, 5.0),
+                "nothink": ({"thinking": False}, 3, 1.0), "noextra": ({"extra_notes": False}, 3, 2.7)}
+    for name, (variant, repeats, sec) in variants.items():
+        listed.append(judge(f"gatevar-{name}", lambda repeats=repeats: gate.labelled_items(repeats), f"gate variant {name}, labelled leads",
+                            sec=sec, rate=bench if name in ("prod", "think750") else assumed, hide_self=True, **variant))
+    listed += [
+        judge("audit-rejected", lambda: gate.judged(folder, "out"), "GR 51: second judge (thinking bound 4000) on every rejected lead",
+              sec=5.0, rate=assumed, budget=4000, est_items=4000),
+        judge("audit-flips", lambda: gate.flipped_items(folder), "GR 51: third vote on rejected leads that the second judge lets in",
+              temperature=0.7, est_items=300),
+        judge("audit-accepted", lambda: gate.judged(folder, "in"), "second judge (thinking bound 4000) on every accepted lead",
+              sec=5.0, rate=assumed, budget=4000, est_items=1100),
+    ]
+    listed += [judge(f"gb23-vote{n}", lambda: gate.gb23_items(folder), f"repeat vote {n} on the GB 23 leads (temperature 0.7)",
+                     temperature=0.7, est_items=4681) for n in (2, 3, 4)]
+    return listed
 
 
 def main():

@@ -21,6 +21,9 @@ from urllib.parse import urlsplit
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 WORKERS = 16  # Requests in flight at most. The note in gpu/STATUS.json can set less: see concurrency().
 DEFAULT_CONCURRENCY = 8  # The limit per agent when the note names none.
+SHARED_CONCURRENCY = 8  # The limit while other clients use the server.
+QUIET_SECONDS = 600  # Time without other requests before the queue goes back to its full limit.
+SAMPLE_SECONDS = 10
 ATTEMPTS = 4  # Failures of one item on a server that answers, before the queue records an error.
 CONNECTION_ATTEMPTS = 20
 BREAKER = 40  # Items in a row that give up before the queue leaves the job.
@@ -71,6 +74,18 @@ def healthy(ep):
         return False
 
 
+def server_load(ep):
+    """Requests the server now runs or queues, from /metrics, or None."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(ep["base_url"].removesuffix("/v1") + "/metrics", timeout=5) as response:
+            rows = response.read().decode().splitlines()
+        names = ("vllm:num_requests_running{", "vllm:num_requests_waiting{")
+        return sum(float(row.rsplit(" ", 1)[1]) for row in rows if row.startswith(names))
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+
+
 class Job:
     """One job. Subclasses set name and give items() and run()."""
 
@@ -82,6 +97,7 @@ class Job:
     sec_per_item = None  # Measured wall seconds for one item at `workers` in flight, used until this run has a rate.
     rate_source = "not measured"
     note = ""
+    est_items = None  # Set for a job that lists its items when it starts, because they depend on earlier results.
 
     def items(self):
         """The items: dicts with a unique "id". The queue saves the list once, so it stays the same after a restart."""
@@ -96,7 +112,7 @@ class Job:
 
 
 class Queue:
-    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy):
+    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load):
         self.folder = Path(folder)
         for name in ("results", "items"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
@@ -108,6 +124,24 @@ class Queue:
         self.error_count = 0
         self.consecutive = 0
         self.done_now, self.t0 = 0, 0.0
+        self.load, self.active, self.sampled, self.others_seen = load, 0, None, None
+
+    def limit(self):
+        """Requests the queue may have in flight now: the note in STATUS.json, less while other clients are busy."""
+        allowed = concurrency(self.status_file)
+        with self.lock:
+            stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
+            if stale:
+                self.sampled = time.monotonic()
+            own = self.active
+        if stale:
+            ep = read_status(self.status_file)
+            total = self.load(ep) if ep else None
+            if total is not None and total - own > 1:
+                self.others_seen = time.monotonic()
+        if self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
+            allowed = min(allowed, SHARED_CONCURRENCY)
+        return allowed
 
     # Files
 
@@ -151,6 +185,7 @@ class Queue:
             self.error_count += 1
 
     def write_status(self):
+        limit = self.limit()
         with self.lock:
             table = {k: dict(v) for k, v in self.table.items()}
             current = self.current
@@ -161,7 +196,7 @@ class Queue:
                 row["eta_h"] = round((row["total"] - row["done"]) / rate / 3600, 2)
             left = sum(v.get("eta_h", v.get("est_h")) or 0 for v in table.values() if v["state"] in ("pending", "running"))
             data = {"updated": now(), "started": self.started, "pid": os.getpid(), "state": self.state, "current_job": current,
-                    "concurrency": concurrency(self.status_file), "est_hours_left": round(left, 1), "errors_this_run": self.error_count, "last_errors": self.errors, "jobs": table}
+                    "concurrency": limit, "est_hours_left": round(left, 1), "errors_this_run": self.error_count, "last_errors": self.errors, "jobs": table}
             part = self.folder / "status.json.part"
             part.write_text(json.dumps(data, indent=1))
             part.replace(self.folder / "status.json")
@@ -191,8 +226,14 @@ class Queue:
         while True:
             ep = self.endpoint(job)
             start = time.monotonic()
+            with self.lock:
+                self.active += 1
             try:
-                out = job.run(item, ep)
+                try:
+                    out = job.run(item, ep)
+                finally:
+                    with self.lock:
+                        self.active -= 1
             except Deferred as error:
                 self.error(job.name, item["id"], f"deferred: {error}")
                 return False
@@ -260,7 +301,7 @@ class Queue:
 
         def work(slot):
             while not abort.is_set():
-                if slot >= concurrency(self.status_file):  # The note can change while a job runs.
+                if slot >= self.limit():  # The note and the other clients can change while a job runs.
                     if fed.is_set() and ready.empty():
                         return
                     self.sleep(5)
@@ -301,20 +342,27 @@ class Queue:
         """Fill the status table from the files, with an estimate for every job."""
         loaded = {}
         for job in self.jobs:
-            row = self.table[job.name]
-            try:
-                items = self.load_items(job)
-            except Exception as error:  # noqa: BLE001 - a job that cannot list its items must not stop the queue
-                row.update(state="failed", error=f"{type(error).__name__}: {error}"[:300])
-                self.error(job.name, "-", "items: " + traceback.format_exc()[-400:])
+            if job.est_items is not None and not (self.folder / "items" / f"{job.name}.json").exists():
+                self.table[job.name].update(total=None, done=0, sec_per_item=job.sec_per_item, rate_source=job.rate_source,
+                                            est_h=round(job.est_items * (job.sec_per_item or 0) / 3600, 2))
                 continue
-            done = len(self.done_ids(job.name) & {i["id"] for i in items})
-            loaded[job.name] = items
-            row.update(total=len(items), done=done, state="done" if done == len(items) else "pending",
-                       sec_per_item=job.sec_per_item, rate_source=job.rate_source)
-            if job.sec_per_item:
-                row["est_h"] = round((len(items) - done) * job.sec_per_item / 3600, 2)
+            self.list_items(job, loaded)
         return loaded
+
+    def list_items(self, job, loaded):
+        row = self.table[job.name]
+        try:
+            items = self.load_items(job)
+        except Exception as error:  # noqa: BLE001 - a job that cannot list its items must not stop the queue
+            row.update(state="failed", error=f"{type(error).__name__}: {error}"[:300])
+            self.error(job.name, "-", "items: " + traceback.format_exc()[-400:])
+            return
+        done = len(self.done_ids(job.name) & {i["id"] for i in items})
+        loaded[job.name] = items
+        row.update(total=len(items), done=done, state="done" if done == len(items) else "pending",
+                   sec_per_item=job.sec_per_item, rate_source=job.rate_source)
+        if job.sec_per_item:
+            row["est_h"] = round((len(items) - done) * job.sec_per_item / 3600, 2)
 
     def main(self, passes=3):
         stop = threading.Event()
@@ -325,6 +373,8 @@ class Queue:
         try:
             for _ in range(passes):  # A later pass runs the items that failed or were deferred.
                 for job in self.jobs:
+                    if job.name not in loaded and job.est_items is not None and self.table[job.name]["state"] == "pending":
+                        self.list_items(job, loaded)
                     if job.name not in loaded or self.table[job.name]["state"] == "done":
                         continue
                     row = self.table[job.name]
