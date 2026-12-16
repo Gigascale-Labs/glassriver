@@ -229,6 +229,20 @@ Add no tag without a source. `glassriver evalsci` counts the `pass` rows that ea
 
 No tag states that a model saw the test items. An untagged benchmark is unknown, not clean.
 
+### Provenance and setting spread
+
+`glassriver evalsci` also reports two checks on `pass` rows. The database holds no reproduction run, so neither
+check verifies a number.
+
+| Check | Output |
+|---|---|
+| `provenance` | `self_reported` count (the paper introduces the method) against baseline count. Pairs: one self-reported row and one baseline row of a different paper with the same model, eval, metric, unit, attack, guardrail, setting and judge. `provenance_pairs` lists them with the difference. |
+| `setting_spread` | Groups of one paper, model, eval and metric with two or more values under different stated settings or judges. `spread` is the largest value minus the smallest. A setting can be a subset or a language, so this is not a controlled perturbation. |
+
+Run on the published database (2026-12-16, 7384 `pass` rows): 4176 self-reported, 3208 baseline, 0 cross-paper
+pairs; 717 spread groups in 41 papers, spread median 8.7 and range 0.001 to 100 metric units. No row has
+`cited_vs_original` set. `self_reported` is not a vendor claim, and a baseline row can copy a number from other work.
+
 The intervals cover sampling noise of the items only. They do not cover seed, prompt or judge variance.
 The comparison treats two models as independent samples, also when they answer the same items.
 The check skips a group when the best or second-best model has no reliable interval (no interval, or
