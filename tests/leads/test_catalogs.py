@@ -673,6 +673,11 @@ class Mass(unittest.TestCase):
             if isinstance(answer, Exception):
                 raise answer
             return answer
+        budget = mock.Mock()  # no price lookup, no shared ledger, no network
+        with mock.patch.object(openrouter, "reserve", return_value=(budget, 0.0, (0, 0))), mock.patch.object(openrouter.ledger, "spend", return_value=0.0):
+            self._post_cases(openrouter, open_url, refusal, waits)
+
+    def _post_cases(self, openrouter, open_url, refusal, waits):
         self.assertEqual(openrouter.post({}, open_url, sleep=waits.append), {"ok": 1})
         self.assertEqual(waits, [15, 30])
         def spent(request, timeout):
