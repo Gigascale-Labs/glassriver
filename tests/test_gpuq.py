@@ -241,3 +241,29 @@ def test_gate_variants_set_the_module_settings(monkeypatch, tmp_path):
     gate.GateJob("b", *args).configure()
     assert catalog_gate.THINK_TOKENS[MODEL] == gate.BUDGET and catalog_gate.EXTRA["evals"]
     assert len(gate.labelled_items(1)) == len({i["id"] for i in gate.labelled_items(1)}) > 0
+
+
+def test_the_report_reads_every_kind_of_result(tmp_path, capsys):
+    from gpuq import report
+
+    results = tmp_path / "results"
+    results.mkdir()
+
+    def write(name, data):
+        (results / f"{name}.jsonl").write_text("".join(json.dumps({"id": str(i), **r}) + "\n" for i, r in enumerate(data)))
+
+    gate_row = {"verdict": "in", "reason": "in-scope", "catalog": "evals", "key": "k"}
+    write("gatevar-prod", [{**gate_row, "label": "in", "repeat": 0}, {**gate_row, "label": "out", "repeat": 1}])
+    write("audit-rejected", [gate_row])
+    write("audit-flips", [gate_row])
+    write("audit-accepted", [{**gate_row, "verdict": "out", "reason": "not-useful"}])
+    write("merge-variants", [{"rubric": "r", "mode": "guided", "repeat": 0, "label": "different", "answer": {"same": True}}])
+    write("verify-variants", [{"rubric": "j", "mode": "guided", "repeat": 0, "labels": ["OK", "E6"],
+                              "answer": {"verdicts": [{"index": 0, "verdict": "pass"}, {"index": 1, "verdict": "fail"}]}}])
+    report.gate(tmp_path)
+    report.merge(tmp_path)
+    report.verify(tmp_path)
+    flagged = report.review(tmp_path)
+    text = capsys.readouterr().out
+    assert "mean 0.500" in text and "false merges" in text and "OK rows: mean 1.000" in text and "error rows: mean 0.000" in text
+    assert [r["kind"] for r in flagged] == ["rejected, 2 of 3 let in", "accepted, second judge rejects"]

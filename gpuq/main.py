@@ -1,4 +1,11 @@
-"""The queue: python -m gpuq.main --run-dir DIR. The jobs run in the order of jobs()."""
+"""The queue: python -m gpuq.main --run-dir DIR. The jobs run in the order of jobs().
+
+It runs as the systemd user service in gpuq/gr66-queue.service (copy it to ~/.config/systemd/user/).
+  pause:  systemctl --user stop gr66-queue     (at most 16 items in flight run again)
+  resume: systemctl --user start gr66-queue
+  status: DIR/status.json; pass verdicts: DIR/results/gb23-*.jsonl rows with "verdict": "in"
+  scores: python -m gpuq.report --run-dir DIR
+The environments job needs DIR/env-ledgers first (leads/catalog_collect.py, see leads/docs/discovery-environments.md)."""
 import argparse
 import os
 import sys
