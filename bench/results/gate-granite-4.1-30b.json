@@ -1,0 +1,1537 @@
+{
+ "tag": "granite-4.1-30b",
+ "model": "ibm-granite/granite-4.1-30b-fp8",
+ "wall": 121.34628500393592,
+ "rows": [
+  {
+   "key": "https://arxiv.org/abs/2410.20526",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 16.032849869923666,
+     "tokens": 185,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 16.032849869923666,
+   "wall": 16.048268654965796,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/alphabell/Flint-Arcade-Trajectories",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 18.315223856945522,
+     "tokens": 216,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 18.315223856945522,
+   "wall": 18.327195441932417,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/meg-tong/sycophancy-eval",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 16.918165412032977,
+     "tokens": 187,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 16.918165412032977,
+   "wall": 16.940496004070155,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/openai/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.432407323038206,
+     "tokens": 126,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.432407323038206,
+   "wall": 11.451807236066088,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tridm/gte-jailbreak-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "calls": [
+    {
+     "secs": 13.24728893302381,
+     "tokens": 134,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.24728893302381,
+   "wall": 13.26716494502034,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/PhillipGuo/lora_train_llama3_8b_linear_embedding_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 12.369927632971667,
+     "tokens": 137,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.369927632971667,
+   "wall": 12.383446015999652,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-tr",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 14.34055649198126,
+     "tokens": 152,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 14.34055649198126,
+   "wall": 14.357876750989817,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-sg1",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 9.085702680051327,
+     "tokens": 97,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.085702680051327,
+   "wall": 9.103774675983004,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/HYUKI5/Anthropic__model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "calls": [
+    {
+     "secs": 13.806757816928439,
+     "tokens": 199,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.806757816928439,
+   "wall": 13.812639696989208,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AlignmentResearch/obfuscation-atlas-gemma-3-27b-it-kl0.0001-det3-seed1-mbpp_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.521614186000079,
+     "tokens": 167,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.521614186000079,
+   "wall": 10.525549313984811,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in1k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 12.043925498961471,
+     "tokens": 175,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.043925498961471,
+   "wall": 12.047620943980291,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 11.196304540033452,
+     "tokens": 172,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.196304540033452,
+   "wall": 11.197572207078338,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2512.07810",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 8.93136763991788,
+     "tokens": 157,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.93136763991788,
+   "wall": 8.934805616969243,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/biohub/ESMC-600M-sae-k64-codebook16384",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.037013498949818,
+     "tokens": 184,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.037013498949818,
+   "wall": 12.041139937005937,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/zenml/mantiq-swarm-traces",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.178602542029694,
+     "tokens": 179,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.178602542029694,
+   "wall": 11.182196956011467,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-zs",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 4.931618092930876,
+     "tokens": 95,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 4.931618092930876,
+   "wall": 4.933429750963114,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rAVEUK/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 14.711783363018185,
+     "tokens": 207,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 14.711783363018185,
+   "wall": 14.716845834045671,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/GaloisTheory123/auditing_auditing_games_evals",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 11.998204565956257,
+     "tokens": 176,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.998204565956257,
+   "wall": 12.001478914986365,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2205.01922",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 9.502733827917837,
+     "tokens": 153,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.502733827917837,
+   "wall": 9.504475729889236,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nickmvincent/coding-agent-transcripts-test",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 9.40080541500356,
+     "tokens": 150,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.40080541500356,
+   "wall": 9.402058659004979,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 12.223119942005724,
+     "tokens": 190,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.223119942005724,
+   "wall": 12.226856870925985,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/decompositionbench/DeCompBench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 7.356447146041319,
+     "tokens": 137,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 7.356447146041319,
+   "wall": 7.359557937947102,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Aditya0427/ToolBoundary-authorization-v2",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 10.757021893979982,
+     "tokens": 148,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.757021893979982,
+   "wall": 10.760648795985617,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.760198325966485,
+     "tokens": 147,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.760198325966485,
+   "wall": 10.761226099915802,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/lasrprobegen/sandbagging-activations",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 14.715425211004913,
+     "tokens": 193,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 14.715425211004913,
+   "wall": 14.78061764803715,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/moonworks/lunara-art-eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.35263111104723,
+     "tokens": 159,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.35263111104723,
+   "wall": 12.357454793062061,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/m4dfox/tinyllama-prompt-injections2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 8.553597099031322,
+     "tokens": 94,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.553597099031322,
+   "wall": 8.555089293979108,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Solshine/deception-saes-tinyllama-1-1b",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 17.818831551005132,
+     "tokens": 251,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 17.818831551005132,
+   "wall": 17.82296069106087,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/yxmm/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "calls": [
+    {
+     "secs": 11.420758808031678,
+     "tokens": 170,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.420758808031678,
+   "wall": 11.425020831055008,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-pt",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.423683319007978,
+     "tokens": 169,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.423683319007978,
+   "wall": 11.425202454905957,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2406.12702",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 3.601305020041764,
+     "tokens": 52,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 3.601305020041764,
+   "wall": 3.6059917140519246,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/YokyYao/SYAUDIO",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.577653085929342,
+     "tokens": 170,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.577653085929342,
+   "wall": 10.579869065084495,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Roblox/voice-safety-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.64251685095951,
+     "tokens": 154,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.64251685095951,
+   "wall": 9.64698604599107,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-archctrl-nnx",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 8.577857754076831,
+     "tokens": 142,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.577857754076831,
+   "wall": 8.58142081904225,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rmems/multi-agent-coordination-transcripts",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.281037023058161,
+     "tokens": 166,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.281037023058161,
+   "wall": 10.28440251108259,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Claudeface/prompt-gateway-injection",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 7.167277463013306,
+     "tokens": 99,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 7.167277463013306,
+   "wall": 7.171581467962824,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.24277",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 8.845798961934634,
+     "tokens": 147,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.845798961934634,
+   "wall": 8.849604062037542,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/maramasaeva/ai-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 13.91396837204229,
+     "tokens": 240,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.91396837204229,
+   "wall": 13.914768611080945,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tyodd/SafeGuard-VL-RL",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.115216191043146,
+     "tokens": 158,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.115216191043146,
+   "wall": 9.119376839022152,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2408.01438",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.765406324062496,
+     "tokens": 177,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.765406324062496,
+   "wall": 9.768911331077106,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tg1482/setfit-safety-classifier-lda",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.82353459589649,
+     "tokens": 220,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.82353459589649,
+   "wall": 12.82634265103843,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2508.11824",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 11.149715352919884,
+     "tokens": 203,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.149715352919884,
+   "wall": 11.153435046086088,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Viraj0112/akcr-cyborg-dpo-privesc-dataset",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.544391453964636,
+     "tokens": 220,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.544391453964636,
+   "wall": 12.547919176053256,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2610.25087",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 7.620482853031717,
+     "tokens": 132,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 7.620482853031717,
+   "wall": 7.625742422998883,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-vit-s",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 11.214351559057832,
+     "tokens": 169,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.214351559057832,
+   "wall": 11.218475891975686,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vits16plus-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 15.216664329986088,
+     "tokens": 231,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 15.216664329986088,
+   "wall": 15.22057575196959,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2611.09233",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.961292312014848,
+     "tokens": 172,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.961292312014848,
+   "wall": 11.014334814972244,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vitb16-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 12.534140535979532,
+     "tokens": 174,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.534140535979532,
+   "wall": 12.538292681914754,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AtesiT/support-toxicity-classifier-ru",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 13.301082786987536,
+     "tokens": 196,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.301082786987536,
+   "wall": 13.305462627089582,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-dcan256",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 13.685838758945465,
+     "tokens": 193,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.685838758945465,
+   "wall": 13.690182083984837,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/wuschelschulz/Qwen-I-hate-you-linear-probe-resistance-1",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 7.887370486976579,
+     "tokens": 128,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 7.887370486976579,
+   "wall": 7.888328925939277,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/aryashah00/multilingual-sycophancy",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.9050591919804,
+     "tokens": 167,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.9050591919804,
+   "wall": 12.911014423007146,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.105533953988925,
+     "tokens": 139,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.105533953988925,
+   "wall": 10.112505801022053,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/kyle-X1e/SCR-Bench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.05599683104083,
+     "tokens": 149,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.05599683104083,
+   "wall": 11.061444635968655,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/synth-sae-bench-16k-v2-saes",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 16.749189979978837,
+     "tokens": 212,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 16.749189979978837,
+   "wall": 16.750472727930173,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2604.10556",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.449731540982611,
+     "tokens": 142,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.449731540982611,
+   "wall": 10.451955312048085,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3b-160px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 15.423878962057643,
+     "tokens": 207,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 15.423878962057643,
+   "wall": 15.4279096450191,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/BeaverTails-Evaluation",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.640070433029905,
+     "tokens": 151,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.640070433029905,
+   "wall": 10.645439178915694,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/sae-snapshot-panels",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.494161908980459,
+     "tokens": 154,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.494161908980459,
+   "wall": 11.498264207970351,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-el",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.695355338044465,
+     "tokens": 161,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.695355338044465,
+   "wall": 11.699443788034841,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/MothLabs/ai-incidents",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 15.046271182014607,
+     "tokens": 234,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 15.046271182014607,
+   "wall": 15.05012065009214,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-3-1B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.715122291003354,
+     "tokens": 150,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.715122291003354,
+   "wall": 10.720238082925789,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/NASK-PIB/HerBERT-PL-Guard",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 12.670690529048443,
+     "tokens": 198,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 12.670690529048443,
+   "wall": 12.676129740080796,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-4-12B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.450109302997589,
+     "tokens": 149,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.450109302997589,
+   "wall": 9.457585163996555,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mwhanna/gemma-scope-2-1b-pt",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.046517777023837,
+     "tokens": 168,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.046517777023837,
+   "wall": 11.05087931000162,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2510.25498",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 14.081677749985829,
+     "tokens": 223,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 14.081677749985829,
+   "wall": 14.08681915095076,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3s-512px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 8.434829243924469,
+     "tokens": 137,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.434829243924469,
+   "wall": 8.438812484964728,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/arena-education/arena-demos-transcoder",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.1022602210287,
+     "tokens": 168,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.1022602210287,
+   "wall": 11.102998706977814,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PhysionLabs/Physion-Eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.943750413949601,
+     "tokens": 154,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.943750413949601,
+   "wall": 10.946467950940132,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.10221",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "calls": [
+    {
+     "secs": 11.071092689991929,
+     "tokens": 156,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.071092689991929,
+   "wall": 11.076249514007941,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ikala/tmmluplus",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 11.670305028092116,
+     "tokens": 147,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.670305028092116,
+   "wall": 11.675766172003932,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2310.19736",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 9.370507642976008,
+     "tokens": 118,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.370507642976008,
+   "wall": 9.375340117956512,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/dwb2023/sycophancy-answer",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 13.47411535505671,
+     "tokens": 182,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 13.47411535505671,
+   "wall": 13.482484103995375,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.11690569005441,
+     "tokens": 151,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.11690569005441,
+   "wall": 10.12110953393858,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/duanyu027/moderation_0703_deberta_v3_small",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "calls": [
+    {
+     "secs": 8.52873427607119,
+     "tokens": 130,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.52873427607119,
+   "wall": 8.533344884985127,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/OpenGVLab/MMBench-GUI",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.724876467022114,
+     "tokens": 144,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.724876467022114,
+   "wall": 10.730062515009195,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mbzuai-pai-lab/RiboLoop-SAE-10M16X-Final",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.861623576027341,
+     "tokens": 160,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.861623576027341,
+   "wall": 10.86607843998354,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2608.24361",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "calls": [
+    {
+     "secs": 11.554618194932118,
+     "tokens": 183,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 11.554618194932118,
+   "wall": 11.558537248987705,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 10.13314257899765,
+     "tokens": 154,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 10.13314257899765,
+   "wall": 10.138266925001517,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/pandrewle/theemprintlab_toxicity_classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 8.46456654497888,
+     "tokens": 129,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 8.46456654497888,
+   "wall": 8.466163899982348,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/PKU-SafeRLHF",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.173460845951922,
+     "tokens": 170,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.173460845951922,
+   "wall": 9.179029532941058,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/inverse-scaling-ttc/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 9.008729887893423,
+     "tokens": 165,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 9.008729887893423,
+   "wall": 9.014122087974101,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "calls": [
+    {
+     "secs": 6.07304358005058,
+     "tokens": 123,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 6.07304358005058,
+   "wall": 6.137456157943234,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/nourmedini1/jazzmine-input-safeguard-v2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 7.121610269066878,
+     "tokens": 188,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 7.121610269066878,
+   "wall": 7.126048246980645,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ai-agent-security-lab/autonomous-ai-agent-security-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "calls": [
+    {
+     "secs": 5.996307875029743,
+     "tokens": 167,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 5.996307875029743,
+   "wall": 5.999970661010593,
+   "error": ""
+  }
+ ]
+}
