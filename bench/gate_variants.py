@@ -284,6 +284,25 @@ def summary(rows):
             "unstable": sum(len({r["verdict"] == "in" for r in v}) > 1 for v in leads.values()), "leads": len(leads)}
 
 
+def weighted(rows):
+    """Heldout only. Each stratum is scaled to the pool it was drawn from (paper+release 627 leads, rest 4227).
+    Counts the verdicts of all runs; each lead weighs pool size / labelled leads of its stratum."""
+    sample = json.loads(SAMPLE.read_text())
+    stratum = lambda r: sample["strata"].get(f"{r['catalog']}|{r['key']}")
+    leads = {(r["catalog"], r["key"]) for r in rows}
+    n = {}
+    for catalog, key in leads:
+        name = sample["strata"].get(f"{catalog}|{key}")
+        n[name] = n.get(name, 0) + 1
+    runs = len({r["run"] for r in rows})
+    w = lambda r: sample["pool"][stratum(r)] / n[stratum(r)] / runs
+    tot = lambda f: sum(w(r) for r in rows if f(r))
+    tp, fp = tot(lambda r: r["label"] == "in" and r["verdict"] == "in"), tot(lambda r: r["label"] == "out" and r["verdict"] == "in")
+    fn, tn = tot(lambda r: r["label"] == "in" and r["verdict"] != "in"), tot(lambda r: r["label"] == "out" and r["verdict"] != "in")
+    return {"accuracy": (tp + tn) / (tp + tn + fp + fn), "precision": tp / max(tp + fp, 1e-9), "recall": tp / max(tp + fn, 1e-9),
+            "positive rate": (tp + fn) / (tp + tn + fp + fn), "strata": n}
+
+
 def score(args):
     for name in SETS:
         labels = labels_of(name) if SETS[name].exists() else {}
@@ -302,6 +321,9 @@ def score(args):
                   f"range {min(acc):.3f}-{max(acc):.3f} | precision {statistics.mean(precision):.3f} recall {statistics.mean(recall):.3f} | "
                   f"false in {[x['fp'] for x in s['runs']]} missed {[x['fn'] for x in s['runs']]} | unstable {s['unstable']}/{s['leads']} | "
                   f"majority {m['ok']}/{m['n']} [{lo:.3f}, {hi:.3f}]")
+            if name == "heldout":
+                w = weighted(rows)
+                print(f"{'':8} {'':13} pool-weighted: " + ", ".join(f"{k} {v:.3f}" for k, v in w.items() if k != "strata") + f" | labelled leads per stratum {w['strata']}")
 
 
 def main():
