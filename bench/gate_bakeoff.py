@@ -8,6 +8,10 @@ through a local vLLM endpoint. Reports accuracy with a Wilson 95% CI, valid-JSON
 
 Needs GLASSBAY_DIR (a glassbay checkout with catalogs/). Items run in a fixed shuffled order (seed 7) and
 stop at --max-seconds, so a cut run is still an unbiased sample. Leads labelled "either" are not run; they are counted.
+
+A model in catalog_gate.THINK_TOKENS gets a bounded thinking phase, so one answer can take two calls ("thinking cut at the
+budget"). --think-tokens N sets the bound for this run; 0 removes it. --compare FILE prints the items that flip against
+an earlier --out file. The run reads the server's /metrics and reports the tokens that other clients generated meanwhile.
 """
 import argparse
 import hashlib
@@ -87,6 +91,24 @@ def active_endpoint(base_url=None, model=None):
     return status_url, status_model
 
 
+def generated_tokens(base_url):
+    """(tokens the server has generated, requests it now runs or queues) from /metrics, or None when it cannot be read."""
+    try:
+        with LOCAL_OPENER.open(base_url.removesuffix("/v1") + "/metrics", timeout=10) as response:
+            lines = response.read().decode().splitlines()
+    except (OSError, ValueError):
+        return None
+    total = lambda *names: sum(float(line.rsplit(" ", 1)[1]) for line in lines if line.startswith(tuple(n + "{" for n in names)))  # noqa: E731
+    return total("vllm:generation_tokens_total"), total("vllm:num_requests_running", "vllm:num_requests_waiting")
+
+
+def flips(rows, earlier):
+    """Items whose verdict differs from an earlier run. Returns (key, label, earlier verdict, verdict) rows."""
+    before = {(r["catalog"], r["key"]): r["verdict"] for r in earlier}
+    return [(r["key"], r["label"], before[r["catalog"], r["key"]], r["verdict"]) for r in rows
+            if before.get((r["catalog"], r["key"]), r["verdict"]) != r["verdict"]]
+
+
 def wilson(k, n, z=1.96):
     if n == 0:
         return (0.0, 0.0)
@@ -156,6 +178,8 @@ def main():
     ap.add_argument("--extra-body", default="", help='JSON merged into each request, e.g. \'{"chat_template_kwargs": {"enable_thinking": false}}\'')
     ap.add_argument("--either", action="store_true", help="score the 'either' leads instead of the labelled set")
     ap.add_argument("--out", type=Path, help="write per-item rows as JSON")
+    ap.add_argument("--think-tokens", type=int, help="thinking bound for this run (default: catalog_gate.THINK_TOKENS; 0: no bound)")
+    ap.add_argument("--compare", type=Path, help="an earlier --out file: print the items whose verdict flips")
     args = ap.parse_args()
     if not 1 <= args.concurrency <= MAX_CONCURRENCY:
         ap.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}")
@@ -183,8 +207,15 @@ def main():
     kind = "either" if args.either else "scored"
     print(f"model {model} at {base_url}; items {len(todo)} of {len(either) if args.either else len(scored)} {kind} ({len(missing)} labels not in ledger)", flush=True)
 
+    if args.think_tokens is not None and not args.prefetch:
+        catalog_gate.THINK_TOKENS.pop(model, None)
+        if args.think_tokens > 0:
+            catalog_gate.THINK_TOKENS[model] = args.think_tokens
+    budget = None if args.prefetch else catalog_gate.THINK_TOKENS.get(model)
+
     t0 = time.monotonic()
     lock = threading.Lock()
+    load = {}  # /metrics just before the first model call
 
     def one(item):
         catalog, key, label, lead, split = item
@@ -194,10 +225,20 @@ def main():
 
         def send(body):
             active_endpoint(base_url, model)
+            with lock:
+                if "before" not in load:
+                    load["before"] = generated_tokens(base_url)
             result, secs = call_local(base_url, {**body, **extra, "model": model}, args.timeout)
             content = (result["choices"][0]["message"].get("content") or "")
-            calls.append({"secs": secs, "tokens": (result.get("usage") or {}).get("completion_tokens", 0),
-                          "json_ok": catalog_gate.parse(content) is not None, "finish": result["choices"][0].get("finish_reason")})
+            answer = content if body.get("continue_final_message") else catalog_gate.after_thinking(content)
+            call = {"secs": secs, "tokens": (result.get("usage") or {}).get("completion_tokens", 0),
+                    "prompt_tokens": (result.get("usage") or {}).get("prompt_tokens", 0),
+                    "json_ok": catalog_gate.parse(answer) is not None,
+                    "finish": result["choices"][0].get("finish_reason")}
+            if body.get("continue_final_message"):  # The second half of a bounded answer: one row for both calls.
+                head = calls.pop()
+                call.update(secs=head["secs"] + secs, tokens=head["tokens"] + call["tokens"], think_cut=True)
+            calls.append(call)
             return result
 
         start = time.monotonic()
@@ -220,6 +261,7 @@ def main():
     with ThreadPoolExecutor(args.concurrency) as pool:
         rows = [r for r in pool.map(one, todo) if r]
     wall = time.monotonic() - t0
+    after = generated_tokens(base_url) if load.get("before") else None
 
     ran = [r for r in rows if r["verdict"] != "error"]
     errors = [r for r in rows if r["verdict"] == "error"]
@@ -246,6 +288,15 @@ def main():
     print(f"true in {tp}, false in {fp}, missed in {fn}")
     print(f"valid JSON, first attempt {sum(c['json_ok'] for c in first)}/{len(first)}; all calls {sum(c['json_ok'] for c in calls)}/{len(calls)}; "
           f"items with an answer {final_ok}/{n}; calls cut at max_tokens {truncated}")
+    think_cut = sum(c.get("think_cut", False) for c in calls)
+    print(f"thinking bound {budget or 'none'}; thinking cut at the bound in {think_cut}/{len(calls)} answers (each took a second request)")
+    other = None
+    if after:
+        own = sum(c["tokens"] for c in calls)
+        other = max(after[0] - load["before"][0] - own, 0)
+        print(f"server load: {load['before'][1]:.0f} requests before the run; this run generated {own} tokens, other clients {other:.0f}")
+    else:
+        print("server load: unknown (/metrics not read)")
     if secs:
         print(f"seconds per item (all attempts) mean {statistics.mean(secs):.1f} sd {sd(secs):.1f} n {len(secs)}; "
               f"output tokens per item mean {statistics.mean(toks):.0f} sd {sd(toks):.0f}")
@@ -258,8 +309,14 @@ def main():
         for r in rows:
             if r["verdict"] != "error" and r["label"] != ("in" if r["verdict"] == "in" else "out"):
                 print(f"  XX label {r['label']:3} got {r['verdict']:3} {r['reason'][:14]:14} {r['key'].split('/', 3)[-1][:70]}")
+    if args.compare:
+        changed = flips(rows, json.loads(args.compare.read_text())["rows"])
+        print(f"flips against {args.compare.name}: {len(changed)}")
+        for key, label, was, now in changed:
+            print(f"  FLIP label {label:6} {was:5} -> {now:5} {key.split('/', 3)[-1][:70]}")
     if args.out:
-        args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "rows": rows}, indent=1))
+        args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "think_tokens": budget, "concurrency": args.concurrency,
+                                        "other_load_tokens": other, "rows": rows}, indent=1))
 
 
 if __name__ == "__main__":

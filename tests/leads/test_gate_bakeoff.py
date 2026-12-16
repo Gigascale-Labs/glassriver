@@ -84,3 +84,36 @@ def test_either_flag_runs_only_either_items(status_file, monkeypatch, tmp_path):
     assert [r["key"] for r in saved["rows"]] == ["https://example.com/e"]
     assert saved["rows"][0]["reputable"] is False
     assert saved["rows"][0]["why"] == "no paper"
+
+
+def test_flips_lists_only_changed_verdicts():
+    rows = [{"catalog": "evals", "key": k, "label": "in", "verdict": v} for k, v in (("a", "in"), ("b", "out"), ("new", "in"))]
+    earlier = [{"catalog": "evals", "key": k, "verdict": "in"} for k in ("a", "b")]
+    assert gate_bakeoff.flips(rows, earlier) == [("b", "in", "in", "out")]
+
+
+def test_bounded_answer_is_one_row_and_load_is_read(status_file, monkeypatch, tmp_path, capsys):
+    status_file.write_text(json.dumps({"status": "running", "base_url": "http://127.0.0.1:8302/v1", "model": "served"}))
+    out = tmp_path / "run.json"
+    monkeypatch.setattr(gate_bakeoff, "load_items", lambda: ([("evals", "https://example.com/s", "in", {"name": "s", "links": {}}, "labels")], [], []))
+    monkeypatch.setattr(gate_bakeoff.catalog_gate, "read_pages", lambda lead, read: {"u": "page text"})
+    monkeypatch.setattr(gate_bakeoff.catalog_gate, "THINK_TOKENS", {})
+    answer = json.dumps({"verdict": "in", "reason": "in-scope", "usable": True, "useful": True, "original": True, "credible": True})
+    replies = iter([("thinking", "length", 5), (answer, "stop", 7)])
+
+    def call_local(base_url, body, timeout):
+        content, finish, tokens = next(replies)
+        return {"choices": [{"message": {"content": content}, "finish_reason": finish}], "usage": {"completion_tokens": tokens}}, 1.0
+
+    snapshots = iter([(100.0, 0.0), (120.0, 0.0)])
+    monkeypatch.setattr(gate_bakeoff, "call_local", call_local)
+    monkeypatch.setattr(gate_bakeoff, "generated_tokens", lambda url: next(snapshots))
+    monkeypatch.setattr(sys, "argv", ["gate_bakeoff.py", "--think-tokens", "5", "--cache", str(tmp_path / "cache"), "--out", str(out)])
+    gate_bakeoff.main()
+    saved = json.loads(out.read_text())
+    [call] = saved["rows"][0]["calls"]
+    assert (call["tokens"], call["finish"], call["json_ok"], call["think_cut"], call["secs"]) == (12, "stop", True, True, 2.0)
+    assert (saved["think_tokens"], saved["other_load_tokens"]) == (5, 8.0)
+    printed = capsys.readouterr().out
+    assert "thinking cut at the bound in 1/1 answers" in printed
+    assert "other clients 8" in printed
