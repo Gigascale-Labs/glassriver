@@ -1,8 +1,8 @@
 name: Live updates
-# Reads new papers from largeagentsystems.org/papers (one GET), runs the pipeline on the
-# local model (USD 0, no OpenRouter), exports data/results.json, and commits changes.
-# DISABLED until the orchestrator enables it. Needs a runner that reaches the local
-# endpoint (live_stage_endpoint in config.yaml).
+# Reads new papers from las-new-papers data/raw (sparse clone kept current by git fetch),
+# runs the pipeline on the local model (USD 0, no OpenRouter), exports data/results.json,
+# and commits changes. DISABLED. User decision 2026-12-16: the daily run is a local timer
+# on the workstation (GA 50 scheduler), not this workflow. Kept for reference.
 on:
   schedule:
     # Daily at 08:15 UTC.
@@ -14,7 +14,7 @@ on:
         required: false
         default: ''
       since:
-        description: Read site papers from YYYY-MM-DD (empty = last 7 days)
+        description: Read las-new-papers listings from YYYY-MM-DD (empty = last 7 days)
         required: false
         default: ''
       dry_run:
@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   live:
-    runs-on: ubuntu-latest  # change to a self-hosted runner that reaches the local endpoint before enabling
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,6 @@ jobs:
             CAP_ARGS=(--usd-cap "${{ inputs.usd_cap }}")
           fi
           glassriver live \
-            --from-site \
             --since "$SINCE" \
             "${CAP_ARGS[@]}" | tee "$RUNNER_TEMP/live-summary.json"
       - uses: actions/upload-artifact@v4
