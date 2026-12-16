@@ -44,11 +44,27 @@ class Entries(unittest.TestCase):
             "rows not an integer": ("evals", lambda e: e["details"].update(rows=1.5)),
             "missing modalities": ("evals", lambda e: e["details"].pop("modalities")),
             "period reversed": ("incidents", lambda e: e["details"].update(period_start="2026-05", period_end="2025-01")),
+            "docker image without digest": ("evals", lambda e: e["details"].update(inspect_commit="a" * 40, docker_images=["nginx:1.27"])),
+            "docker image without inspect commit": ("evals", lambda e: e["details"].update(docker_images=["nginx:1.27@sha256:" + "a" * 64])),
+            "inspect repo without commit": ("evals", lambda e: e["details"].update(inspect_repo="https://github.com/a/b", inspect_repo_task="x.py@x")),
+            "inspect repo task with shell characters": ("evals", lambda e: e["details"].update(inspect_repo="https://github.com/a/b", inspect_repo_commit="a" * 40, inspect_repo_task="x.py@x; rm")),
+            "inspect commit not hex": ("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="zzz")),
+            "inspect commit without tasks": ("evals", lambda e: (e["details"].update(inspect_commit="a" * 40), e["details"].pop("inspect_tasks", None))),
+            "inspect task with bad name": ("evals", lambda e: e["details"].update(inspect_tasks=["Bad Task"])),
+            "docker images with invalid commit": ("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="zzz", docker_images=["nginx:1@sha256:" + "a" * 64])),
             "too many words": ("evals", lambda e: e.update(behavior="word " * 201)),
         }
         for label, (name, change) in cases.items():
             with self.assertRaises(ValueError, msg=label):
                 validate_entry(self.mutate(name, change), name)
+
+    def test_accepts_docker_images_and_external_inspect_repo(self):
+        image = "aisiuk/evals-cybench-agent-sandbox:1.0.0@sha256:" + "a" * 64
+        entry = self.mutate("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="a" * 40, docker_images=[image] * 26))
+        validate_entry(entry, "evals")
+        entry = self.mutate("evals", lambda e: e["details"].update(
+            inspect_repo="https://github.com/a/b", inspect_repo_commit="b" * 40, inspect_repo_task="src/x/y.py@y"))
+        validate_entry(entry, "evals")
 
     def test_base_url_must_be_null_without_base_model(self):
         entry = self.mutate("evals", lambda e: e.update(base_model=None, base_model_url="https://platform.openai.com/docs/models/gpt-4o"))
