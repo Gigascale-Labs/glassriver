@@ -76,13 +76,13 @@ class Spec(unittest.TestCase):
     def test_every_kind_has_an_emoji_and_every_filter_exists(self):
         sizes = SPEC["size_buckets"]
         self.assertEqual(len(sizes), 8)
-        known = {"kind", "type", "modalities", "data_format", "rows", "inference", "params", "subject", "weights", "evaluator", "measures"}
+        known = {"kind", "type", "modalities", "data_format", "rows", "inference", "params", "subject", "weights", "evaluator", "measures", "threat", "stage", "oversight"}
         for name, spec in SPEC["catalogs"].items():
             self.assertEqual(set(spec["kinds"]), set(spec["kind_emoji"]), name)
             self.assertTrue(spec["emoji"], name)
             self.assertLessEqual(set(spec["filters"]), known, name)
             for field in spec["filters"]:
-                if field in ("modalities", "data_format", "rows", "measures"):
+                if field in ("modalities", "data_format", "rows", "measures", "threat", "stage", "oversight"):
                     self.assertIn(field, spec["fields"], name)
 
 
