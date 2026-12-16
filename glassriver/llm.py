@@ -1,11 +1,26 @@
 """Calls to any OpenAI-compatible chat endpoint (local vLLM now, a cloud API
 later). JSON output is constrained by a JSON schema; vLLM enforces it with
-guided decoding, and the reply is parsed and checked again here regardless."""
+guided decoding, and the reply is parsed and checked again here regardless.
+
+Optional endpoint keys (config.yaml). Each one is off unless the endpoint sets it. bench/opt_bench.py
+measures each one on a model before an endpoint turns it on.
+
+  prompt_cache: marker   put an Anthropic-style cache_control marker on the fixed system text
+  answer_cache: <dir>    store answers and reuse them for identical requests at temperature 0
+  think_tokens: <n>      local vLLM thinking model: think for at most n tokens, then answer
+  strict_json: false     send no response_format (default: the JSON schema is sent)
+  extra_body: {...}      merged into each request (reasoning cap, provider pin, chat_template_kwargs)
+"""
 
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import os
+import re
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from importlib import resources
 from typing import Any, Awaitable, Callable, Iterable, TypeVar
@@ -77,6 +92,50 @@ def get_budget(ledger: Path, cap: float | None) -> Budget:
     return _budgets[key]
 
 
+THINK_END = "</think>"
+THINK_TAG = re.compile(r"</?think>")
+THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
+
+
+@dataclass
+class Answer:
+    """One parsed answer and what it took. Token and USD totals cover every HTTP call of the answer, retries included.
+    `cached_tokens` is None when the server does not report it. `usd` is the billed cost when the server reports it,
+    else tokens times the configured price."""
+
+    data: Any = None
+    prompt_tokens: int = 0
+    cached_tokens: int | None = None
+    cache_write_tokens: int | None = None
+    completion_tokens: int = 0
+    reasoning_tokens: int | None = None
+    usd: float = 0.0
+    usd_reported: bool = False
+    seconds: float = 0.0
+    calls: int = 0
+    provider: str | None = None
+    stored: bool = False  # True when the answer came from the answer cache and no request was sent.
+    errors: list = field(default_factory=list)
+
+    def add(self, usage: dict, price: list) -> float:
+        """Add one response's usage. Returns that response's USD."""
+        prompt, completion = usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
+        self.prompt_tokens += prompt
+        self.completion_tokens += completion
+        for attr, group, key in (("cached_tokens", "prompt_tokens_details", "cached_tokens"),
+                                 ("cache_write_tokens", "prompt_tokens_details", "cache_write_tokens"),
+                                 ("reasoning_tokens", "completion_tokens_details", "reasoning_tokens")):
+            value = (usage.get(group) or {}).get(key)
+            if value is not None:
+                setattr(self, attr, (getattr(self, attr) or 0) + value)
+        if usage.get("cost") is not None:
+            usd, self.usd_reported = float(usage["cost"]), True
+        else:
+            usd = (prompt * price[0] + completion * price[1]) / 1e6
+        self.usd += usd
+        return usd
+
+
 class Client:
     def __init__(self, ep: dict, timeout: float = 300.0):
         self.model = ep["model"]
@@ -84,6 +143,11 @@ class Client:
         self.budget: Budget | None = ep.get("budget")
         self.extra = ep.get("extra_body") or {}
         self.log = ep.get("call_log")  # JSONL path: one line per HTTP call
+        self.prompt_cache = ep.get("prompt_cache")
+        self.answer_cache = ep.get("answer_cache")
+        self.think_tokens = ep.get("think_tokens")
+        self.strict_json = ep.get("strict_json", True)
+        self.base_url = ep["base_url"]
         # base_url may name several servers of one model, separated by "|". Requests go round-robin.
         self.pool = [
             httpx.AsyncClient(base_url=u.strip().rstrip("/"), headers={"Authorization": f"Bearer {ep['api_key']}"}, timeout=timeout)
@@ -94,25 +158,48 @@ class Client:
     async def json(
         self, system: str, user: str, schema: dict, name: str, max_tokens: int = 4096
     ) -> Any:
+        return (await self.complete(system, user, schema, name, max_tokens)).data
+
+    async def complete(
+        self, system: str, user: str, schema: dict, name: str, max_tokens: int = 4096
+    ) -> Answer:
+        """Like json(), and also returns the token, cost and time figures of the answer.
+        Put the fixed text in `system`: servers cache a shared prompt prefix, not a shared suffix."""
+        messages = [{"role": "system", "content": system}] if system else []
+        messages.append({"role": "user", "content": user})
+        if self.prompt_cache == "marker":
+            fixed = messages[0]
+            messages[0] = {**fixed, "content": [{"type": "text", "text": fixed["content"],
+                                                 "cache_control": {"type": "ephemeral"}}]}
         body = {
             "model": self.model,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
+            "messages": messages,
             "temperature": 0,
             "max_tokens": max_tokens,
             **self.extra,
-            "response_format": {
+            **self._body_extra(),
+        }
+        if "openrouter.ai" in self.base_url:
+            body.setdefault("usage", {"include": True})  # the response then carries the billed cost
+        if self.strict_json:
+            body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {"name": name, "schema": schema, "strict": True},
-            },
-        }
-        # Worst case: ~3 chars per input token (conservative), full max_tokens out.
+            }
+        stored = self._stored_path(body)
+        if stored and stored.exists():
+            try:
+                return Answer(data=json.loads(stored.read_text())["data"], stored=True)
+            except (OSError, ValueError, KeyError):
+                pass  # A broken entry is asked again and written again.
+        # Worst case: ~3 chars per input token (conservative), full max_tokens out. A cache write costs 1.25x.
+        write = 1.25 if self.prompt_cache else 1.0
         worst = (
-            (len(system) + len(user) + len(json.dumps(schema))) / 3 * self.price[0]
-            + max_tokens * self.price[1]
+            (len(system) + len(user) + len(json.dumps(schema))) / 3 * self.price[0] * write
+            + (max_tokens + (self.think_tokens or 0)) * self.price[1]
         ) / 1e6
+        answer = Answer()
+        start = time.monotonic()
         last: Exception | None = None
         for attempt in range(3):
             while self.budget:
@@ -124,43 +211,89 @@ class Client:
                         await asyncio.sleep(0.1)
                         continue
                     raise
-            actual = 0.0
+            before = answer.usd
             try:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
-                r = await http.post("/chat/completions", json=body)
-                r.raise_for_status()
-                data = r.json()
-                u = data.get("usage") or {}
-                actual = (
-                    u.get("prompt_tokens", 0) * self.price[0]
-                    + u.get("completion_tokens", 0) * self.price[1]
-                ) / 1e6
-                ch = data["choices"][0]
-                self._log(name, u, ch.get("finish_reason"), None)
-                if ch.get("finish_reason") == "length":
+                if self.think_tokens:
+                    choice = await self._bounded(http, body, name, answer)
+                else:
+                    choice = await self._post(http, body, name, answer)
+                if choice.get("finish_reason") == "length":
                     # Runaway output. A retry would bill the same again.
-                    raise RuntimeError(f"{name}: output hit max_tokens={max_tokens}")
-                text = ch["message"]["content"]
-                return json.loads(_strip_fence(text))
+                    raise RuntimeError(f"{name}: output hit max_tokens={body['max_tokens']}")
+                text = choice["message"]["content"]
+                answer.data = json.loads(_strip_fence(text)) if self.strict_json else _find_json(text, schema)
+                answer.seconds = time.monotonic() - start
+                if stored:
+                    self._store(stored, answer.data)
+                return answer
             except httpx.HTTPStatusError as e:
                 last = e
+                answer.errors.append(f"HTTP {e.response.status_code}")
                 self._log(name, None, None, f"HTTP {e.response.status_code}: {e.response.text[:300]}")
                 if e.response.status_code not in (408, 429) and e.response.status_code < 500:
                     break  # 4xx (402 no credit, 400 bad request): retrying cannot help
                 await asyncio.sleep(2**attempt)
             except RuntimeError:
                 raise
-            except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError) as e:
+            except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
                 last = e
+                answer.errors.append(type(e).__name__)
                 self._log(name, None, None, f"{type(e).__name__}: {str(e)[:200]}")
                 await asyncio.sleep(2**attempt)
             finally:
                 if self.budget:
                     # A failed request may still have billed; count worst case
                     # only when no usage came back and the server did answer.
-                    self.budget.settle(worst, actual)
+                    self.budget.settle(worst, answer.usd - before)
         raise RuntimeError(f"{name}: {last}")
+
+    async def _post(self, http, body: dict, name: str, answer: Answer) -> dict:
+        """One HTTP call. Adds its usage to `answer` and returns the first choice."""
+        r = await http.post("/chat/completions", json=body)
+        r.raise_for_status()
+        data = r.json()
+        usage = data.get("usage") or {}
+        answer.calls += 1
+        answer.add(usage, self.price)
+        answer.provider = data.get("provider") or answer.provider
+        choice = data["choices"][0]
+        self._log(name, usage, choice.get("finish_reason"), None)
+        return choice
+
+    async def _bounded(self, http, body: dict, name: str, answer: Answer) -> dict:
+        """At most `think_tokens` of thinking, then the answer (local vLLM without a reasoning parser).
+        Call 1 has no response_format: guided decoding would forbid the thinking. If call 1 is cut, call 2 closes
+        the thinking and continues the same turn. Only text after the last </think> is the answer."""
+        free = {k: v for k, v in body.items() if k != "response_format"}
+        first = await self._post(http, {**free, "max_tokens": self.think_tokens}, name, answer)
+        message = first["message"]
+        text = message.get("content") or ""
+        if first.get("finish_reason") != "length":
+            return {**first, "message": {**message, "content": text.rsplit(THINK_END, 1)[-1]}}
+        thinking = message.get("reasoning_content") or message.get("reasoning") or text
+        # The chat template cuts the turn at a think tag, and the server then refuses to continue it (HTTP 400).
+        turn = {"role": "assistant", "content": THINK_TAG.sub(" ", thinking).rstrip() + THINK_CLOSE}
+        return await self._post(http, {**body, "messages": [*body["messages"], turn],
+                                       "continue_final_message": True, "add_generation_prompt": False}, name, answer)
+
+    def _body_extra(self) -> dict:
+        """Fields added to each request. Empty here. A subclass can add a field that differs for every request."""
+        return {}
+
+    def _stored_path(self, body: dict) -> Path | None:
+        """The answer cache file of this request, or None when the request is not cached."""
+        if not self.answer_cache or body.get("temperature") != 0 or os.environ.get("GLASSRIVER_ANSWER_CACHE") == "0":
+            return None
+        key = json.dumps([self.base_url, self.think_tokens, body], sort_keys=True)
+        return Path(self.answer_cache) / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+
+    def _store(self, path: Path, data: Any) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps({"model": self.model, "data": data}))
+        tmp.replace(path)
 
     def _log(self, name, usage, finish, error) -> None:
         if not self.log:
@@ -181,6 +314,20 @@ def _strip_fence(text: str) -> str:
         text = text.split("\n", 1)[1] if "\n" in text else ""
         text = text.rsplit("```", 1)[0]
     return text
+
+
+def _find_json(text: str, schema: dict) -> Any:
+    """The JSON object in a reply that no response_format constrained: it can follow thinking text or sit in prose."""
+    text = _strip_fence(text.rsplit(THINK_END, 1)[-1])
+    decoder = json.JSONDecoder()
+    for found in re.finditer(r"\{", text):
+        try:
+            value, _ = decoder.raw_decode(text, found.start())
+        except ValueError:
+            continue
+        if isinstance(value, dict) and set(schema.get("required", [])) <= value.keys():
+            return value
+    raise ValueError("no JSON object with the required keys")
 
 
 async def gather_bounded(
