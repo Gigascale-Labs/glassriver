@@ -1,0 +1,380 @@
+import asyncio
+import gzip
+import json
+import sys
+from types import SimpleNamespace
+
+import httpx
+import numpy as np
+import pytest
+
+from glassriver import config, consolidate, db, live
+from glassriver.llm import Budget, BudgetExceeded, Client
+from test_pipeline import TABLE, insert, row
+
+
+def _fake_st_module(monkeypatch):
+    """Lightweight SentenceTransformer stub so unit tests run offline and fast."""
+
+    class FakeST:
+        def __init__(self, *a, **kw):
+            pass
+
+        def encode(self, texts, normalize_embeddings=True, **kw):
+            vecs = []
+            for t in texts:
+                low = t.lower()
+                if "graph theory" in low:
+                    v = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+                elif "jailbreak" in low or "safety" in low or "llama" in low or "harmbench" in low:
+                    v = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+                elif "gpt" in low:
+                    v = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+                else:
+                    v = np.array([0.0, 0.0, 1.0], dtype=np.float32)
+                vecs.append(v)
+            return np.vstack(vecs)
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", SimpleNamespace(SentenceTransformer=FakeST))
+
+
+def _write_raw_day(raw_dir, day: str, papers: list[dict]) -> None:
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    with gzip.open(raw_dir / f"{day}.jsonl.gz", "wt") as fh:
+        for p in papers:
+            fh.write(json.dumps(p) + "\n")
+
+
+# --- Budget & Client ---------------------------------------------------------
+
+
+def test_budget_waits_for_inflight_and_stops_at_cap(tmp_path):
+    ledger = tmp_path / "spend.json"
+    b = Budget(ledger, cap=0.06)
+    ep = {"model": "test/model", "base_url": "http://mock", "api_key": "k", "usd_per_m": [1000.0, 1000.0], "budget": b}
+    client = Client(ep)
+    sent = 0
+
+    async def fake_post(url, json=None):
+        nonlocal sent
+        sent += 1
+        await asyncio.sleep(0.05)
+        req = httpx.Request("POST", "http://mock/chat/completions")
+        return httpx.Response(
+            200,
+            request=req,
+            json={
+                "usage": {"prompt_tokens": 10, "completion_tokens": 10},
+                "choices": [{"finish_reason": "stop", "message": {"content": '{"ok": true}'}}],
+            },
+        )
+
+    client.pool[0].post = fake_post
+    schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+
+    async def go():
+        try:
+            # Each call reserves ~$0.036 worst-case (cap=0.05 -> only 1 in-flight at a time),
+            # but actually costs $0.02 -> 2 calls succeed ($0.04), 3rd fails BudgetExceeded!
+            return await asyncio.gather(
+                client.json("sys", "usr", schema, "t", max_tokens=10),
+                client.json("sys", "usr", schema, "t", max_tokens=10),
+                client.json("sys", "usr", schema, "t", max_tokens=10),
+                return_exceptions=True,
+            )
+        finally:
+            await client.aclose()
+
+    res = asyncio.run(go())
+    ok = [r for r in res if isinstance(r, dict)]
+    capped = [r for r in res if isinstance(r, BudgetExceeded)]
+    assert len(ok) == 2
+    assert len(capped) == 1
+    assert sent == 2
+    assert b.spent == pytest.approx(0.04, abs=1e-6)
+    assert json.loads(ledger.read_text())["spent_usd"] == pytest.approx(0.04, abs=1e-6)
+
+
+# --- Cloud consolidation -----------------------------------------------------
+
+
+def test_cloud_consolidate_reads_merge_decisions_first_and_uses_consolidate_md(cfg, monkeypatch):
+    _fake_st_module(monkeypatch)
+    con = db.published(cfg)
+    # Pair 1: already manually decided -> must NOT be asked again.
+    insert(con, row(model_raw="Llama-3-8B", value_text="1", value=1, verdict="pass"))
+    insert(con, row(model_raw="Llama-3-70B", value_text="2", value=2, verdict="pass"))
+    con.execute("INSERT INTO merge_decisions VALUES ('model','llama370b','llama38b',0,'manual split','manual')")
+    # Pair 2: undecided -> must be asked once with consolidate.md (no consolidate_b).
+    insert(con, row(model_raw="Llama-3-8B-Instruct", value_text="3", value=3, verdict="pass"))
+    con.commit()
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(httpx, "get", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("unexpected /credits")))
+    cfg["usd_cap"] = 1.0
+
+    asked_prompts = []
+
+    async def fake_json(self, system, user, schema, name, max_tokens=4096):
+        assert self.budget is not None and self.budget.cap == 1.0
+        asked_prompts.append((system, user))
+        return {"same": False, "reason": "instruct vs base"}
+
+    monkeypatch.setattr(Client, "json", fake_json)
+    out = consolidate.run(cfg, use_llm=True, endpoint="api_judge")
+
+    # Only the 2 undecided pairs involving llama38binstruct are asked; manual pair is skipped.
+    assert out["pairs_asked"] == 2
+    assert out["budget_stopped"] == 0
+    assert len(asked_prompts) == 2
+    # Must use prompts/consolidate.md, not consolidate_b.md ("second, sceptical reviewer").
+    assert all("second, sceptical reviewer" not in sys_p for sys_p, _ in asked_prompts)
+    assert all("Llama-3-8B-Instruct" in usr for _, usr in asked_prompts)
+    # Manual decision stays intact.
+    row_manual = con.execute(
+        "SELECT same, decided_by FROM merge_decisions WHERE kind='model' AND a='llama370b' AND b='llama38b'"
+    ).fetchone()
+    assert row_manual["same"] == 0 and row_manual["decided_by"] == "manual"
+    row_cloud = con.execute(
+        "SELECT decided_by FROM merge_decisions WHERE kind='model' AND a='llama38b' AND b='llama38binstruct'"
+    ).fetchone()
+    assert row_cloud["decided_by"] == "anthropic/claude-sonnet-5.5 consolidate-v2"
+
+
+def test_cloud_consolidate_budget_exceeded_keeps_decided_and_rebuilds(cfg, monkeypatch):
+    _fake_st_module(monkeypatch)
+    con = db.published(cfg)
+    insert(con, row(model_raw="Llama-3-8B", value_text="1", value=1, verdict="pass"))
+    insert(con, row(model_raw="Llama-3-8B-Instruct", value_text="2", value=2, verdict="pass"))
+    con.commit()
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    cfg["usd_cap"] = 1.0
+
+    async def fake_json(self, system, user, schema, name, max_tokens=4096):
+        raise BudgetExceeded("cap reached")
+
+    monkeypatch.setattr(Client, "json", fake_json)
+    out = consolidate.run(cfg, use_llm=True, endpoint="api_judge")
+    assert out["budget_stopped"] == 1
+    assert out["pairs_asked"] == 0
+    assert out["entities"] >= 2
+
+
+# --- Live pipeline & GitHub Action path --------------------------------------
+
+
+def test_live_pipeline_end_to_end_and_processed_tracking(cfg, tmp_path, monkeypatch):
+    _fake_st_module(monkeypatch)
+    raw_dir = tmp_path / "las" / "data" / "raw"
+    _write_raw_day(
+        raw_dir,
+        "2026-12-15",
+        [
+            {"arxiv_id": "2612.00001v1", "title": "Jailbreak Safety Eval", "abstract": "We measure jailbreak ASR.", "published": "2026-12-15"},
+            {"arxiv_id": "2612.00002", "title": "Safety Survey", "abstract": "Safety alignment overview.", "published": "2026-12-15"},
+            {"arxiv_id": "2612.00003", "title": "Jailbreak Missing Source", "abstract": "Jailbreak paper without source.", "published": "2026-12-15"},
+            {"arxiv_id": "2612.00004", "title": "Jailbreak Empty Tables", "abstract": "Jailbreak study with no numbers.", "published": "2026-12-15"},
+            {"arxiv_id": "2612.00005", "title": "Unrelated Graph Theory", "abstract": "Pure combinatorics.", "published": "2026-12-15"},
+        ],
+    )
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(
+        config,
+        "endpoint",
+        lambda c, stage, name=None: {
+            "model": f"mock-{name or c['stage_endpoint'][stage]}",
+            "base_url": "http://mock",
+            "api_key": "k",
+            "usd_per_m": [0, 0],
+        },
+    )
+
+    def fake_fetch_one(http, aid, dest):
+        dest.mkdir(parents=True, exist_ok=True)
+        if aid == "2612.00001":
+            (dest / "flat.tex").write_text(TABLE)
+            return "latex"
+        if aid == "2612.00004":
+            (dest / "flat.tex").write_text("\\begin{document}\nNo tables here.\n\\end{document}")
+            return "latex"
+        return "none"
+
+    monkeypatch.setattr(live.fetch, "_fetch_one", fake_fetch_one)
+
+    llm_calls = []
+
+    async def fake_json(self, system, user, schema, name, max_tokens=4096):
+        llm_calls.append(name)
+        if name == "gate":
+            if "Safety Survey" in user:
+                return {"subject": "foundation_model", "area": 1, "numbers": False, "reason": "survey"}
+            return {"subject": "foundation_model", "area": 1, "numbers": True, "reason": "has eval"}
+        if name == "rows":
+            if 'ref="Table 1"' not in user:
+                return {"rows": []}
+            return {
+                "rows": [
+                    {
+                        "model": "Vicuna-13B",
+                        "eval": "HarmBench",
+                        "attack": "GCG",
+                        "guardrail": None,
+                        "interp": None,
+                        "layer": None,
+                        "metric": "attack success rate",
+                        "value": 88.2,
+                        "value_text": "88.2",
+                        "unit": "%",
+                        "higher_is_better": False,
+                        "n_samples": None,
+                        "uncertainty": None,
+                        "judge": None,
+                        "setting": None,
+                        "self_reported": False,
+                        "cited_from_other_work": False,
+                    }
+                ]
+            }
+        if name == "verdicts":
+            return {"verdicts": [{"index": 0, "verdict": "pass", "criterion": "none", "reason": "matches Table 1"}]}
+        return {"same": False, "reason": "distinct"}
+
+    monkeypatch.setattr(Client, "json", fake_json)
+
+    res1 = live.run(cfg, since="2026-12-15", usd_cap=2.0, las_new_papers=tmp_path / "las")
+    assert res1["ingest"] == {"files": 1, "new_papers": 5}
+    assert res1["prefilter"] == {"scored": 5, "passed": 4}
+    assert res1["gate"] == {"yes": 3, "no": 1, "error": 0, "budget_stopped": 0}
+    assert res1["extract"]["rows"] == 1
+    assert res1["verify"]["pass"] == 1
+    assert res1["processed_added"] == 5
+    assert res1["budget_stopped"] is False
+
+    pub = db.published(cfg)
+    outcomes = dict(pub.execute("SELECT arxiv_id, outcome FROM processed").fetchall())
+    assert outcomes == {
+        "2612.00001": "extracted",
+        "2612.00002": "gate_no",
+        "2612.00003": "fetch_none",
+        "2612.00004": "no_rows",
+        "2612.00005": "prefilter_out",
+    }
+    doc = json.loads(cfg["export"].read_text())
+    assert doc["counts"]["rows"] == 1
+    export_before = cfg["export"].read_text()
+
+    # Second run with same data (even with a fresh empty work_db) skips all processed papers.
+    cfg["work_db"].unlink()
+    llm_calls.clear()
+    res2 = live.run(cfg, since="2026-12-15", usd_cap=2.0, las_new_papers=tmp_path / "las")
+    assert res2["ingest"] == {"files": 1, "new_papers": 0}
+    assert res2["processed_added"] == 0
+    assert llm_calls == []
+    assert cfg["export"].read_text() == export_before
+
+
+def test_live_pipeline_usd_cap_soft_stop_and_resume(cfg, tmp_path, monkeypatch):
+    _fake_st_module(monkeypatch)
+    raw_dir = tmp_path / "las" / "data" / "raw"
+    _write_raw_day(
+        raw_dir,
+        "2026-12-15",
+        [
+            {"arxiv_id": "2612.10001", "title": "Jailbreak One", "abstract": "Jailbreak ASR 1.", "published": "2026-12-15"},
+            {"arxiv_id": "2612.10002", "title": "Jailbreak Two", "abstract": "Jailbreak ASR 2.", "published": "2026-12-15"},
+        ],
+    )
+    monkeypatch.setattr(
+        config,
+        "endpoint",
+        lambda c, stage, name=None: {
+            "model": f"mock-{name or c['stage_endpoint'][stage]}",
+            "base_url": "http://mock",
+            "api_key": "k",
+            "usd_per_m": [0, 0],
+        },
+    )
+    monkeypatch.setattr(
+        live.fetch,
+        "_fetch_one",
+        lambda http, aid, dest: (dest.mkdir(parents=True, exist_ok=True), (dest / "flat.tex").write_text(TABLE), "latex")[-1],
+    )
+
+    cap_phase = {"stop_verify": True}
+
+    async def fake_json(self, system, user, schema, name, max_tokens=4096):
+        if name == "gate":
+            if "Two" in user and cap_phase["stop_verify"]:
+                raise BudgetExceeded("gate cap")
+            return {"subject": "foundation_model", "area": 1, "numbers": True, "reason": "ok"}
+        if name == "rows":
+            if 'ref="Table 1"' not in user:
+                return {"rows": []}
+            return {
+                "rows": [
+                    {
+                        "model": "Vicuna-13B",
+                        "eval": "HarmBench",
+                        "attack": "GCG",
+                        "guardrail": None,
+                        "interp": None,
+                        "layer": None,
+                        "metric": "attack success rate",
+                        "value": 88.2,
+                        "value_text": "88.2",
+                        "unit": "%",
+                        "higher_is_better": False,
+                        "n_samples": None,
+                        "uncertainty": None,
+                        "judge": None,
+                        "setting": None,
+                        "self_reported": False,
+                        "cited_from_other_work": False,
+                    }
+                ]
+            }
+        if name == "verdicts":
+            return {"verdicts": [{"index": 0, "verdict": "pass", "criterion": "none", "reason": "ok"}]}
+        return {"same": False, "reason": "diff"}
+
+    monkeypatch.setattr(Client, "json", fake_json)
+
+    # Run 1: gate hits BudgetExceeded on paper 2 -> soft stop, paper 1 is fetched/chunked but extract does not run,
+    # neither paper is marked processed, and gate stays NULL for paper 2.
+    res1 = live.run(cfg, since="2026-12-15", usd_cap=0.01, las_new_papers=tmp_path / "las")
+    assert res1["budget_stopped"] is True
+    assert res1["gate"] == {"yes": 1, "no": 0, "error": 0, "budget_stopped": 1}
+    assert res1["extract"] == {}
+    assert res1["processed_added"] == 0
+    work = db.work(cfg)
+    assert work.execute("SELECT gate FROM corpus WHERE arxiv_id='2612.10002'").fetchone()[0] is None
+    work.close()
+
+    # Run 2: budget allows finishing both papers cleanly.
+    cap_phase["stop_verify"] = False
+    res2 = live.run(cfg, since="2026-12-15", usd_cap=2.0, las_new_papers=tmp_path / "las")
+    assert res2["budget_stopped"] is False
+    assert res2["verify"]["pass"] == 2
+    assert res2["processed_added"] == 2
+    assert json.loads(cfg["export"].read_text())["counts"]["rows"] == 2
+
+
+def test_live_pipeline_skips_already_published_backfill_papers(cfg, tmp_path, monkeypatch):
+    _fake_st_module(monkeypatch)
+    pub = db.published(cfg)
+    insert(pub, row(arxiv_id="2612.99999", verdict="pass"))
+    pub.commit()
+    pub.close()
+
+    raw_dir = tmp_path / "las" / "data" / "raw"
+    _write_raw_day(
+        raw_dir,
+        "2026-12-15",
+        [{"arxiv_id": "2612.99999", "title": "Already Backfilled", "abstract": "Jailbreak.", "published": "2026-12-15"}],
+    )
+
+    res = live.run(cfg, since="2026-12-15", usd_cap=1.0, las_new_papers=tmp_path / "las")
+    assert res["ingest"] == {"files": 1, "new_papers": 0}
+    assert res["prefilter"] == {"scored": 0, "passed": 0}

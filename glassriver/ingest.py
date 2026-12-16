@@ -16,7 +16,9 @@ from . import db
 ARXIV_ID = re.compile(r"^\d{4}\.\d{4,5}$")
 
 
-def from_las_new_papers(cfg: dict, since: str | None = None) -> tuple[int, int]:
+def from_las_new_papers(
+    cfg: dict, since: str | None = None, skip_ids: set[str] | None = None
+) -> tuple[int, int]:
     """Returns (files read, new papers)."""
     raw = Path(cfg["las_new_papers"]) / "data" / "raw"
     files = sorted(raw.glob("*.jsonl.gz"))
@@ -29,7 +31,7 @@ def from_las_new_papers(cfg: dict, since: str | None = None) -> tuple[int, int]:
             for line in fh:
                 p = json.loads(line)
                 aid = re.sub(r"v\d+$", "", str(p.get("arxiv_id", "")))
-                if not ARXIV_ID.match(aid) or not p.get("abstract"):
+                if not ARXIV_ID.match(aid) or not p.get("abstract") or (skip_ids and aid in skip_ids):
                     continue
                 con.execute(
                     "INSERT OR IGNORE INTO corpus "

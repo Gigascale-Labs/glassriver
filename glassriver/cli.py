@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, pair_audit, verify
+from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, live, pair_audit, verify
 
 
 def status(cfg: dict) -> dict:
@@ -48,7 +48,15 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--rejudge", action="store_true", help="re-judge every row the checks passed")
     s = sub.add_parser("consolidate", help="map names to canonical entities")
     s.add_argument("--no-llm", action="store_true", help="key normalisation only")
+    s.add_argument("--endpoint", help="use this endpoint (name in config.yaml) instead of stage_endpoint.consolidate, e.g. api_judge")
+    s.add_argument("--endpoint-b", help="optional second judge endpoint (prompts/consolidate_b.md)")
     sub.add_parser("export", help="write the JSON the site syncs")
+    s = sub.add_parser("live", help="run the live cloud update pipeline")
+    s.add_argument("--since", help="YYYY-MM-DD")
+    s.add_argument("--usd-cap", type=float, help="override usd_cap for this run")
+    s.add_argument("--las-new-papers", type=Path, help="override las_new_papers checkout path")
+    s.add_argument("--gate-limit", type=int, help="max papers to gate")
+    s.add_argument("--extract-limit", type=int, help="max papers to extract")
     s = sub.add_parser("cards", help="link GlassBay entries to verified results; write their results files")
     s.add_argument("--glassbay", type=Path, default=Path("~/glassbay").expanduser(), help="GlassBay checkout")
     s.add_argument("--only", nargs="*", help="entry keys, <catalog>/<id>")
@@ -89,7 +97,16 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "verify":
         out = verify.run(cfg, a.rejudge)
     elif a.cmd == "consolidate":
-        out = consolidate.run(cfg, use_llm=not a.no_llm)
+        out = consolidate.run(cfg, use_llm=not a.no_llm, endpoint=a.endpoint, endpoint_b=a.endpoint_b)
+    elif a.cmd == "live":
+        out = live.run(
+            cfg,
+            since=a.since,
+            usd_cap=a.usd_cap,
+            las_new_papers=a.las_new_papers,
+            gate_limit=a.gate_limit,
+            extract_limit=a.extract_limit,
+        )
     elif a.cmd == "cards":
         out = cards.run(cfg, a.glassbay, a.only, use_llm=not a.no_llm, write_files=not a.no_write)
     elif a.cmd == "export":

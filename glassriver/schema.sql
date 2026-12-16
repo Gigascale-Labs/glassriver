@@ -102,6 +102,13 @@ CREATE INDEX IF NOT EXISTS results_paper ON results(arxiv_id);
 CREATE INDEX IF NOT EXISTS results_model ON results(model_id);
 CREATE INDEX IF NOT EXISTS results_eval  ON results(eval_id);
 
+-- Papers already handled by live runs, so CI with an empty work DB skips them.
+CREATE TABLE IF NOT EXISTS processed (
+  arxiv_id     TEXT PRIMARY KEY,
+  outcome      TEXT NOT NULL,             -- 'prefilter_out','gate_no','fetch_none','extracted','no_rows'
+  processed_at TEXT NOT NULL              -- ISO 8601 UTC
+);
+
 -- The export contract. 'pass' and 'uncertain' rows export; the site flags
 -- 'uncertain'. `cohort_key` groups rows that may compare: same eval, metric,
 -- unit and grader. It is a hint for an opt-in filter. It never merges rows.

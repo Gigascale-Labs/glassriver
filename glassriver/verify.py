@@ -13,7 +13,7 @@ import re
 from collections import defaultdict
 
 from . import config, db
-from .llm import Client, fill, gather_bounded, prompt
+from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
 RUBRIC_VERSION = "judge-v3"
 LATEX_NOISE = re.compile(r"\\(?:textbf|textit|underline|emph|mathbf|bm|cellcolor\{[^}]*\}|color\{[^}]*\})|[{}$\\]")
@@ -154,7 +154,7 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
     for r in rows:
         groups[(r["arxiv_id"], r["source_ref"])].append(r)
 
-    counts = {"pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0}
+    counts = {"pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0, "budget_stopped": 0}
     batches = []
     for (aid, ref), rs in groups.items():
         ex = work.execute("SELECT kind, ref, text FROM chunks WHERE arxiv_id = ? AND ref = ?", (aid, ref)).fetchone()
@@ -208,7 +208,9 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             counts["stage1_pass"] = counts.get("stage1_pass", 0) + len(rs) - len(idx)
         for (_, verdicts2), (vs, idx) in zip(asyncio.run(go(ep, batches2)) if batches2 else [], slots):
             for j, i in enumerate(idx):
-                if isinstance(verdicts2, BaseException):
+                if isinstance(verdicts2, BudgetExceeded):
+                    vs[i] = None  # leave pending when budget cap stops stage 2
+                elif isinstance(verdicts2, BaseException):
                     vs[i] = {"verdict": "uncertain", "criterion": "none", "reason": "stage-2 judge failed"}
                 else:
                     vs[i] = verdicts2[j]
@@ -218,10 +220,16 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
     else:
         results = asyncio.run(go(ep, batches))
     for (ex, rs, _), verdicts in results:
+        if isinstance(verdicts, BudgetExceeded):
+            counts["budget_stopped"] += len(rs)
+            continue
         if isinstance(verdicts, BaseException):
             counts["errors"] += len(rs)
             continue
         for r, v in zip(rs, verdicts):
+            if v is None:
+                counts["budget_stopped"] += 1
+                continue
             pub.execute(
                 "UPDATE results SET verdict = ?, verdict_reason = ?, judge_model = ? WHERE id = ?",
                 (v["verdict"], f"{v['criterion']}: {v['reason'][:300]}", tag, r["id"]),
