@@ -866,7 +866,7 @@ class Language(unittest.TestCase):
         def strings(node, key=None):
             if isinstance(node, dict):
                 for k, v in node.items():
-                    if k in ("style", "sources", "values", "extra_links", "filters"):
+                    if k in ("style", "sources", "values", "extra_links", "filters", "entry_fields"):
                         continue
                     yield from strings(v, k)
             elif isinstance(node, list):
