@@ -27,7 +27,7 @@ python3 bench/opt_bench.py --report FILE.json     # re-judge a saved run
 - CANNOT CHECK: a cache option where the provider reports no cached tokens and there is no gain.
 - If WORKS rests on wall time alone, the report says "mechanism is not confirmed".
 - Answer cache: accuracy is not compared (a replay is not a new draw).
-- OpenRouter runs only through `llm.Client` with the shared budget: ledger `data/work/spend.json`, `usd_cap` and the account floor. `--usd-cap` (default 0.25) is the most that one run adds. The ledger is per checkout (`data/work/` next to `config.yaml`).
+- OpenRouter runs only through `llm.Client` with the shared budget: the shared ledger (`glassriver/ledger.py`), `usd_cap` and the account floor. `--usd-cap` (default 0.25) is the most that the ledger grows during one run. An OpenRouter entry without `usd_per_m` is refused.
 - Local runs call only the endpoint in `gpu/STATUS.json`, at most 4 requests at once. The local cache-off arm needs a unique `cache_salt` per request. It is off unless you pass `--allow-cache-salt` (see the crash caveat).
 
 ## Results: OpenRouter anthropic/claude-haiku-5.5

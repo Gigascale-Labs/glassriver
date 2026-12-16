@@ -27,6 +27,8 @@ from typing import Any, Awaitable, Callable, Iterable, TypeVar
 
 import httpx
 
+from .ledger import Budget, BudgetExceeded, get_budget, spend  # noqa: F401 - callers import them from here
+
 T = TypeVar("T")
 R = TypeVar("R")
 
@@ -45,64 +47,9 @@ def fill(name: str, **values: str) -> str:
     return text
 
 
-class BudgetExceeded(RuntimeError):
-    pass
-
-
-class Budget:
-    """USD spend cap, kept in a ledger file so it holds across runs.
-
-    Before each call the client reserves the worst-case cost (estimated input
-    tokens + max_tokens at output price). A call that would pass the cap
-    raises BudgetExceeded and sends nothing."""
-
-    def __init__(self, ledger: Path, cap: float | None):
-        self.ledger, self.cap = Path(ledger), cap
-        self.reserved = 0.0
-        self.spent = 0.0
-        if self.ledger.exists():
-            self.spent = json.loads(self.ledger.read_text()).get("spent_usd", 0.0)
-
-    def can_afford_eventually(self, worst: float) -> bool:
-        """True when spent + worst fits in cap once in-flight reserves settle."""
-        return self.cap is None or self.spent + worst <= self.cap
-
-    def reserve(self, worst: float) -> None:
-        if self.cap is not None and self.spent + self.reserved + worst > self.cap:
-            raise BudgetExceeded(
-                f"cap ${self.cap:.2f}: spent ${self.spent:.4f}, "
-                f"in flight ${self.reserved:.4f}, next call up to ${worst:.4f}"
-            )
-        self.reserved += worst
-
-    def settle(self, worst: float, actual: float) -> None:
-        self.reserved -= worst
-        self.spent += actual
-        self.ledger.parent.mkdir(parents=True, exist_ok=True)
-        self.ledger.write_text(json.dumps({"spent_usd": round(self.spent, 6)}))
-
-
-_budgets: dict[str, Budget] = {}
-
-
-def get_budget(ledger: Path, cap: float | None) -> Budget:
-    key = str(ledger)
-    if key not in _budgets:
-        _budgets[key] = Budget(ledger, cap)
-    return _budgets[key]
-
-
 THINK_END = "</think>"
 THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
-
-
-def spend(usage: dict, price: list) -> float:
-    """USD that a response books against the ledger and cap: the larger of the token price and the cost the API
-    reports. The reported cost is lower than the token price when the provider discounts cached tokens. The cap
-    stays conservative. Client.chat() and Client.complete() both use this rule."""
-    token_price = ((usage.get("prompt_tokens") or 0) * price[0] + (usage.get("completion_tokens") or 0) * price[1]) / 1e6
-    return max(token_price, float(usage.get("cost") or 0))
 
 
 @dataclass
@@ -126,8 +73,8 @@ class Answer:
     stored: bool = False  # True when the answer came from the answer cache and no request was sent.
     errors: list = field(default_factory=list)
 
-    def add(self, usage: dict, price: list) -> float:
-        """Add one response's usage. Returns that response's USD."""
+    def add(self, usage: dict, price: list, worst: float = 0.0) -> float:
+        """Add one response's usage. Returns that response's USD. `worst` is booked when the usage is missing."""
         prompt, completion = usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
         self.prompt_tokens += prompt
         self.completion_tokens += completion
@@ -142,7 +89,7 @@ class Answer:
         else:
             usd = (prompt * price[0] + completion * price[1]) / 1e6
         self.usd += usd
-        self.booked += spend(usage, price)
+        self.booked += spend(usage, price, worst)
         return usd
 
 
@@ -228,9 +175,9 @@ class Client:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
                 if self.think_tokens:
-                    choice = await self._bounded(http, body, name, answer)
+                    choice = await self._bounded(http, body, name, answer, worst)
                 else:
-                    choice = await self._post(http, body, name, answer)
+                    choice = await self._post(http, body, name, answer, worst)
                 if choice.get("finish_reason") == "length":
                     # Runaway output. A retry would bill the same again.
                     raise RuntimeError(f"{name}: output hit max_tokens={body['max_tokens']}")
@@ -256,30 +203,33 @@ class Client:
                 await asyncio.sleep(2**attempt)
             finally:
                 if self.budget:
-                    # A failed request may still have billed; count worst case
-                    # only when no usage came back and the server did answer.
+                    # The server answered without usage: _post booked the worst case. An error status or no answer books 0.
                     self.budget.settle(worst, answer.booked - before)
         raise RuntimeError(f"{name}: {last}")
 
-    async def _post(self, http, body: dict, name: str, answer: Answer) -> dict:
+    async def _post(self, http, body: dict, name: str, answer: Answer, worst: float) -> dict:
         """One HTTP call. Adds its usage to `answer` and returns the first choice."""
         r = await http.post("/chat/completions", json=body)
         r.raise_for_status()
-        data = r.json()
+        try:
+            data = r.json()
+        except ValueError:
+            answer.booked += worst  # the server answered, so it may have billed
+            raise
         usage = data.get("usage") or {}
         answer.calls += 1
-        answer.add(usage, self.price)
+        answer.add(usage, self.price, worst)
         answer.provider = data.get("provider") or answer.provider
         choice = data["choices"][0]
         self._log(name, usage, choice.get("finish_reason"), None)
         return choice
 
-    async def _bounded(self, http, body: dict, name: str, answer: Answer) -> dict:
+    async def _bounded(self, http, body: dict, name: str, answer: Answer, worst: float) -> dict:
         """At most `think_tokens` of thinking, then the answer (local vLLM without a reasoning parser).
         Call 1 has no response_format: guided decoding would forbid the thinking. If call 1 is cut, call 2 closes
         the thinking and continues the same turn. Only text after the last </think> is the answer."""
         free = {k: v for k, v in body.items() if k != "response_format"}
-        first = await self._post(http, {**free, "max_tokens": self.think_tokens}, name, answer)
+        first = await self._post(http, {**free, "max_tokens": self.think_tokens}, name, answer, worst)
         message = first["message"]
         text = message.get("content") or ""
         if first.get("finish_reason") != "length":
@@ -288,7 +238,7 @@ class Client:
         # The chat template cuts the turn at a think tag, and the server then refuses to continue it (HTTP 400).
         turn = {"role": "assistant", "content": THINK_TAG.sub(" ", thinking).rstrip() + THINK_CLOSE}
         return await self._post(http, {**body, "messages": [*body["messages"], turn],
-                                       "continue_final_message": True, "add_generation_prompt": False}, name, answer)
+                                       "continue_final_message": True, "add_generation_prompt": False}, name, answer, worst)
 
     def _body_extra(self) -> dict:
         """Fields added to each request. Empty here. A subclass can add a field that differs for every request."""
@@ -314,7 +264,8 @@ class Client:
         is forced to this client's model, `stream` is off, and max_tokens is
         capped at `max_tokens_cap`. Returns the upstream reply as a dict. A call
         that could pass the cap raises BudgetExceeded and sends nothing. The
-        spend is the larger of the token price and the cost the API reports."""
+        spend is the larger of the token price and the cost the API reports, or
+        the worst case when the reply reports neither."""
         body = dict(body, model=self.model, stream=False, **self.extra)
         body.pop("stream_options", None)
         body["max_tokens"] = min(int(body.get("max_tokens") or max_tokens_cap), max_tokens_cap)
@@ -338,9 +289,10 @@ class Client:
                 self.turn += 1
                 r = await http.post("/chat/completions", json=body)
                 r.raise_for_status()
+                actual = worst  # the server answered: without usage, book the worst case
                 data = r.json()
                 u = data.get("usage") or {}
-                actual = spend(u, self.price)
+                actual = spend(u, self.price, worst)
                 self._log("chat", u, (data.get("choices") or [{}])[0].get("finish_reason"), None)
                 return data
             except httpx.HTTPStatusError as e:

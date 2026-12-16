@@ -119,12 +119,12 @@ def test_one_pass_on_a_fake_server(monkeypatch):
     assert all(s == "" and u.rstrip().endswith("FIXED") for s, u, e in sent)
 
 
-def test_bench_spend_lands_in_the_shared_ledger(monkeypatch, tmp_path):
-    """A priced run books to data/work/spend.json (the ledger of config.endpoint), and --usd-cap is a delta on it."""
-    ledger = tmp_path / "work" / "spend.json"
+def test_bench_spend_lands_in_the_shared_ledger(monkeypatch, tmp_path, temporary_ledger):
+    """A priced run books to the shared ledger of config.endpoint, and --usd-cap is a delta on it."""
+    ledger = temporary_ledger
     ledger.parent.mkdir()
     ledger.write_text(json.dumps({"spent_usd": 3.0}))  # spent before this run, by other work
-    cfg = {"usd_cap": 10.0, "work_db": ledger.parent / "work.sqlite", "stage_endpoint": {},
+    cfg = {"usd_cap": 10.0, "work_db": tmp_path / "work" / "work.sqlite", "stage_endpoint": {},
            "endpoints": {"priced": {"model": "m", "base_url": "http://mock", "usd_per_m": [1000.0, 1000.0]}}}
     monkeypatch.setattr(ob.config, "load", lambda: cfg)
     monkeypatch.setattr(ob, "server_load", lambda url: None)
@@ -150,7 +150,8 @@ def test_bench_spend_lands_in_the_shared_ledger(monkeypatch, tmp_path):
     run(500.0)
     assert len(calls) == 4  # 2 items x 2 arms
     assert json.loads(ledger.read_text())["spent_usd"] == pytest.approx(3.4)
-    assert [p.name for p in ledger.parent.glob("spend*.json")] == ["spend.json"]
+    assert [p.name for p in tmp_path.rglob("spend*.json")] == ["spend_shared.json"]
+    assert json.loads(next((tmp_path / "out").glob("*.json")).read_text())["usd_spent"] == pytest.approx(0.4)
     budget = get_budget(ledger, None)
     assert budget.cap == 1000.0  # the run cap is removed after the run
 
@@ -160,11 +161,32 @@ def test_bench_spend_lands_in_the_shared_ledger(monkeypatch, tmp_path):
 
 
 def test_run_cap_keeps_the_lower_shared_cap(tmp_path):
-    b = Budget(tmp_path / "spend.json", cap=1.0)
-    b.spent = 0.9
+    def spent(amount):
+        path = tmp_path / f"{amount}.json"
+        path.write_text(json.dumps({"spent_usd": amount}))
+        return Budget(path, cap=1.0)
+
+    b = spent(0.9)
     with ob.run_cap(b, 0.25):
         assert b.cap == 1.0  # the shared cap (or account floor) is lower than spent + 0.25
-    b.spent = 0.1
+    b = spent(0.1)
     with ob.run_cap(b, 0.25):
         assert b.cap == pytest.approx(0.35)
     assert b.cap == 1.0
+
+
+def test_unpriced_openrouter_entry_is_refused(monkeypatch, tmp_path):
+    cfg = {"usd_cap": 10.0, "work_db": tmp_path / "work.sqlite", "stage_endpoint": {},
+           "endpoints": {"free": {"model": "m", "base_url": "https://openrouter.ai/api/v1"}}}
+    monkeypatch.setattr(ob.config, "load", lambda: cfg)
+
+    async def post(self, url, json=None):
+        raise AssertionError("sent")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    monkeypatch.setattr(sys, "argv", ["opt_bench.py", "--endpoint", "free", "--out", str(tmp_path / "out")])
+    for price in (None, [0, 0], [0.1, 0]):
+        if price:
+            cfg["endpoints"]["free"]["usd_per_m"] = price
+        with pytest.raises(SystemExit, match="usd_per_m"):
+            ob.main()
