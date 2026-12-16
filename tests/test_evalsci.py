@@ -1,5 +1,6 @@
 """Evaluation-science checks: intervals, count consistency, comparisons."""
 
+import json
 import sqlite3
 
 import pytest
@@ -51,17 +52,34 @@ def test_top_deltas_direction_and_separation():
     rows = evalsci.intervals([row("a", "10.0", 1000, "attack success rate", higher=0),
                               row("b", "30.0", 1000, "attack success rate", higher=0),
                               row("c", "50.0", 1000, "attack success rate", higher=0)])
-    (d,) = evalsci.top_deltas(rows)
+    ((d,), _) = evalsci.top_deltas(rows)
     assert (d["best"], d["second"], d["delta"], d["models"], d["separated"]) == ("a", "b", 20.0, 3, True)
     assert 0 < d["delta_ci95"][0] < 20 < d["delta_ci95"][1]
-    (close,) = evalsci.top_deltas(evalsci.intervals([row("a", "52.0", 100), row("b", "50.0", 100)]))
+    ((close,), _) = evalsci.top_deltas([row("a", "52.0", 100), row("b", "50.0", 100)])
     assert not close["separated"]
 
 
 def test_top_deltas_skips_ambiguous_and_unknown_direction():
-    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10), row("a", "20", 10), row("b", "30", 10)])) == []
-    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10, higher=None), row("b", "30", 10, higher=None)])) == []
-    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10, setting="x"), row("b", "30", 10, setting="y")])) == []
+    for rows in ([row("a", "10", 10), row("a", "20", 10), row("b", "30", 10)],
+                 [row("a", "10", 10, higher=None), row("b", "30", 10, higher=None)],
+                 [row("a", "10", 10, setting="x"), row("b", "30", 10, setting="y")],
+                 [row("a", "10", 10), row("b", "30", 10, higher=0)]):
+        assert evalsci.top_deltas(rows) == ([], 0)
+
+
+@pytest.mark.parametrize("a", [
+    row("a", "70.0", 3),                # inconsistent
+    row("a", "70.0", None),             # no sample size
+    row("a", "66.7", None),             # ties with second
+    row("a", "70.0", None, higher=None),  # no direction of its own
+])
+def test_top_deltas_never_promotes_the_next_model(a):
+    assert evalsci.top_deltas([a, row("b", "66.7", 3), row("c", "33.3", 3)]) == ([], 1)
+
+
+def test_top_deltas_ignores_an_unreliable_model_below_second():
+    ((d,), skipped) = evalsci.top_deltas([row("a", "66.7", 3), row("b", "33.3", 3), row("c", "10.0", None)])
+    assert (d["best"], d["second"], d["models"], skipped) == ("a", "b", 3, 0)
 
 
 def test_run_reads_only_and_counts_pass_rows(tmp_path):
@@ -79,5 +97,6 @@ def test_run_reads_only_and_counts_pass_rows(tmp_path):
     before = path.read_bytes()
     summary = evalsci.run({"db": path}, tmp_path / "out.json")
     assert (summary["pass_rows"], summary["with_interval"], summary["comparisons_separated"]) == (2, 2, 1)
-    assert (tmp_path / "out.json").exists()
+    assert summary["assumptions"] == list(evalsci.ASSUMPTIONS)
+    assert json.loads((tmp_path / "out.json").read_text())["summary"] == summary
     assert path.read_bytes() == before
