@@ -89,7 +89,7 @@ def main():
     n = len(flat)
     ok = sum(l == "OK" for l, _ in flat)
     u = sum(l == "U" for l, _ in flat)
-    ok_dir = sum(l == "OK" or (c and set(c) <= {"E4"} and l == "E4") for l, c in flat)  # E4-only errors forgiven
+    ok_dir = sum(bool(l == "OK" or (c and set(c) <= {"E4"} and l == "E4")) for l, c in flat)  # E4-only errors forgiven
     def line(name, k, d, gs=None, f=None):
         lo, hi = wilson(k, d)
         s = f"{name}: {k}/{d} = {k/d:.3f}  Wilson95 [{lo:.3f},{hi:.3f}]"
@@ -111,13 +111,16 @@ def main():
             continue
         rows = [(x, l) for x, l in per_chunk.get((g["arxiv_id"], g["chunk_ref"]), []) if l and l["label"] in ("OK", "U")]
         h = t = 0
+        used = set()
         for it in g["gold"]:
             if it["optional"]:
                 continue
             t += 1
             vt = vnorm(it["value_text"])
-            if any(vnorm(x["value_text"]) == vt and (toks(x["model"]) & (toks(it["model"]) | toks(it["condition"]))) for x, _ in rows):
-                h += 1
+            for j, (x, _) in enumerate(rows):  # one row matches one gold item
+                if j not in used and vnorm(x["value_text"]) == vt and (toks(x["model"]) & (toks(it["model"]) | toks(it["condition"]))):
+                    used.add(j); h += 1
+                    break
         tot += t; hit += h; gg.append((h, t))
     if tot:
         line(f"recall (required gold, {len(gg)} complete chunks)", hit, tot, [g for g in gg if g[1]], lambda s: sum(h for h, _ in s) / max(1, sum(t for _, t in s)))
