@@ -98,6 +98,12 @@ def own_paper_names(entry: dict, pub) -> set[tuple[str, str]]:
     return out
 
 
+def foreign_ours(role: str, name: str, own: set[tuple[str, str]]) -> bool:
+    """A name with "ours" ("Cross-Layer TopK (ours)") that the entry's own paper does not report. "Ours" is the
+    method of the paper that wrote it, so it names no artifact of another entry (GR 103)."""
+    return bool(OURS.search(name)) and (role, name) not in own
+
+
 def names_by_role(pub) -> dict[str, dict[str, int]]:
     return {role: dict(pub.execute(f"SELECT {col}, count(*) FROM results WHERE {col} IS NOT NULL AND {col} != '' GROUP BY 1").fetchall())
             for role, col in ROLES.items()}
@@ -167,9 +173,12 @@ def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts)
     for (entry, cands), got in asyncio.run(go()):
         if isinstance(got, BaseException):
             continue
+        own = own_paper_names(entry, pub)
         for i, (role, name) in enumerate(cands):
             if i not in got:
                 continue  # undecided: asked again next run
+            if got[i]["linked"] and foreign_ours(role, name, own):
+                got[i] = {"linked": False, "reason": f"rule: 'ours' name from another paper than the entry's. {got[i]['reason']}"}
             pub.execute(
                 "INSERT INTO card_links (entry, role, raw_name, linked, method, reason, model, decided_at, lineage_id) "
                 "VALUES (?, ?, ?, ?, 'llm', ?, ?, ?, ?) ON CONFLICT (entry, role, raw_name) DO UPDATE SET "
@@ -238,14 +247,17 @@ def record(r, role: str) -> dict:
 def write(pub, glassbay: Path, keys: set[str]) -> dict[str, int]:
     root = glassbay / "catalogs" / "_results"
     # Spellings with spaces ("Llama Guard 3") sort before run-together ones ("LlamaGuard-3"), so the first copy kept is the cleaner label.
-    links = pub.execute("SELECT entry, role, raw_name FROM card_links WHERE linked = 1 ORDER BY entry, role, raw_name").fetchall()
+    links = pub.execute("SELECT entry, role, raw_name, method FROM card_links WHERE linked = 1 ORDER BY entry, role, raw_name").fetchall()
+    papers = {e["key"]: own_papers(e) for e in entries(glassbay)}
     by_entry: dict[str, list[dict]] = {}
-    for entry, role, name in links:
+    for entry, role, name, method in links:
         if entry not in keys:
             continue
         rows = pub.execute(
             f"SELECT r.*, p.title, p.published FROM results r LEFT JOIN papers p USING (arxiv_id) "
             f"WHERE r.{ROLES[role]} = ? AND r.verdict = 'pass' AND r.value IS NOT NULL ORDER BY r.arxiv_id, r.id", (name,)).fetchall()
+        if method != "manual" and OURS.search(name):  # "ours" counts only in the entry's own paper, also in an old link
+            rows = [r for r in rows if r["arxiv_id"] in papers.get(entry, set())]
         by_entry.setdefault(entry, []).extend(record(r, role) for r in rows)
     for entry, recs in by_entry.items():
         # Two linked spellings can carry the same extracted value twice (one row per spelling), with differently worded
