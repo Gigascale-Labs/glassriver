@@ -193,6 +193,21 @@ class LocalDraft(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog_discover.drop_bad_optional(entry, "environments")
 
+    def test_the_local_backend_refuses_a_model_that_is_not_local(self):
+        import tempfile as tf
+        import openrouter
+        with tf.TemporaryDirectory() as tmp, mock.patch.dict("os.environ", {"GATE_LOCAL_MODELS": "served/model=http://127.0.0.1:1/v1"}):
+            temp = Path(tmp)
+            (temp / "ledgers").mkdir()
+            (temp / "pending-entries.json").write_text("[]")
+            for catalog in catalog_discover.SPEC["catalogs"]:
+                (temp / "ledgers" / f"{catalog}.json").write_text(json.dumps({"candidates": {}, "runs": [{"shortlist": [], "human": []}]}))
+            lead = {"key": "k", "name": "n", "links": {"Paper": "https://arxiv.org/abs/2301.00001"}}
+            self.assertTrue(openrouter.local_url("served/model"))
+            for model in ("anthropic/claude-sonnet-5.5", None):
+                with self.assertRaisesRegex(ValueError, "refuses a model that is not local"):
+                    catalog_discover.draft(temp, backend="local", model=model, shortlists={"mitigations": [lead]})
+
     def test_an_answer_that_is_not_json_twice_gives_an_error_report(self):
         sent = []
 

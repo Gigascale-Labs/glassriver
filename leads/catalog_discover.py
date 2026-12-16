@@ -330,6 +330,9 @@ def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, lim
         report["sources"] = sorted(run["pages"])
     elif backend == "local":
         # No tool calls on the local server. The prompt carries the pages. The model is the served model.
+        if not model or not openrouter.local_url(model):
+            # The local backend books USD 0. An OpenRouter model would cost money and bypass the spend ledger.
+            raise ValueError(f"DRAFT_BACKEND=local refuses a model that is not local: {model!r}. Use backend openrouter, which books the cost.")
         log = []
         report, _ = local_report(prompt_for(shortlists, [e for e in existing if e.split("/")[0] in shortlists], [e["id"] for e in pending], today, tools=False),
                                  shortlists, model, today, log=log)
