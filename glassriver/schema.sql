@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS results (
   eval_raw       TEXT NOT NULL,
   attack_raw     TEXT,
   guardrail_raw  TEXT,
+  interp_raw     TEXT,            -- the interpretability artifact (SAE, transcoder, probe, ...) the row measures
+  layer          TEXT,            -- layer or site of that artifact, as the paper writes it
   model_id       INTEGER REFERENCES entities(id),
   eval_id        INTEGER REFERENCES entities(id),
   attack_id      INTEGER REFERENCES entities(id),

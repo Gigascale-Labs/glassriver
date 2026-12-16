@@ -63,3 +63,35 @@ def test_manual_link_survives_an_llm_decision(cfg, tmp_path, monkeypatch):
     monkeypatch.setattr(cards, "link", lambda cfg, pub, todo, counts: asked.extend(todo) or 0)
     cards.run(cfg, gb)
     assert all((r, n) != ("eval", "HarmBench") for _, c in asked for r, n in c)  # a decided name is not asked again
+
+
+def test_own_paper_names_become_first_candidates(cfg):
+    pub = db.published(cfg)
+    insert(pub, row(arxiv_id="2611.09233", model_raw="Qwen3-8B-Base", interp_raw="CLTK (ours)", layer="layer 3"))
+    insert(pub, row(arxiv_id="2611.09233", model_raw="Our SAE", eval_raw="x", interp_raw="JumpReLU", value_text="1"))
+    insert(pub, row(arxiv_id="0000.00002", model_raw="Qwen3-8B-Base", interp_raw="Other (ours)", value_text="2"))
+    entry = {"key": "interp/clt", "entry": {"links": {"Paper": "https://arxiv.org/abs/2611.09233"}},
+             "names": ["Cross-Layer TopK CLT (Qwen3 8B Base)", "cross-layer-topk-clt"]}
+    own = cards.own_paper_names(entry, pub)
+    assert own == {("interp", "CLTK (ours)"), ("interp", "JumpReLU"), ("model", "Our SAE")}  # not the other paper's name
+    got = cards.candidates(entry, cards.names_by_role(pub), own)
+    assert ("interp", "CLTK (ours)") in got
+    assert ("interp", "Other (ours)") not in got
+
+
+def test_record_puts_the_layer_in_the_setting(cfg):
+    pub = db.published(cfg)
+    insert(pub, row(interp_raw="SAE (ours)", layer="layer 30", setting="k=100"))
+    r = pub.execute("SELECT r.*, p.title, p.published FROM results r JOIN papers p USING (arxiv_id)").fetchone()
+    assert cards.record(r, "interp")["setting"] == "layer: layer 30; k=100"
+
+
+def test_published_db_gets_the_new_columns(cfg):
+    con = db.published(cfg)
+    con.execute("DROP VIEW results_export")  # a database made before the columns existed
+    con.execute("ALTER TABLE results DROP COLUMN interp_raw")
+    con.execute("ALTER TABLE results DROP COLUMN layer")
+    con.commit()
+    con.close()
+    cols = {r["name"] for r in db.published(cfg).execute("PRAGMA table_info(results)")}
+    assert {"interp_raw", "layer"} <= cols

@@ -5,8 +5,11 @@ This stage reads the published database and a GlassBay checkout. It changes
 no result row. It owns one table, card_links.
 
 1. Candidates (CPU). For each entry, result names in any role (eval,
-   guardrail, attack, judge, model) that share a name token with the entry's
-   name, ID or repository names, or that are close as strings.
+   guardrail, attack, judge, model, interp) that share a name token with the
+   entry's name, ID or repository names, or that are close as strings. Also
+   the interp and guardrail names, and the "ours" model names, that the
+   entry's own paper (its Paper link) reports: a paper calls its own method
+   "Ours", which shares no token with the entry name.
 2. Link (LLM). The judge decides, per entry, which candidates name that exact
    artifact. Decisions persist in card_links; a 'manual' decision overrides.
    A name already decided is not sent again.
@@ -26,8 +29,8 @@ from pathlib import Path
 from . import config, db
 from .llm import Client, fill, gather_bounded
 
-RUBRIC_VERSION = "cards-v1"
-ROLES = {"eval": "eval_raw", "guardrail": "guardrail_raw", "attack": "attack_raw", "judge": "judge", "model": "model_raw"}
+RUBRIC_VERSION = "cards-v2"
+ROLES = {"eval": "eval_raw", "guardrail": "guardrail_raw", "attack": "attack_raw", "judge": "judge", "model": "model_raw", "interp": "interp_raw"}
 CATALOGS = ("evals", "guardrails", "interp", "incidents")
 STOP = {"the", "a", "an", "of", "and", "for", "v", "model", "models", "dataset", "data", "safety", "ai", "llm", "eval",
         "bench", "benchmark", "set", "it", "instruct", "base", "pt", "hf", "res", "saes", "sae", "classifier"}
@@ -85,13 +88,37 @@ def entries(glassbay: Path) -> list[dict]:
     return out
 
 
+ARXIV = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})")
+OURS = re.compile(r"\bours?\b", re.I)
+
+
+def own_papers(entry: dict) -> set[str]:
+    """arXiv ids the entry's Paper link points to."""
+    return {m[1] for url in entry["entry"].get("links", {}).values() for m in ARXIV.finditer(url)}
+
+
+def own_paper_names(entry: dict, pub) -> set[tuple[str, str]]:
+    """(role, raw_name) the entry's own paper reports for the method it introduces."""
+    ids = sorted(own_papers(entry))
+    if not ids:
+        return set()
+    ph = ",".join("?" * len(ids))
+    out = set()
+    for role in ("interp", "guardrail", "model"):
+        col = ROLES[role]
+        for (name,) in pub.execute(f"SELECT DISTINCT {col} FROM results WHERE arxiv_id IN ({ph}) AND {col} IS NOT NULL AND {col} != ''", ids):
+            if role != "model" or OURS.search(name):
+                out.add((role, name))
+    return out
+
+
 def names_by_role(pub) -> dict[str, dict[str, int]]:
     return {role: dict(pub.execute(f"SELECT {col}, count(*) FROM results WHERE {col} IS NOT NULL AND {col} != '' GROUP BY 1").fetchall())
             for role, col in ROLES.items()}
 
 
-def candidates(entry: dict, names: dict[str, dict[str, int]]) -> list[tuple[str, str]]:
-    """(role, raw_name) pairs worth asking about, most similar first."""
+def candidates(entry: dict, names: dict[str, dict[str, int]], own: set[tuple[str, str]] = frozenset()) -> list[tuple[str, str]]:
+    """(role, raw_name) pairs worth asking about, most similar first. `own` pairs come from the entry's own paper and rank first."""
     keys = [k.lower() for k in entry["names"]]
     want = set().union(*map(tokens, entry["names"]))
     scored = []
@@ -100,7 +127,9 @@ def candidates(entry: dict, names: dict[str, dict[str, int]]) -> list[tuple[str,
             shared = tokens(name) & want
             ratio = max(difflib.SequenceMatcher(None, name.lower(), k).ratio() for k in keys)
             # One shared token is enough only when it is distinctive (not a bare number or a 1-2 letter word).
-            if ratio >= MIN_RATIO or any(len(t) > 2 and not t.replace(".", "").isdigit() for t in shared):
+            if (role, name) in own:
+                scored.append((2 + ratio, role, name))
+            elif ratio >= MIN_RATIO or any(len(t) > 2 and not t.replace(".", "").isdigit() for t in shared):
                 scored.append((ratio + 0.1 * len(shared), role, name))
     scored.sort(reverse=True)
     return [(role, name) for _, role, name in scored[:MAX_CANDIDATES]]
@@ -114,10 +143,11 @@ def examples(pub, role: str, name: str, k: int = 2) -> list[dict]:
     return [{**dict(r), "source_quote": (r["source_quote"] or "")[:400]} for r in rows]
 
 
-def link_message(entry: dict, cands: list[tuple[str, str]], pub, counts) -> str:
+def link_message(entry: dict, cands: list[tuple[str, str]], pub, counts, own: set[tuple[str, str]] = frozenset()) -> str:
     e = entry["entry"]
     card = {k: e.get(k) for k in ("name", "kind", "type", "base_model", "behavior", "links") if e.get(k)}
-    items = [{"index": i, "role": role, "name": name, "rows": counts[role][name], "examples": examples(pub, role, name)}
+    items = [{"index": i, "role": role, "name": name, "rows": counts[role][name], **({"reported_by_entry_paper": True} if (role, name) in own else {}),
+              "examples": examples(pub, role, name)}
              for i, (role, name) in enumerate(cands)]
     return (f"<entry catalog=\"{entry['catalog']}\">\n{json.dumps(card, ensure_ascii=False, indent=1)}\n</entry>\n"
             f"<candidates>\n{json.dumps(items, ensure_ascii=False, indent=1)}\n</candidates>")
@@ -131,7 +161,7 @@ def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts)
         entry, cands = item
         got: dict[int, dict] = {}
         for _ in range(2):  # a reply can skip candidates; ask once more
-            out = await client.json(system, link_message(entry, cands, pub, counts), SCHEMA, "links", max_tokens=6000)
+            out = await client.json(system, link_message(entry, cands, pub, counts, own_paper_names(entry, pub)), SCHEMA, "links", max_tokens=6000)
             got = {v["index"]: v for v in out["links"]}
             if all(i in got for i in range(len(cands))):
                 break
@@ -208,7 +238,8 @@ def record(r, role: str) -> dict:
         "source": {"url": f"https://arxiv.org/abs/{r['arxiv_id']}", "name": (r["title"] or r["arxiv_id"])[:200]},
         "locator": (r["source_ref"] or "paper")[:200],
     }
-    for key, val, limit in (("spread_note", note, 200), ("setting", r["setting"], 300), ("judge", r["judge"], 200)):
+    setting = "; ".join(x for x in (f"layer: {r['layer']}" if r["layer"] else None, r["setting"]) if x)
+    for key, val, limit in (("spread_note", note, 200), ("setting", setting, 300), ("judge", r["judge"], 200)):
         if val:
             rec[key] = val[:limit]
     return rec
@@ -259,7 +290,8 @@ def run(cfg: dict, glassbay: Path, only: list[str] | None = None, use_llm: bool 
     done = {(e, r, n) for e, r, n in pub.execute("SELECT entry, role, raw_name FROM card_links").fetchall()}
     todo = []
     for e in chosen:
-        cands = [(r, n) for r, n in candidates(e, counts) if (e["key"], r, n) not in done]
+        own = own_paper_names(e, pub)
+        cands = [(r, n) for r, n in candidates(e, counts, own) if (e["key"], r, n) not in done]
         if cands:
             todo.append((e, cands))
     out = {"entries": len(chosen), "to_decide": sum(len(c) for _, c in todo)}
