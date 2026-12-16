@@ -8,8 +8,9 @@ import re
 from dataclasses import dataclass
 
 from . import db
-from .fetch import to_text
+from .fetch import expand_macros, to_text
 from .gate import KEYWORDS
+from .latex_table import format_table_block
 
 MAX_CHUNK = 8000
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?\s*(?:\\?%|pp\b)?")
@@ -53,18 +54,71 @@ def _caption(body: str) -> str:
     return body[m.end() : i - 1]
 
 
+def _truncate_lines(text: str, limit: int = MAX_CHUNK) -> str:
+    if len(text) <= limit:
+        return text
+    cut = text.rfind("\n", 0, limit)
+    return text[: cut if cut > 0 else limit]
+
+
+def _find_standalone_tabulars(body: str, excluded: list[tuple[int, int]]) -> list[tuple[int, int, str]]:
+    """Find top-level standalone tabular/tabularx/tabulary blocks outside excluded spans."""
+    pat = re.compile(r"\\begin\{(tabular\*?|tabularx|tabulary)\}")
+    out: list[tuple[int, int, str]] = []
+    pos = 0
+    while pos < len(body):
+        m = pat.search(body, pos)
+        if not m:
+            break
+        start = m.start()
+        if any(a <= start < b for a, b in excluded):
+            pos = m.end()
+            continue
+        env = m.group(1)
+        begin_tok = f"\\begin{{{env}}}"
+        end_tok = f"\\end{{{env}}}"
+        depth = 1
+        scan = m.end()
+        pos = m.end()
+        while scan < len(body) and depth > 0:
+            nb = body.find(begin_tok, scan)
+            ne = body.find(end_tok, scan)
+            if ne == -1:
+                break
+            if nb != -1 and nb < ne:
+                depth += 1
+                scan = nb + len(begin_tok)
+            else:
+                depth -= 1
+                if depth == 0:
+                    end = ne + len(end_tok)
+                    out.append((start, end, body[start:end]))
+                    pos = end
+                    break
+                scan = ne + len(end_tok)
+    return out
+
+
 def chunks_from_latex(tex: str) -> list[Chunk]:
+    tex = expand_macros(tex)
     body = tex.split("\\begin{document}", 1)[-1]
     out: list[Chunk] = []
     spans: list[tuple[int, int]] = []
-    for n, m in enumerate(_env(body, "table|sidewaystable|wraptable"), 1):
-        out.append(Chunk("table", f"Table {n}", m.group(0)[:MAX_CHUNK]))
+    table_blocks: list[tuple[int, int, str]] = []
+    for m in _env(body, "table|sidewaystable|wraptable|longtable"):
+        table_blocks.append((m.start(), m.end(), m.group(0)))
         spans.append(m.span())
     for n, m in enumerate(_env(body, "figure|wrapfigure"), 1):
         spans.append(m.span())
         cap = _caption(m.group(2))
         if cap and NUMBER.search(cap):
             out.append(Chunk("figure", f"Figure {n} caption", cap[:MAX_CHUNK]))
+    for a, b, blk in _find_standalone_tabulars(body, spans):
+        table_blocks.append((a, b, blk))
+        spans.append((a, b))
+    table_blocks.sort(key=lambda item: item[0])
+    for n, (_, _, blk) in enumerate(table_blocks, 1):
+        out.append(Chunk("table", f"Table {n}", _truncate_lines(format_table_block(blk))))
     # Paragraphs outside tables and figures, tagged with their section.
     rest, last = [], 0
     for a, b in sorted(spans):
