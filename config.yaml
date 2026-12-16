@@ -52,6 +52,7 @@ endpoints:
     model: nvidia/Qwen3.6-35B-A3B-NVFP4
     key_env: ""
     usd_per_m: [0, 0]
+    max_model_len: 16384              # caps max_tokens by prompt size (llm.Client.cap_tokens)
   # API endpoints for prototyping. Same models as GlassBay's pipeline.
   # Prices: OpenRouter list prices read 2026-12-15.
   api_extractor:

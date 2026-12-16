@@ -16,6 +16,7 @@ from . import config, db, lineage
 from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
 RUBRIC_VERSION = "judge-v3"
+JUDGE_SLICE = 15  # rows per judge call; 40 rows overflowed the 16k context (HTTP 400, GR 20 benchmark)
 LATEX_NOISE = re.compile(r"\\(?:textbf|textit|underline|emph|mathbf|bm|cellcolor\{[^}]*\}|color\{[^}]*\})|[{}$\\]")
 
 
@@ -107,6 +108,44 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+# Strict checklist schema (judge_v5.md). The judge writes its evidence and seven yes/no checks
+# before the verdict. Guided decoding runs without thinking, so these fields are the reasoning.
+CHECKS = ("number_ok", "cell_ok", "names_ok", "metric_ok", "conditions_ok", "scope_ok", "own_ok")
+SCHEMA_V5 = {
+    "type": "object",
+    "properties": {
+        "verdicts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "index": {"type": "integer"},
+                    "evidence": {"type": "string"},
+                    **{c: {"type": "boolean"} for c in CHECKS},
+                    "reason": {"type": "string"},
+                    "criterion": {"type": "string", "enum": ["none", "C1", "C2", "C3", "C4", "C5", "C6", "C7"]},
+                    "verdict": {"type": "string", "enum": ["pass", "uncertain", "fail"]},
+                },
+                "required": ["index", "evidence", *CHECKS, "reason", "criterion", "verdict"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["verdicts"],
+    "additionalProperties": False,
+}
+SCHEMAS = {"judge_v5.md": SCHEMA_V5}
+
+
+def apply_checklist(v: dict) -> dict:
+    """A pass needs every check true. A failed check downgrades a pass to uncertain."""
+    bad = [c for c in CHECKS if c in v and not v[c]]
+    if bad and v["verdict"] == "pass":
+        v = {**v, "verdict": "uncertain", "criterion": v.get("criterion") or "none",
+             "reason": f"check false: {','.join(bad)}; {v['reason']}"}
+    return v
+
+
 ROW_FIELDS = (
     "model_raw", "eval_raw", "attack_raw", "guardrail_raw", "metric", "value",
     "value_text", "unit", "higher_is_better", "judge", "setting", "self_reported",
@@ -118,8 +157,9 @@ def judge_message(excerpt: dict, rows: list[dict], notes: list[list[str]]) -> st
     for i, (r, n) in enumerate(zip(rows, notes)):
         d = {k.removesuffix("_raw"): r[k] for k in ROW_FIELDS}
         items.append({"index": i, "row": d, "check_notes": n})
+    paper = f"<paper>\n{excerpt['context']}\n</paper>\n" if excerpt.get("context") else ""
     return (
-        f"<excerpt kind=\"{excerpt['kind']}\" ref=\"{excerpt['ref']}\">\n{excerpt['text']}\n</excerpt>\n"
+        f"{paper}<excerpt kind=\"{excerpt['kind']}\" ref=\"{excerpt['ref']}\">\n{excerpt['text']}\n</excerpt>\n"
         f"<rows>\n{json.dumps(items, indent=1)}\n</rows>"
     )
 
@@ -128,18 +168,20 @@ async def judge_batches(
     client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int, rubric: str = "judge.md"
 ):
     system = fill(rubric, scope=prompt("scope.md"))
+    schema = SCHEMAS.get(rubric, SCHEMA)
 
     async def one(b):
         excerpt, rows, notes = b
         got: dict[int, dict] = {}
         for _ in range(2):  # a reply can skip rows; ask once more
-            out = await client.json(system, judge_message(excerpt, rows, notes), SCHEMA, "verdicts", max_tokens=6000)
+            out = await client.json(system, judge_message(excerpt, rows, notes), schema, "verdicts", max_tokens=6000)
             got = {v["index"]: v for v in out["verdicts"]}
             if all(i in got for i in range(len(rows))):
                 break
         # A row the judge skipped is uncertain, never silently passed.
         return [
-            got.get(i, {"verdict": "uncertain", "criterion": "none", "reason": "judge returned no verdict"})
+            apply_checklist(got[i]) if i in got
+            else {"verdict": "uncertain", "criterion": "none", "reason": "judge returned no verdict"}
             for i in range(len(rows))
         ]
 
@@ -179,9 +221,9 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             else:
                 keep.append(r)
                 notes.append(n)
-        # Large tables: judge in slices so the reply fits.
-        for i in range(0, len(keep), 40):
-            batches.append((dict(ex), keep[i : i + 40], notes[i : i + 40]))
+        # Large tables: judge in slices so prompt and reply fit the 16k context of the local server.
+        for i in range(0, len(keep), JUDGE_SLICE):
+            batches.append((dict(ex, context=ctx[0] if ctx and cfg.get("judge_rubric") in SCHEMAS else ""), keep[i : i + JUDGE_SLICE], notes[i : i + JUDGE_SLICE]))
     pub.commit()
 
     async def go(eps, bs):

@@ -47,6 +47,12 @@ def fill(name: str, **values: str) -> str:
     return text
 
 
+CONTEXT_MARGIN = 512
+CHARS_PER_TOKEN = 2.5
+MIN_OUT_TOKENS = 256
+CONNECT_RETRIES = 8  # waits of 5, 10, 20, 40, 60, 60, 60, 60 s (about 5 min) while the server restarts
+
+
 THINK_END = "</think>"
 THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
@@ -100,6 +106,7 @@ class Client:
         self.budget: Budget | None = ep.get("budget")
         self.extra = ep.get("extra_body") or {}
         self.log = ep.get("call_log")  # JSONL path: one line per HTTP call
+        self.max_model_len = ep.get("max_model_len")  # server context; caps max_tokens by prompt size
         self.prompt_cache = ep.get("prompt_cache")
         self.answer_cache = ep.get("answer_cache")
         self.think_tokens = ep.get("think_tokens")
@@ -112,6 +119,16 @@ class Client:
         ]
         self.turn = 0
 
+    def cap_tokens(self, system: str, user: str, max_tokens: int, keep: int = 0) -> int:
+        """max_tokens that fits the context: prompt + max_tokens <= max_model_len - margin.
+
+        The prompt size is estimated at 2.5 characters per token (conservative for tables).
+        `keep` tokens stay free on top of the prompt. Without `max_model_len` on the endpoint, max_tokens is unchanged."""
+        if not self.max_model_len:
+            return max_tokens
+        room = self.max_model_len - CONTEXT_MARGIN - keep - int((len(system) + len(user)) / CHARS_PER_TOKEN)
+        return min(max_tokens, max(MIN_OUT_TOKENS, room))  # never more than asked
+
     async def json(
         self, system: str, user: str, schema: dict, name: str, max_tokens: int = 4096
     ) -> Any:
@@ -122,6 +139,9 @@ class Client:
     ) -> Answer:
         """Like json(), and also returns the token, cost and time figures of the answer.
         Put the fixed text in `system`: servers cache a shared prompt prefix, not a shared suffix."""
+        # The cap comes before the body, the cache key and the worst-case cost. With think_tokens, the
+        # second call carries the thinking in its prompt, so that room is kept free too.
+        max_tokens = self.cap_tokens(system, user, max_tokens, self.think_tokens or 0)
         # An empty system text is sent as before. With prompt_cache set it is left out, and then there is no
         # marker: a marker marks the fixed text only, never the per-item user text.
         messages = [{"role": "system", "content": system}] if system or not self.prompt_cache else []
@@ -160,7 +180,11 @@ class Client:
         answer = Answer()
         start = time.monotonic()
         last: Exception | None = None
-        for attempt in range(3):
+        down = 0  # connect failures: the server is restarting. Wait; this is not a model error.
+        attempt = -1
+        while attempt < 2:
+            attempt += 1
+            wait = 0
             while self.budget:
                 try:
                     self.budget.reserve(worst)
@@ -196,6 +220,16 @@ class Client:
                 await asyncio.sleep(2**attempt)
             except RuntimeError:
                 raise
+            except httpx.ConnectError as e:
+                last = e
+                answer.errors.append("ConnectError")
+                self._log(name, None, None, f"ConnectError: {str(e)[:200]}")
+                if down < CONNECT_RETRIES:
+                    down += 1
+                    attempt -= 1  # does not use one of the 3 model attempts
+                    wait = min(60, 5 * 2 ** (down - 1))  # slept below, with no reservation in the ledger
+                else:
+                    await asyncio.sleep(2**attempt)
             except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
                 last = e
                 answer.errors.append(type(e).__name__)
@@ -205,6 +239,8 @@ class Client:
                 if self.budget:
                     # The server answered without usage: _post booked the worst case. An error status or no answer books 0.
                     self.budget.settle(worst, answer.booked - before)
+            if wait:
+                await asyncio.sleep(wait)
         raise RuntimeError(f"{name}: {last}")
 
     async def _post(self, http, body: dict, name: str, answer: Answer, worst: float) -> dict:
