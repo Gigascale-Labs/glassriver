@@ -36,6 +36,11 @@ def fetch(url, body=None):
             time.sleep(10 * (attempt + 1))
 
 
+def clean_title(title):
+    """Semantic Scholar drops the spaces around "&" in some titles (for example "gpt-oss-120b&gpt-oss-20b"). Put one space on each side."""
+    return re.sub(r"\s*&\s*", " & ", title).strip()
+
+
 def hub_repo(entry):
     """The first Weights or Dataset link on the Hub, as (kind, repository ID)."""
     for label in ("Weights", "Dataset"):
@@ -50,7 +55,7 @@ def snapshot():
     arxiv = {url: m[1] for url in urls if (m := ARXIV.fullmatch(url))}
     found = fetch("https://api.semanticscholar.org/graph/v1/paper/batch?fields=title,citationCount",
                   {"ids": [f"arXiv:{number}" for number in arxiv.values()]}) if arxiv else []
-    papers = {url: {"title": paper["title"], "citations": paper["citationCount"]}
+    papers = {url: {"title": clean_title(paper["title"]), "citations": paper["citationCount"]}
               for url, paper in zip(arxiv, found) if paper}
 
     def downloads(item):
