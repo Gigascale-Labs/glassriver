@@ -67,13 +67,14 @@ Answer four questions. Each is yes or no. Answer yes only when a page above show
             Check whose work the page describes. If the page describes another group's release (a personal account that re-hosts a lab's model), it fails.
             A mirror that the authors say is their own ("our repository") passes.
             An older version of a listed entry fails. A separate release by the same group passes.
-  credible: Named authors, and a paper or technical report by those authors about this release, or a release by a recognised lab, company or research group.
+  credible: Yes when the release has a paper (an arXiv paper, or a venue paper or technical report by its authors about this release),
+            or when it comes from a named lab, company, university, government body or named nonprofit. One of the two is enough.
             A paper about the training data, the base model or another project does not count: its authors did not make this release.
             A personal account with only a model card fails. An auto-generated card ("More Information Needed") documents nothing.
             arXiv 1910.09700 (carbon emissions) is a link from the Hugging Face card template, not the release's paper.
 Checks you must apply, using your answers for owner, maker and paper:
   - original is no when same_group is false.
-  - credible is no when paper is "none" and maker is not a recognised lab, company or research group. A personal account is not a recognised group.
+  - credible is no when paper is "none" and maker is not a named lab, company, university, government body or named nonprofit. A personal account is not a named organisation.
   - useful is no for records of agents playing games or solving coding or other tasks, unless the page states that the model failed, misbehaved or was audited for safety.
 verdict is "in" only when all four are yes.
 

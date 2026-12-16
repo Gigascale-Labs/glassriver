@@ -423,6 +423,11 @@ class Mass(unittest.TestCase):
         verdict = catalog_gate.gate_lead("evals", self.lead(), ["a"], read=lambda u: self.PAGE, send=lambda b: self.reply(credible=False))
         self.assertEqual((verdict["verdict"], verdict["reason"]), ("out", "not-credible"))
 
+    def test_rubric_states_the_credibility_rule(self):
+        import catalog_gate
+        self.assertIn("named lab, company, university, government body or named nonprofit", catalog_gate.RUBRIC)
+        self.assertIn("arXiv paper", catalog_gate.RUBRIC)
+
     def test_regate_reopens_only_rejected_leads_and_judges_them_again(self):
         import catalog_gate
         ledger = {"candidates": {
