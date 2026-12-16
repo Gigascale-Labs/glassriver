@@ -1,6 +1,6 @@
 """Live update pipeline: ingest -> prefilter -> gate -> fetch -> chunk -> extract -> verify -> consolidate -> export.
 
-Runs against cloud API endpoints (`live_stage_endpoint` in config.yaml), tracks
+Runs against local endpoints, USD 0 (`live_stage_endpoint` in config.yaml; the paid path is off), tracks
 completed papers in the published DB's `processed` table so CI runs with an
 ephemeral work DB skip them, and stops cleanly without failing when `usd_cap`
 is reached.
@@ -10,13 +10,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, ledger, verify
+from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, las_site, ledger, verify
 
 DEFAULT_LIVE_ENDPOINTS = {
-    "gate": "api_extractor",
-    "extract": "api_extractor",
-    "verify": "api_judge",
-    "consolidate": "api_judge",
+    "gate": "local_qwen36",
+    "extract": "local_qwen36",
+    "verify": "local_qwen36",
+    "consolidate": "local_qwen36",
 }
 
 
@@ -81,6 +81,8 @@ def run(
     since: str | None = None,
     usd_cap: float | None = None,
     las_new_papers: Path | None = None,
+    from_site: bool = False,
+    site_html: str | None = None,
     gate_limit: int | None = None,
     extract_limit: int | None = None,
 ) -> dict:
@@ -100,7 +102,10 @@ def run(
     finally:
         pub.close()
 
-    files, new_papers = ingest.from_las_new_papers(c, since=since, skip_ids=skip_ids)
+    if from_site:
+        files, new_papers = las_site.from_site(c, since=since, skip_ids=skip_ids, html=site_html)
+    else:
+        files, new_papers = ingest.from_las_new_papers(c, since=since, skip_ids=skip_ids)
     if pending_papers:
         work = db.work(c)
         try:
