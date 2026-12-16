@@ -104,7 +104,7 @@ def test_cloud_consolidate_reads_merge_decisions_first_and_uses_consolidate_md(c
     # Pair 1: already manually decided -> must NOT be asked again.
     insert(con, row(model_raw="Llama-3-8B", value_text="1", value=1, verdict="pass"))
     insert(con, row(model_raw="Llama-3-70B", value_text="2", value=2, verdict="pass"))
-    con.execute("INSERT INTO merge_decisions VALUES ('model','llama370b','llama38b',0,'manual split','manual')")
+    con.execute("INSERT INTO merge_decisions VALUES ('model','llama370b','llama38b',0,'manual split','manual',NULL)")
     # Pair 2: undecided -> must be asked once with consolidate.md (no consolidate_b).
     insert(con, row(model_raw="Llama-3-8B-Instruct", value_text="3", value=3, verdict="pass"))
     con.commit()

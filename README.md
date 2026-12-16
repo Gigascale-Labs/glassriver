@@ -170,6 +170,26 @@ python3 leads/catalog_mass.py work --search-usd 1.6 --gate-usd 1.5 --draft-usd 2
 
 Run the lead tests with `uv run --group dev pytest tests/leads`.
 
+## Lineage
+
+Each stage that calls a model records which bytes it ran with: the model, its
+prompts and rubric, the reply schema, the stage code, and the harness files
+(`CLAUDE.md`, `.claude/agents/worker.md`) when a glassland directory holds them.
+Files are git blob SHA-1s. The lineage id is stamped on the rows the run
+decided, and `runs` keeps each run's counts. CI has no harness directory, so it
+records those two files as null. Rows older than this have no lineage.
+
+```sh
+uv run glassriver lineage --stage extract          # quality per version, and what changed
+uv run glassriver lineage --diff <id> <id>         # which files differ
+uv run glassriver lineage --commits <id>           # the commit of each file version
+```
+
+To roll back a bad edit, `git revert` the commit, then re-run the stage. The
+pass rate is the judge's verdict, not measured precision. Rows of one paper are
+not independent, so `ci95` is narrower than the true uncertainty. A re-extraction
+does not restamp a row that already exists.
+
 ## Untrusted input
 
 Paper text is written by third parties and reaches model prompts. Every

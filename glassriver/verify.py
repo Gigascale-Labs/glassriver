@@ -12,7 +12,7 @@ import json
 import re
 from collections import defaultdict
 
-from . import config, db
+from . import config, db, lineage
 from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
 RUBRIC_VERSION = "judge-v3"
@@ -156,6 +156,11 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
 
     counts = {"pass": 0, "uncertain": 0, "fail": 0, "check_fail": 0, "no_excerpt": 0, "errors": 0, "budget_stopped": 0}
     batches = []
+    rubric = cfg.get("judge_rubric", "judge.md")
+    ep = config.endpoint(cfg, "verify")
+    first = cfg.get("verify_stage1")  # cheap first-pass endpoint; only its non-pass rows reach the final judge
+    ep1 = config.endpoint(cfg, "verify", first) if first else None
+    lin = lineage.describe(cfg, "verify", [ep1, ep] if ep1 else [ep], [rubric, "scope.md"], ["verify.py", "llm.py"], SCHEMA)
     for (aid, ref), rs in groups.items():
         ex = work.execute("SELECT kind, ref, text FROM chunks WHERE arxiv_id = ? AND ref = ?", (aid, ref)).fetchone()
         ctx = work.execute("SELECT title || ' ' || abstract FROM corpus WHERE arxiv_id = ?", (aid,)).fetchone()
@@ -167,8 +172,9 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
             if hard:
                 pub.execute(
-                    "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks' WHERE id = ?",
-                    (f"check: {hard}", r["id"]),
+                    "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks', "
+                    "judge_lineage = ? WHERE id = ?",
+                    (f"check: {hard}", lineage.save(pub, lin), r["id"]),
                 )
                 counts["check_fail"] += 1
             else:
@@ -179,10 +185,6 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             batches.append((dict(ex), keep[i : i + 40], notes[i : i + 40]))
     pub.commit()
 
-    rubric = cfg.get("judge_rubric", "judge.md")
-    ep = config.endpoint(cfg, "verify")
-    first = cfg.get("verify_stage1")  # cheap first-pass endpoint; only its non-pass rows reach the final judge
-
     async def go(eps, bs):
         client = Client(eps)
         try:
@@ -191,8 +193,7 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             await client.aclose()
 
     tag = f"{ep['model']} {RUBRIC_VERSION}"
-    if first:
-        ep1 = config.endpoint(cfg, "verify", first)
+    if ep1:
         res1 = asyncio.run(go(ep1, batches))
         final, batches2, slots = [], [], []
         for (ex, rs, notes), verdicts in res1:
@@ -231,9 +232,11 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
                 counts["budget_stopped"] += 1
                 continue
             pub.execute(
-                "UPDATE results SET verdict = ?, verdict_reason = ?, judge_model = ? WHERE id = ?",
-                (v["verdict"], f"{v['criterion']}: {v['reason'][:300]}", tag, r["id"]),
+                "UPDATE results SET verdict = ?, verdict_reason = ?, judge_model = ?, judge_lineage = ? WHERE id = ?",
+                (v["verdict"], f"{v['criterion']}: {v['reason'][:300]}", tag, lineage.save(pub, lin), r["id"]),
             )
             counts[v["verdict"]] += 1
     pub.commit()
+    if batches or counts["check_fail"]:
+        lineage.log_run(pub, lin, counts)
     return counts

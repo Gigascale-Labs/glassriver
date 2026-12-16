@@ -23,7 +23,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
-from . import config, db
+from . import config, db, lineage
 from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
 RUBRIC_VERSION = "consolidate-v2"
@@ -124,8 +124,9 @@ def run(
 ) -> dict[str, int]:
     pub = db.published(cfg)
     counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0, "budget_stopped": 0}
-    model = ep = ep_b = None
+    model = ep = ep_b = lin = None
     tag = ""
+    same = 0
     if use_llm:
         from sentence_transformers import SentenceTransformer
 
@@ -136,6 +137,9 @@ def run(
         else:
             ep_b = config.endpoint(cfg, "consolidate_b") if cfg["stage_endpoint"].get("consolidate_b") else None
         tag = f"{ep['model']} {RUBRIC_VERSION}" + (f" + {ep_b['model']} B" if ep_b else "")
+        lin = lineage.describe(cfg, "consolidate", [ep, ep_b] if ep_b else [ep],
+                               ["consolidate.md", "consolidate_b.md"] if ep_b else ["consolidate.md"],
+                               ["consolidate.py", "llm.py"], SCHEMA)
 
     pub.execute("UPDATE results SET model_id = NULL, eval_id = NULL, attack_id = NULL, guardrail_id = NULL")
     pub.execute("DELETE FROM aliases")
@@ -178,9 +182,11 @@ def run(
                 if isinstance(out, BaseException):
                     continue
                 pub.execute(
-                    "INSERT OR REPLACE INTO merge_decisions VALUES (?,?,?,?,?,?)",
-                    (kind, a, b, int(out["same"]), out["reason"][:200], tag),
+                    "INSERT OR REPLACE INTO merge_decisions (kind, a, b, same, reason, decided_by, lineage_id) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (kind, a, b, int(out["same"]), out["reason"][:200], tag, lineage.save(pub, lin)),
                 )
+                same += bool(out["same"])
                 decided[(a, b)] = (int(out["same"]), tag)
                 counts["pairs_asked"] += 1
         # Manual decisions apply even to pairs the embedding did not propose.
@@ -211,6 +217,9 @@ def run(
                 for raw_name in by_key[k]:
                     pub.execute(f"UPDATE results SET {kind}_id = ? WHERE {col} = ?", (eid, raw_name))
     pub.commit()
+    if lin and (counts["pairs_asked"] or counts["budget_stopped"]):
+        lineage.log_run(pub, lin, {"pairs_asked": counts["pairs_asked"], "same": same,
+                                   "budget_stopped": counts["budget_stopped"]})
     return counts
 
 
