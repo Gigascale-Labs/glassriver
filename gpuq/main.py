@@ -35,6 +35,9 @@ def jobs(folder):
         judge("gb23-paper-release", lambda: gate.open_leads(True), "glassbay #23: open leads with a paper and a release"),
         judge("gb23-rest", lambda: gate.open_leads(False), "glassbay #23: all other open leads"),
         judge("env-gate", lambda: gate.environment_leads(folder / "env-ledgers"), "glassbay #1: environment leads, provisional gate rules"),
+        # GR 105: the new catalogues, from the committed ledgers. A third of the large study work or less, so they run first.
+        *[judge(f"bf-{c}", lambda c=c: gate.catalog_leads(c, gate.LEDGERS), f"GR 105: {c} leads, rules in leads/docs/discovery-{c}.md")
+          for c in gate.BACKFILL],
         chat("extract-variants", studies.extract_items, studies.extract_build,
              "GR 20: extract prompt v5 and v4 draft 3, guided and think, 5 repeats, 42 labelled excerpts", 6.5),
         chat("merge-variants", studies.merge_items, studies.merge_build,

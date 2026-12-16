@@ -16,7 +16,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from common import canonical, visible
+from common import canonical, get, visible
+import catalog_gate
 import openrouter
 from entries import LEADS, PROSE, ROOT, SPEC, australian, validate_entry
 
@@ -30,7 +31,8 @@ SCHEMA = {"type": "object", "properties": {
         "url": {"type": "string"}, "catalog": {"type": "string"}, "reason": {"type": "string"}}, "required": ["url", "catalog", "reason"]}},
     "summary": {"type": "string"},
     "error": {"type": "string"}}, "required": ["entries", "sources", "summary"]}
-PAGES = {"evals": "evals", "guardrails": "guardrails", "interp": "interp", "incidents": "datasets"}
+PAGES = {"evals": "evals", "guardrails": "guardrails", "interp": "interp", "incidents": "datasets",
+         "mitigations": "mitigations", "taxonomies": "taxonomies", "modelcards": "modelcards", "environments": "environments"}
 
 
 def prompt_for(shortlists, existing, pending, today, tools=True):
@@ -139,6 +141,84 @@ def citation_problems(report, pages):
     return problems
 
 
+def clean(entry, today):
+    """Set the fields that the script owns and tidy the model's entry. Changes `entry` in place."""
+    entry["added"] = today
+    # An empty optional detail is left out. The site shows it as Unknown. The evaluator is always set.
+    if not isinstance(entry.get("source"), dict):
+        entry["source"] = {}
+    entry["source"].setdefault("evaluator", "unknown")
+    if isinstance(entry.get("details"), dict):
+        entry["details"] = {k: v for k, v in entry["details"].items() if v not in (None, "", [])}
+    for key in PROSE:
+        if isinstance(entry.get(key), str):
+            entry[key] = australian(entry[key])
+
+
+def entry_problems(report, today):
+    """What a local draft must fix before it goes on: the catalogue key, the validator and the excerpt length. Returns a list."""
+    problems = []
+    entries = report.get("entries") if isinstance(report.get("entries"), dict) else {}
+    for catalog, entry in entries.items():
+        if not isinstance(entry, dict):
+            problems.append(f"entries.{catalog} is not an entry object")
+            continue
+        try:
+            clean(entry, today)
+            validate_entry(entry, catalog)
+        except (ValueError, KeyError, TypeError) as error:
+            problems.append(f"{entry.get('id')}: {error}")
+        excerpt = (report.get("citations") or {}).get(entry.get("id"), {}).get("excerpt", "")
+        if not 25 <= len(str(excerpt)) <= 300:
+            problems.append(f"{entry.get('id')}: the excerpt has {len(str(excerpt))} characters. Use 25 to 300, one sentence or one table row.")
+    return problems
+
+
+LOCAL_ANSWER_TOKENS = 5000
+LOCAL_PAGES = 4  # Pages for one lead at most (release page and paper page).
+
+
+def local_report(prompt, shortlists, model, today, send=None, read=get, log=None):
+    """GR 105. Draft with a local model that has no tool calls. The script reads each lead's pages and puts them in the prompt.
+    One request per draft, thinking off, then one repair request if an excerpt is not on its page.
+    Returns (report, pages). The report has "sources". A server answer that holds no report object gives {"error": ...}."""
+    pages = {}
+    for rows in shortlists.values():
+        for lead in rows:
+            pages.update(dict(list(catalog_gate.read_pages(lead, read).items())[:LOCAL_PAGES]))
+    prompt += "\n\n=== Pages you may cite. They are the only pages you have read. ===\n" + "\n\n".join(f"--- PAGE {u} ---\n{t}" for u, t in pages.items())
+    post = send or openrouter.post
+    messages = [{"role": "user", "content": prompt}]
+    report = None
+    for attempt in range(2):
+        body = {"model": model, "messages": messages, "max_tokens": LOCAL_ANSWER_TOKENS, "temperature": 0,
+                "chat_template_kwargs": {"enable_thinking": False}}
+        text = post(body)["choices"][0]["message"].get("content") or ""
+        if log is not None:
+            log.append(text)
+        try:
+            report = extract(text)
+        except ValueError as error:
+            report = {"error": str(error)[:200]}
+            if attempt:
+                break
+            problems = ["Your answer was not one complete JSON object. Return only the object, with no text around it."]
+        else:
+            # The model keys `entries` by catalogue. A key that is an entry ID is changed to the entry's catalogue.
+            if isinstance(report.get("entries"), dict):
+                report["entries"] = {(e.get("catalog") if isinstance(e, dict) and e.get("catalog") in shortlists else k): e
+                                     for k, e in report["entries"].items()}
+            if isinstance(report.get("citations"), dict):  # The model can key a citation "catalogue/id". Citations are keyed by ID.
+                report["citations"] = {k.rsplit("/", 1)[-1]: v for k, v in report["citations"].items()}
+            problems = citation_problems(report, pages) + entry_problems(report, today)
+        if not problems or attempt:
+            break
+        messages += [{"role": "assistant", "content": text},
+                     {"role": "user", "content": "Fix these problems and return the full JSON object again:\n" + "\n".join(problems)}]
+    report["sources"] = sorted(pages)
+    return report, pages
+
+
 def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, limit=None, today=None, shortlists=None):
     """Draft from the ledgers in temp. Writes proposals and logs into temp. Returns a stats dict."""
     today = today or dt.date.today().isoformat()
@@ -167,12 +247,20 @@ def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, lim
             raise RuntimeError("No report: " + str(run["stopped"]))
         # The model read only the pages the script fetched, so they are what it consulted.
         report["sources"] = sorted(run["pages"])
+    elif backend == "local":
+        # No tool calls on the local server. The prompt carries the pages. The model is the served model.
+        log = []
+        report, _ = local_report(prompt_for(shortlists, [e for e in existing if e.split("/")[0] in shortlists], [e["id"] for e in pending], today, tools=False),
+                                 shortlists, model, today, log=log)
+        (temp / "local-answers.json").write_text(json.dumps(log, ensure_ascii=False))
+        cost = 0.0
+        stats["model"] = model
     elif backend == "claude":
         result, cost = claude(prompt, temp, budget)
         report = result.get("structured_output") or extract(result.get("result") or "")
         stats["model"] = "claude-code sonnet"
     else:
-        raise ValueError("DRAFT_BACKEND must be claude or openrouter")
+        raise ValueError("DRAFT_BACKEND must be claude, openrouter or local")
     stats["cost_usd"] = cost
     (temp / "report.json").write_text(json.dumps({"report": report, "cost_usd": cost}, indent=1, ensure_ascii=False))
     if report.get("error") or not isinstance(report.get("entries"), dict):
@@ -182,16 +270,7 @@ def draft(temp, backend="openrouter", model=None, budget=5.0, catalogs=None, lim
         try:
             if catalog not in shortlists:
                 raise ValueError("catalog had no shortlist")
-            entry["added"] = today
-            # An empty optional detail is left out. The site shows it as Unknown. The evaluator is always set.
-            if not isinstance(entry.get("source"), dict):
-                entry["source"] = {}
-            entry["source"].setdefault("evaluator", "unknown")
-            if isinstance(entry.get("details"), dict):
-                entry["details"] = {k: v for k, v in entry["details"].items() if v not in (None, "", [])}
-            for key in PROSE:
-                if isinstance(entry.get(key), str):
-                    entry[key] = australian(entry[key])
+            clean(entry, today)
             validate_entry(entry, catalog)
             if (ROOT / "catalogs" / catalog / f"{entry['id']}.json").exists() or (out / catalog / f"{entry['id']}.json").exists():
                 raise ValueError("an entry with this ID exists")

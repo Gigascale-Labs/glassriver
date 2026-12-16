@@ -281,3 +281,23 @@ def test_the_report_reads_every_kind_of_result(tmp_path, capsys):
     text = capsys.readouterr().out
     assert "mean 0.500" in text and "false merges" in text and "OK rows: mean 1.000" in text and "error rows: mean 0.000" in text
     assert [r["kind"] for r in flagged] == ["rejected, 2 of 3 let in", "accepted, second judge rejects"]
+
+
+def test_the_backfill_jobs_run_before_the_large_study_jobs_and_list_open_leads_only(tmp_path):
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    from gpuq import gate
+    from gpuq.main import jobs
+
+    names = [j.name for j in jobs(tmp_path)]
+    assert names.index("env-gate") < names.index("bf-mitigations") < names.index("bf-modelcards") < names.index("extract-variants")
+    assert tuple(f"bf-{c}" for c in gate.BACKFILL) == gate.BACKFILL_JOBS
+    record = {"review": "agent", "reason": "candidate", "links": {"Paper": "https://arxiv.org/abs/2301.00001"}, "name": "x"}
+    ledgers = tmp_path / "ledgers"
+    ledgers.mkdir()
+    (ledgers / "mitigations.json").write_text(json.dumps({"candidates": {
+        "https://arxiv.org/abs/2301.00001": record,
+        "https://arxiv.org/abs/2301.00002": {**record, "gate": {"verdict": "out"}},
+        "https://arxiv.org/abs/2301.00003": {**record, "review": "human"}}}))
+    rows = gate.catalog_leads("mitigations", ledgers)
+    assert [r["id"] for r in rows] == ["mitigations|https://arxiv.org/abs/2301.00001"]
