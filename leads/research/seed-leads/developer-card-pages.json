@@ -4,7 +4,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2303.08774"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -12,7 +11,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2307.09288"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -20,7 +18,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2407.21783"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -28,7 +25,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2403.08295"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -36,7 +32,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2408.00118"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -44,7 +39,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2503.19786"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -52,7 +46,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2404.14219"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -60,7 +53,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2412.08905"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -68,7 +60,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2504.21318"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -76,7 +67,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2503.01743"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -84,7 +74,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2403.05530"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -92,7 +81,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2507.06261"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -100,7 +88,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2312.11805"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -108,7 +95,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2506.12103"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -116,7 +102,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2406.11704"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -124,7 +109,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2505.00949"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -132,7 +116,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2501.12948"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -140,7 +123,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2501.00656"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -148,7 +130,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2411.15124"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -156,7 +137,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2407.21075"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -164,7 +144,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2508.06471"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -172,7 +151,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2412.19437"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -180,7 +158,6 @@
   "links": {
    "Paper": "https://arxiv.org/abs/2505.09388"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -188,7 +165,6 @@
   "links": {
    "Weights": "https://huggingface.co/microsoft/phi-4"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -196,7 +172,6 @@
   "links": {
    "Weights": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -204,7 +179,6 @@
   "links": {
    "Weights": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-70B-Instruct-HF"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -212,7 +186,6 @@
   "links": {
    "Weights": "https://huggingface.co/ibm-granite/granite-3.3-8b-instruct"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -220,7 +193,6 @@
   "links": {
    "Weights": "https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct"
   },
-  "review": "agent",
   "view": "safety"
  },
  {
@@ -228,7 +200,83 @@
   "links": {
    "Weights": "https://huggingface.co/openai/gpt-oss-safeguard-20b"
   },
-  "review": "agent",
+  "view": "safety"
+ },
+ {
+  "name": "GPT-4 System Card (OpenAI)",
+  "links": {
+   "Source": "https://cdn.openai.com/papers/gpt-4-system-card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "OpenAI o3-mini System Card",
+  "links": {
+   "Source": "https://cdn.openai.com/o3-mini-system-card-feb10.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "OpenAI GPT-4.5 System Card",
+  "links": {
+   "Source": "https://cdn.openai.com/gpt-4-5-system-card-2272025.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "OpenAI o3 and o4-mini System Card",
+  "links": {
+   "Source": "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "OpenAI Deep Research System Card",
+  "links": {
+   "Source": "https://cdn.openai.com/deep-research-system-card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "OpenAI Operator System Card",
+  "links": {
+   "Source": "https://cdn.openai.com/operator_system_card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "Model Card: Claude 3 (Anthropic)",
+  "links": {
+   "Source": "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/Model_Card_Claude_3.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "Model Card Addendum: Claude 3.5 Haiku and upgraded Claude 3.5 Sonnet",
+  "links": {
+   "Source": "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "Claude 3.7 Sonnet System Card",
+  "links": {
+   "Source": "https://assets.anthropic.com/m/785e231869ea8b3b/original/claude-3-7-sonnet-system-card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "Gemini 2.5 Flash Model Card",
+  "links": {
+   "Source": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Flash-Model-Card.pdf"
+  },
+  "view": "safety"
+ },
+ {
+  "name": "Gemini 3 Pro Model Card",
+  "links": {
+   "Source": "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Pro-Model-Card.pdf"
+  },
   "view": "safety"
  }
 ]
