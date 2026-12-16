@@ -28,7 +28,7 @@ def local_endpoint(cfg, stage, name):
 
 
 async def gather(ep, items, fn, limit):
-    client = Client(ep)
+    client = Client(ep, timeout=900.0)  # a loaded server needs more than 300 s for a long table
     try:
         return await gather_bounded(items, lambda x: fn(client, x), limit)
     finally:
