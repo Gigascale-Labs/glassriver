@@ -198,7 +198,7 @@ async def judge_batches(
     client: Client, batches: list[tuple[dict, list[dict], list[list[str]]]], limit: int, rubric: str = "judge.md"
 ):
     # A batch with an interp row gets the interpretability scope block. Any other batch gets scope.md
-    # alone, so a safety row sees the same prompt as before GR 21 (n=176 control rows: block in every prompt moved 15 rows).
+    # alone, so a safety row sees the same prompt as before GR 21.
     systems = {False: fill(rubric, scope=prompt("scope.md")), True: fill(rubric, scope=scope_with_interp())}
     schema = SCHEMAS.get(rubric, SCHEMA)
 

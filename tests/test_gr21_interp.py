@@ -102,3 +102,28 @@ def test_run_restores_percent_and_only_interp_batches_get_the_interp_scope(cfg, 
     assert "interpretability tools" in by_interp[True]
     assert "interpretability tools" not in by_interp[False] and by_interp[False] == verify.fill(
         cfg.get("judge_rubric", "judge.md"), scope=prompt("scope.md"))
+
+
+def test_extract_gives_the_interp_scope_only_to_papers_that_name_an_interp_tool(cfg, monkeypatch):
+    from glassriver import extract
+
+    work = db.work(cfg)
+    papers = {"2611.00001": ("Sparse autoencoders on MoE", "We train a SAE."), "2611.00002": ("A jailbreak defence", "We cut ASR.")}
+    for aid, (title, abstract) in papers.items():
+        work.execute("INSERT INTO corpus (arxiv_id, title, abstract, url, chunked_at) VALUES (?,?,?,?,?)", (aid, title, abstract, "u", db.now()))
+        work.execute("INSERT INTO chunks (arxiv_id, kind, ref, text, score) VALUES (?,?,?,?,?)", (aid, "text", "p1", "text", 1.0))
+    work.commit()
+    seen = {}
+
+    class FakeClient:
+        async def json(self, system, user, schema, name, max_tokens=4096):
+            seen["interpretability tools" in system] = seen.get("interpretability tools" in system, 0) + 1
+            return {"rows": []}
+
+        async def aclose(self):
+            return None
+
+    monkeypatch.setattr(extract.config, "endpoint", lambda *a, **kw: {"model": "stub"})
+    monkeypatch.setattr(extract, "make_client", lambda *a, **kw: FakeClient())
+    extract.run(cfg)
+    assert seen == {True: 1, False: 1}
