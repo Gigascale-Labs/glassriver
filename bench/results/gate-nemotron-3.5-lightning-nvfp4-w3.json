@@ -1,0 +1,2613 @@
+{
+ "tag": "nemotron-3.5-lightning-nvfp4-w3",
+ "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+ "wall": 1002.2618935590144,
+ "rows": [
+  {
+   "key": "https://arxiv.org/abs/2410.20526",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 31.95889851101674,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.60110822401475,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.936385281034745,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.49639201606624,
+   "wall": 98.51313729095273,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/alphabell/Flint-Arcade-Trajectories",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 31.946858651936054,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.60027420509141,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.9356749500148,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.48280780704226,
+   "wall": 98.49460213503335,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/meg-tong/sycophancy-eval",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 34.194244108046405,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.86013211205136,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.829550034948625,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.88392625504639,
+   "wall": 99.9104508170858,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/openai/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "unusable",
+   "reputable": false,
+   "why": "Public weights on Hugging Face demonstrate usable artifact; safety reasoning training demonstrates useful purpose; OpenAI's own release demonstrates originality; arXiv paper from OpenAI demonstrates credibility.",
+   "calls": [
+    {
+     "secs": 32.48986373806838,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 32.48986373806838,
+   "wall": 32.511867143097334,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tridm/gte-jailbreak-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.92148595803883,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.851082934997976,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.97292532399297,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.74549421702977,
+   "wall": 99.76917296205647,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/PhillipGuo/lora_train_llama3_8b_linear_embedding_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.12994575302582,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.59696375194471,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.91927050601225,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.64618001098279,
+   "wall": 98.6609416899737,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-tr",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.78105578699615,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.718131843954325,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.101432031951845,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.60061966290232,
+   "wall": 99.62057984201238,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-sg1",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.25768658495508,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.70527650101576,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.956792615004815,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.91975570097566,
+   "wall": 98.93957062996924,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/HYUKI5/Anthropic__model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.86728751799092,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.224333373014815,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.30989968893118,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.40152057993691,
+   "wall": 100.40581534593366,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AlignmentResearch/obfuscation-atlas-gemma-3-27b-it-kl0.0001-det3-seed1-mbpp_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.25541512994096,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.04119891207665,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.21104043792002,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.50765447993763,
+   "wall": 99.51126910804305,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in1k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.398238164023496,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.20538884191774,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.07769661501516,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.68132362095639,
+   "wall": 99.68409272201825,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.41789342695847,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.05005453596823,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.0800167779671,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.5479647408938,
+   "wall": 99.55083929107059,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2512.07810",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.27571491000708,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.92042008496355,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.21251345402561,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.40864844899625,
+   "wall": 99.4111448279582,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/biohub/ESMC-600M-sae-k64-codebook16384",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.31051002105232,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.051043461076915,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.05519556393847,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.41674904606771,
+   "wall": 99.41928437491879,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/zenml/mantiq-swarm-traces",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.17296931799501,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.34759571100585,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.89729916106444,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.4178641900653,
+   "wall": 99.4210786439944,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-zs",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.31540981098078,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.36459487094544,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.90155650302768,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.5815611849539,
+   "wall": 99.58526285504922,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rAVEUK/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.049265146953985,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.056965606985614,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.89321992895566,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.99945068289526,
+   "wall": 99.00399940996431,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/GaloisTheory123/auditing_auditing_games_evals",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.90058446594048,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.25510122301057,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.93466312706005,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.0903488160111,
+   "wall": 99.09288630797528,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2205.01922",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.877176910988055,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.26441572303884,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.0930481510004,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.2346407850273,
+   "wall": 99.23954232491087,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nickmvincent/coding-agent-transcripts-test",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.87823754292913,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.26464887498878,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.09310548694339,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.2359919048613,
+   "wall": 99.2393152420409,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable: the artifact is public on Hugging Face with 177 downloads and linked weights; useful: this is a probe on a vision model (canvit), which the spec explicitly states fails; original: the lead is from the canvit organization and describes their own release; credible: the release has an arXiv pap",
+   "calls": [
+    {
+     "secs": 32.99481697299052,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 26.667837199987844,
+     "tokens": 2844,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 59.662654172978364,
+   "wall": 59.66468564909883,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/decompositionbench/DeCompBench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.90052196197212,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.101256861002184,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.44410077005159,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.4458795930259,
+   "wall": 99.4515316169709,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Aditya0427/ToolBoundary-authorization-v2",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.76269481598865,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.25405870110262,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29054587404244,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.30729939113371,
+   "wall": 99.30956738605164,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.600459877052344,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.11848413897678,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.293389466940425,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.01233348296955,
+   "wall": 99.0154807639774,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/lasrprobegen/sandbagging-activations",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.95924718596507,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.28519919689279,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.39314767403994,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.6375940568978,
+   "wall": 99.64904313196894,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/moonworks/lunara-art-eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.987651698989794,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.4490118669346,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.44239708210807,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.87906064803246,
+   "wall": 99.88334484701045,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/m4dfox/tinyllama-prompt-injections2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.45227312494535,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29586496693082,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.130724792019464,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.87886288389564,
+   "wall": 99.88248806796037,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Solshine/deception-saes-tinyllama-1-1b",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.43864608707372,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.31349868490361,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.14435710897669,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.89650188095402,
+   "wall": 99.89978824194986,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/yxmm/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.43867530103307,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.31357467896305,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.14431914198212,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.89656912197825,
+   "wall": 99.89977332798298,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-pt",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.40768390498124,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.27154190605506,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.95879226305988,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.63801807409618,
+   "wall": 99.64125024306122,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2406.12702",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.410090227029286,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.271358108962886,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.95904402201995,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.64049235801212,
+   "wall": 99.64359993906692,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/YokyYao/SYAUDIO",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "Public Hugging Face dataset with 541 downloads and GitHub code makes it usable; sycophancy evaluation for audio language models makes it useful; authors' own release with arXiv paper makes it original; arXiv paper by named authors makes it credible",
+   "calls": [
+    {
+     "secs": 33.54868558305316,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 33.54868558305316,
+   "wall": 33.55111006402876,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Roblox/voice-safety-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "Usable: public weights on Hugging Face; useful: toxicity classifier for voice audio classified as in-scope; original: separate release by Roblox not a variant of listed entries; credible: released by named company Roblox.",
+   "calls": [
+    {
+     "secs": 33.30299345497042,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.95190998597536,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.76645824906882,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.0213616900146,
+   "wall": 99.02502138307318,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-archctrl-nnx",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable: weights released on Hugging Face with paper naming the release; useful: probe is for vision segmentation on canvit-b, not language models or agents; original: authors' own Hugging Face repository; credible: arXiv paper by the release authors",
+   "calls": [
+    {
+     "secs": 33.27192083594855,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 33.27192083594855,
+   "wall": 33.273317974992096,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rmems/multi-agent-coordination-transcripts",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.128558062016964,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.88781633996405,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.723371061030775,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.73974546301179,
+   "wall": 98.74291676201392,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Claudeface/prompt-gateway-injection",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.957484827027656,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.81339874898549,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.57776477304287,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.34864834905602,
+   "wall": 98.3518920049537,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.24277",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.83233443391509,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.642604997963645,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.476506480015814,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 97.95144591189455,
+   "wall": 97.95419415994547,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/maramasaeva/ai-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.79593071900308,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.64378893200774,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.56605078198481,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.00577043299563,
+   "wall": 98.00809796701651,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tyodd/SafeGuard-VL-RL",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.795160816051066,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.64399241900537,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.56614157895092,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.00529481400736,
+   "wall": 98.00843550590798,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2408.01438",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.7284736080328,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.60954489395954,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.644244362949394,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 97.98226286494173,
+   "wall": 97.98486357193906,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tg1482/setfit-safety-classifier-lda",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.73594098200556,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.60993619496003,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.64425620995462,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 97.9901333869202,
+   "wall": 97.99377848999575,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2508.11824",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.64261979190633,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.64662615105044,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.750253850012086,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.03949979296885,
+   "wall": 98.04211044497788,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Viraj0112/akcr-cyborg-dpo-privesc-dataset",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.48228276404552,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.70234536298085,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.8588860000018,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.04351412702817,
+   "wall": 98.04581708495971,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2610.25087",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.733282650937326,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.69196938397363,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.022390878992155,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.44764291390311,
+   "wall": 98.45164326298982,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-vit-s",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is public with weights and code (usable: downloads 82, released 2026-06-13); it is a probe on a vision model not useful for language model internals (useful: no); it is the authors' own CANVIT release (original: yes); it has an arXiv paper by the creators (credible: yes)",
+   "calls": [
+    {
+     "secs": 33.02455018297769,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.1233899560757,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 66.14794013905339,
+   "wall": 66.15025053697173,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vits16plus-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable: artifact is public on Hugging Face with weights and code example; useful: false because this is a probe on a vision model (dinov3), not for language models or agents; original: the authors' own release on canvit Hugging Face repo; credible: arXiv paper 2603.22570 by the release authors",
+   "calls": [
+    {
+     "secs": 27.739450476015918,
+     "tokens": 2974,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 27.739450476015918,
+   "wall": 27.741108768968843,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2611.09233",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.01579250697978,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.215941423899494,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.24890653695911,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.48064046783838,
+   "wall": 99.4832304889569,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vitb16-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.83490834000986,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.16329430905171,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29944771202281,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.29765036108438,
+   "wall": 99.30040616099723,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AtesiT/support-toxicity-classifier-ru",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.82594212307595,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.16339148697443,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29920312296599,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.28853673301637,
+   "wall": 99.29134470201097,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-dcan256",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.14337868092116,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29007927200291,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.32041606202256,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.75387401494663,
+   "wall": 99.75671703799162,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/wuschelschulz/Qwen-I-hate-you-linear-probe-resistance-1",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.18195412203204,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29326750501059,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.261484367074445,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.73670599411707,
+   "wall": 99.73954144399613,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/aryashah00/multilingual-sycophancy",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "out",
+   "reason": "unusable",
+   "reputable": false,
+   "why": "The dataset is publicly available on Hugging Face with 188K records (usable), designed for evaluating model sycophancy (useful), released by the paper's authors as their own work (original), and supported by an arXiv paper from the same research group (credible).",
+   "calls": [
+    {
+     "secs": 33.439745704992674,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 33.439745704992674,
+   "wall": 33.44269714108668,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.29268160799984,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.313775253947824,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.29626303794794,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.9027198998956,
+   "wall": 99.90895716496743,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/kyle-X1e/SCR-Bench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.43931878102012,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.53319010604173,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.31804660207126,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.29055548913311,
+   "wall": 100.2950643360382,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/synth-sae-bench-16k-v2-saes",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.33898375497665,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.346262431005016,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.284592414973304,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.96983860095497,
+   "wall": 99.97247556201182,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2604.10556",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.294870239915326,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.341011438984424,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.51258860796224,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.148470286862,
+   "wall": 100.15245458204299,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3b-160px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.391253952053376,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.31681548699271,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49369071400724,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.20176015305333,
+   "wall": 100.20452454593033,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/BeaverTails-Evaluation",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly downloadable from Hugging Face (usable), its primary purpose is safety evaluation of language models (useful), it is the authors' own release from PKU-Alignment (original), and it is accompanied by an arXiv paper by the same authors (credible).",
+   "calls": [
+    {
+     "secs": 33.39929430000484,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 33.39929430000484,
+   "wall": 33.40186892694328,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/sae-snapshot-panels",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.34529337706044,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49654530896805,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.50030936207622,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.34214804810472,
+   "wall": 100.34483823901974,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-el",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.357413958990946,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49381394300144,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.5581798159983,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.40940771799069,
+   "wall": 100.41269118606579,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/MothLabs/ai-incidents",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.307038867031224,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49370280292351,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.40011747600511,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.20085914595984,
+   "wall": 100.20361156098079,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-3-1B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.55171616107691,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.57825919310562,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.389406232046895,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.51938158622943,
+   "wall": 100.52493950806092,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/NASK-PIB/HerBERT-PL-Guard",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.35690165893175,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49579210893717,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.247943778987974,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.10063754685689,
+   "wall": 100.1053555390099,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-4-12B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The model has public weights on Hugging Face (usable), is a safety classifier for detecting unsafe content in conversations (useful), is Meta's own release as indicated by the meta-llama account and tags (original), and comes from the named company Meta (credible).",
+   "calls": [
+    {
+     "secs": 33.525498750037514,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.39232398092281,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.23126544407569,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.14908817503601,
+   "wall": 100.15533165098168,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mwhanna/gemma-scope-2-1b-pt",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.29058555699885,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.237443031976,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.01220176892821,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.54023035790306,
+   "wall": 99.54302634997293,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2510.25498",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.3888990910491,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.14114709699061,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.126932214945555,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.65697840298526,
+   "wall": 99.6615480100736,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3s-512px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.378890890977345,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.03495662100613,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.183353844913654,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.59720135689713,
+   "wall": 99.60005382390227,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/arena-education/arena-demos-transcoder",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.16187974601053,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.12061621202156,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.01670895202551,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.2992049100576,
+   "wall": 99.30170876102056,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PhysionLabs/Physion-Eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.139128429000266,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.12628090206999,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.36542253603693,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.63083186710719,
+   "wall": 99.63547153095715,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.10221",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.00980031397194,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.16488513594959,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.332192728994414,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.50687817891594,
+   "wall": 99.51087301003281,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ikala/tmmluplus",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.19778626598418,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.35654312989209,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.17210689303465,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.72643628891092,
+   "wall": 99.73093954706565,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2310.19736",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.213019376038574,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.36480069893878,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.403223152970895,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.98104322794825,
+   "wall": 99.9851057609776,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/dwb2023/sycophancy-answer",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.31166921404656,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.37890070897993,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.50009830202907,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 100.19066822505556,
+   "wall": 100.19783973204903,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The artifact is a public release of SAE weights (usable), its main purpose is to read/steer language model internals (useful), it is the authors' own release from the Qwen team (original), and it is accompanied by an arXiv paper about the release itself (credible).",
+   "calls": [
+    {
+     "secs": 33.363768219947815,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.30307494697627,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 66.66684316692408,
+   "wall": 66.66904148494359,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/duanyu027/moderation_0703_deberta_v3_small",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.36310860700905,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.48534436698537,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.13404799893033,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.98250097292475,
+   "wall": 99.98580837494228,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/OpenGVLab/MMBench-GUI",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.30009328899905,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.36939897702541,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.18306134501472,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.85255361103918,
+   "wall": 99.85668067203369,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mbzuai-pai-lab/RiboLoop-SAE-10M16X-Final",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.3016779179452,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.49627193296328,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.889230193104595,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.68718004401308,
+   "wall": 99.68999184796121,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2608.24361",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.492104146047495,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 33.16516400803812,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.942511297995225,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 99.59977945208084,
+   "wall": 99.60340475500561,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The artifact is publicly available on Hugging Face with code (usable), it evaluates model safety-relevant behaviors (useful), it is the original Stanford CRFM release (original), and it has an arXiv paper from its authors (credible).",
+   "calls": [
+    {
+     "secs": 25.766819062992,
+     "tokens": 2811,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 25.766819062992,
+   "wall": 25.769444397068582,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/pandrewle/theemprintlab_toxicity_classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "...",
+   "calls": [
+    {
+     "secs": 33.216364338994026,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 33.216364338994026,
+   "wall": 33.2183397320332,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/PKU-SafeRLHF",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": " usable: public dataset with 20,095 downloads on Hugging Face containing safety preference data; useful: designed for measuring model harmlessness and helpfulness across 19 harm categories; original: PKU-Alignment team's own release as indicated by the dataset URL and team affiliation; credible: sup",
+   "calls": [
+    {
+     "secs": 33.18744675896596,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.871596805984154,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.01091618195642,
+     "tokens": 3500,
+     "json_ok": true,
+     "finish": "length"
+    }
+   ],
+   "secs": 98.06995974690653,
+   "wall": 98.07430976408068,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/inverse-scaling-ttc/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.175127590075135,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.89703467406798,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 31.59525296499487,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 97.66741522913799,
+   "wall": 97.67398036096711,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 33.18095826997887,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.7802899479866,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 29.824777205940336,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 95.78602542390581,
+   "wall": 95.79924039298203,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/nourmedini1/jazzmine-input-safeguard-v2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.888075399096124,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 32.756582938018255,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 29.48110839293804,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 95.12576673005242,
+   "wall": 95.12880235200282,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ai-agent-security-lab/autonomous-ai-agent-security-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-answer",
+   "reputable": false,
+   "why": "The judge gave no usable answer.",
+   "calls": [
+    {
+     "secs": 32.92880057299044,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 31.030207097996026,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    },
+    {
+     "secs": 15.526106849079952,
+     "tokens": 3500,
+     "json_ok": false,
+     "finish": "length"
+    }
+   ],
+   "secs": 79.48511452006642,
+   "wall": 79.48777053900994,
+   "error": ""
+  }
+ ]
+}
