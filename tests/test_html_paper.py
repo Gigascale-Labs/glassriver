@@ -139,3 +139,14 @@ def test_fetch_html_saves_only_complete_pages(tmp_path, monkeypatch):
         raise httpx.ConnectError("down")
     fetch._fetch_html(httpx.Client(transport=httpx.MockTransport(boom)), "2401.00001", tmp_path / "err")
     assert not (tmp_path / "err" / "paper.html").exists()
+
+
+def test_plain_text_caption_label_is_read():
+    html = _page(
+        '<figure class="ltx_table"><figcaption class="ltx_caption">Table 5. Plain label.</figcaption>'
+        '<table class="ltx_tabular"><tr class="ltx_tr"><td class="ltx_td">M</td><td class="ltx_td">F1</td></tr>'
+        '<tr class="ltx_tr"><td class="ltx_td">A</td><td class="ltx_td">1.5</td></tr></table></figure>'
+    )
+    cs = chunk.chunks_from_html(html)
+    assert [c.ref for c in cs] == ["Table 5"]
+    assert "Caption: Plain label." in cs[0].text

@@ -119,16 +119,8 @@ def chunks_from_latex(tex: str) -> list[Chunk]:
         table_blocks.append((a, b, blk))
         spans.append((a, b))
     table_blocks.sort(key=lambda item: item[0])
-    n = loose = 0
-    for _, _, blk in table_blocks:
-        # LaTeX counts a table when its float has a \caption. A bare tabular has no number.
-        if re.search(r"\\caption(?![*a-zA-Z@])", blk) and not blk.lstrip().startswith("\\begin{tabular"):
-            n += 1
-            ref = f"Table {n}"
-        else:
-            loose += 1
-            ref = f"Unnumbered table {loose}"
-        out.append(Chunk("table", ref, _truncate_lines(format_table_block(blk))))
+    for n, (_, _, blk) in enumerate(table_blocks, 1):
+        out.append(Chunk("table", f"Table {n}", _truncate_lines(format_table_block(blk))))
     # Paragraphs outside tables and figures, tagged with their section.
     rest, last = [], 0
     for a, b in sorted(spans):

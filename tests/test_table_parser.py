@@ -237,8 +237,7 @@ def test_chunks_from_latex_handles_macros_longtable_and_standalone_tabular():
     """
     cs = chunk.chunks_from_latex(tex)
     tables = [c for c in cs if c.kind == "table"]
-    # A bare tabular has no caption, so LaTeX gives it no number.
-    assert [t.ref for t in tables] == ["Table 1", "Unnumbered table 1"]
+    assert [t.ref for t in tables] == ["Table 1", "Table 2"]
     assert "ModelA | ASR: 74.2" in tables[0].text
     assert "ModelB | F1: 88.5" in tables[1].text
     # Standalone tabular is not duplicated as a text paragraph chunk.

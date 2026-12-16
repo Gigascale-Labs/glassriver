@@ -242,17 +242,30 @@ def _arabic(num: str) -> str:
     return str(total)
 
 
+_PLAIN_TAG = re.compile(r"\s*(table|figure|fig\.?)\s+([\w.\-]+?)\s*[:.]\s*", re.I)
+
+
 def _number(caption: Node) -> tuple[str, str] | None:
     """('table', '3') from the caption tag 'Table 3:'. None when the caption has no such tag."""
     for tag in caption.find("ltx_tag"):
         m = re.fullmatch(r"\s*(table|figure|fig\.?)\s+([\w.\-]+?)\s*[:.]?\s*", text_of(tag), re.I)
         if m:
             return ("table" if m.group(1).lower() == "table" else "figure"), _arabic(m.group(2))
+    # A custom caption command can print the label as plain text with no tag.
+    m = _PLAIN_TAG.match(text_of(caption))
+    if m and not any(True for _ in caption.find("ltx_tag")):
+        return ("table" if m.group(1).lower() == "table" else "figure"), _arabic(m.group(2))
     return None
 
 
 def _caption_text(captions: list[Node]) -> str:
-    return " ".join(text_of(c, skip=frozenset({"ltx_tag"})) for c in captions).strip()
+    texts = []
+    for c in captions:
+        t = text_of(c, skip=frozenset({"ltx_tag"}))
+        if not any(True for _ in c.find("ltx_tag")):
+            t = _PLAIN_TAG.sub("", t, count=1)
+        texts.append(t)
+    return " ".join(texts).strip()
 
 
 def floats(root: Node) -> Iterator[tuple[str, str | None, str, list[Node]]]:
