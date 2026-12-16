@@ -871,6 +871,8 @@ class Language(unittest.TestCase):
         found = {}
         files = ["README.md", "CONTRIBUTING.md", "llms.txt", "docs/catalogs.md", *[f"docs/discovery-{n}.md" for n in ("evals", "guardrails", "interp", "datasets")],
                  *[f"{n}.html" for n in ("index", "evals", "guardrails", "interp", "datasets")]]
+        # Since GB 139 the catalogue pages come from one template. Read it when a page source is missing.
+        files = list(dict.fromkeys(f if (ROOT / f).exists() or not f.endswith(".html") else "catalog.html" for f in files))
         for name in files:
             text = ((LEADS if name.startswith("docs/discovery-") else ROOT) / name).read_text()
             if name.endswith(".html"):
