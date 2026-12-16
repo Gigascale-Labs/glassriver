@@ -170,6 +170,61 @@ python3 leads/catalog_mass.py work --search-usd 1.6 --gate-usd 1.5 --draft-usd 2
 
 Run the lead tests with `uv run --group dev pytest tests/leads`.
 
+## Lineage
+
+Each stage that calls a model records which bytes it ran with: the model, its
+prompts and rubric, the reply schema, the stage code, and the harness files
+(`CLAUDE.md`, `.claude/agents/worker.md`) when a glassland directory holds them.
+Files are git blob SHA-1s. The lineage id is stamped on the rows a model
+decided (not on rows that the deterministic checks fail), and `runs` keeps each run's counts. CI has no harness directory, so it
+records those two files as null. Rows older than this have no lineage.
+
+```sh
+uv run glassriver lineage --stage extract          # quality per version, and what changed
+uv run glassriver lineage --diff <id> <id>         # which files differ
+uv run glassriver lineage --commits <id>           # the commit of each file version
+```
+
+To roll back a bad edit, `git revert` the commit, then re-run the stage. The
+pass rate is the judge's verdict, not measured precision. Rows of one paper are
+not independent, so `ci95` is narrower than the true uncertainty. A re-extraction
+does not restamp a row that already exists.
+
+## Provenance
+
+Each row in `results` says where its number came from. The same fields are in `results_export` and
+in `data/results.json`. `glassriver/provenance.py` computes them. It reads text and parses no LaTeX.
+
+| Field | Holds |
+|---|---|
+| `source_quote_sha256` | SHA-256 of the UTF-8 bytes of `source_quote`. Recompute it from the row. |
+| `source_chunk_sha256` | The same hash of the whole excerpt the extractor read. Re-parse the paper with the same code to compare. NULL on rows made before the column. |
+| `table_id`, `table_row`, `table_col` | The table cell. `table_id` is the excerpt ref (`Table 3`, `Table 3 part 2`, `Table 3#2` for subtable 2). `table_row` and `table_col` count from 0 in the parsed grid (`table_col` 0 is the row header). They are NULL when the excerpt is not a parsed grid or the cell is not unique. |
+| `cited_vs_original` | `original` (this paper measured it), `cited` (it repeats other work), NULL (not known). |
+
+Limits. The hash covers the text the pipeline stored, not the raw LaTeX bytes: the table parser turns
+LaTeX or HTML into a grid first, and rows from the older raw-LaTeX path have the LaTeX row as their
+quote. `extract` drops rows that the model flag or the citation filter mark as cited, so a stored new
+row is `original`. Rows older than these columns have a quote hash and, for tables, a `table_id`
+(backfilled when the database opens); their coordinates and `cited_vs_original` stay NULL, because the
+excerpt is not in the published database. `table_row` counts inside one excerpt part: a table that
+`chunk` splits restarts at 0 in each `part N`.
+
+## Contract with glassbay and the MCP server
+
+`glassriver/contract.py` is the single source of the JSON Schema in
+`contract/glassbay.schema.json` (write it with `python -m glassriver.contract`).
+It covers the per-model result record, the catalogue entry, `catalogs.json`
+and the output of each GlassBay MCP tool. `tests/test_contract.py` checks that
+the `cards` stage writes records that match it and that glassbay `staging`
+accepts them. It also runs glassbay's `tests/test_contract.py` against this
+file. glassbay CI checks its build, its results tables and its MCP outputs
+against this file on `main`, in every pull request.
+
+To add a value that glassbay can reject (a role, a required field): merge the
+glassbay change that accepts it first, then change `glassriver/contract.py`.
+To remove a field: stop writing it, then remove it from the contract.
+
 ## Untrusted input
 
 Paper text is written by third parties and reaches model prompts. Every

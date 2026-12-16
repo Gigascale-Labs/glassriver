@@ -26,7 +26,7 @@ import json
 import re
 from pathlib import Path
 
-from . import config, db
+from . import config, db, lineage
 from .llm import Client, fill, gather_bounded
 
 RUBRIC_VERSION = "cards-v2"
@@ -36,20 +36,6 @@ STOP = {"the", "a", "an", "of", "and", "for", "v", "model", "models", "dataset",
         "bench", "benchmark", "set", "it", "instruct", "base", "pt", "hf", "res", "saes", "sae", "classifier"}
 MIN_RATIO = 0.6
 MAX_CANDIDATES = 40
-
-TABLE = """
-CREATE TABLE IF NOT EXISTS card_links (
-  entry      TEXT NOT NULL,        -- '<catalog>/<id>'
-  role       TEXT NOT NULL,
-  raw_name   TEXT NOT NULL,
-  linked     INTEGER NOT NULL,     -- 1 the rows are about this entry, 0 not
-  method     TEXT NOT NULL,        -- 'llm' | 'manual'
-  reason     TEXT,
-  model      TEXT,
-  decided_at TEXT NOT NULL,
-  PRIMARY KEY (entry, role, raw_name)
-);
-"""
 
 SCHEMA = {
     "type": "object",
@@ -156,6 +142,7 @@ def link_message(entry: dict, cands: list[tuple[str, str]], pub, counts, own: se
 def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts) -> int:
     ep = config.endpoint(cfg, "cards")
     system = fill("cards.md")
+    lin = lineage.describe(cfg, "cards", [ep], ["cards.md"], ["cards.py", "llm.py"], SCHEMA)
 
     async def one(item):
         entry, cands = item
@@ -176,7 +163,7 @@ def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts)
             await client.aclose()
 
     client = None
-    decided = 0
+    decided = linked = 0
     for (entry, cands), got in asyncio.run(go()):
         if isinstance(got, BaseException):
             continue
@@ -184,13 +171,16 @@ def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts)
             if i not in got:
                 continue  # undecided: asked again next run
             pub.execute(
-                "INSERT INTO card_links (entry, role, raw_name, linked, method, reason, model, decided_at) "
-                "VALUES (?, ?, ?, ?, 'llm', ?, ?, ?) ON CONFLICT (entry, role, raw_name) DO UPDATE SET "
-                "linked = excluded.linked, reason = excluded.reason, model = excluded.model, decided_at = excluded.decided_at "
-                "WHERE card_links.method != 'manual'",
-                (entry["key"], role, name, int(got[i]["linked"]), got[i]["reason"][:300], f"{ep['model']} {RUBRIC_VERSION}", db.now()))
+                "INSERT INTO card_links (entry, role, raw_name, linked, method, reason, model, decided_at, lineage_id) "
+                "VALUES (?, ?, ?, ?, 'llm', ?, ?, ?, ?) ON CONFLICT (entry, role, raw_name) DO UPDATE SET "
+                "linked = excluded.linked, reason = excluded.reason, model = excluded.model, decided_at = excluded.decided_at, "
+                "lineage_id = excluded.lineage_id WHERE card_links.method != 'manual'",
+                (entry["key"], role, name, int(got[i]["linked"]), got[i]["reason"][:300], f"{ep['model']} {RUBRIC_VERSION}",
+                 db.now(), lineage.save(pub, lin)))
             decided += 1
+            linked += bool(got[i]["linked"])
     pub.commit()
+    lineage.log_run(pub, lin, {"decided": decided, "linked": linked})
     return decided
 
 
@@ -283,7 +273,6 @@ def write(pub, glassbay: Path, keys: set[str]) -> dict[str, int]:
 
 def run(cfg: dict, glassbay: Path, only: list[str] | None = None, use_llm: bool = True, write_files: bool = True) -> dict:
     pub = db.published(cfg)
-    pub.executescript(TABLE)
     all_entries = entries(glassbay)
     chosen = [e for e in all_entries if not only or e["key"] in only]
     counts = names_by_role(pub)

@@ -52,7 +52,7 @@ def _record_processed(c: dict) -> int:
         stamp = db.now()
         added = 0
         rows = work.execute(
-            "SELECT arxiv_id, prefilter, gate, source_fmt, extracted_at FROM corpus"
+            "SELECT arxiv_id, prefilter, gate, source_fmt, extracted_at, gate_lineage, extract_lineage FROM corpus"
         ).fetchall()
         for r in rows:
             aid = r["arxiv_id"]
@@ -68,9 +68,11 @@ def _record_processed(c: dict) -> int:
                 outcome = "extracted" if aid in has_results else "no_rows"
             else:
                 continue
+            lineage_id = (r["gate_lineage"] if outcome == "gate_no"
+                          else r["extract_lineage"] if outcome in ("extracted", "no_rows") else None)
             pub.execute(
-                "INSERT OR IGNORE INTO processed (arxiv_id, outcome, processed_at) VALUES (?,?,?)",
-                (aid, outcome, stamp),
+                "INSERT OR IGNORE INTO processed (arxiv_id, outcome, processed_at, lineage_id) VALUES (?,?,?,?)",
+                (aid, outcome, stamp, lineage_id),
             )
             added += 1
         if added:
