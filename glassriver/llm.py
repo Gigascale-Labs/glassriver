@@ -38,6 +38,12 @@ def prompt(name: str) -> str:
     return resources.files("glassriver.prompts").joinpath(name).read_text()
 
 
+def scope_with_interp() -> str:
+    """scope.md plus the interpretability block (scope_interp.md). The block applies only to rows with
+    `interp` set. The gate keeps scope.md alone, so it admits no more papers."""
+    return prompt("scope.md") + "\n" + prompt("scope_interp.md")
+
+
 def fill(name: str, **values: str) -> str:
     """A prompt with {placeholders} replaced. Not str.format: the prompts
     contain literal braces (LaTeX, JSON examples)."""
