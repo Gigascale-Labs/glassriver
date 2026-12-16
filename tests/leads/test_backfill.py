@@ -65,7 +65,7 @@ class Seeds(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 20)
         for row in rows:
             self.assertEqual(row["view"], "safety")
-            self.assertNotIn("review", row)  # The spec marks developer-card-pages as human review (decision of 2026-12-16).
+            self.assertEqual(row["review"], "agent")  # The user sent the seeds to the gate (2026-12-16).
             self.assertTrue(all(u.startswith("https://") for u in row["links"].values()))
         self.assertEqual(len({tuple(r["links"].values()) for r in rows}), len(rows))
 

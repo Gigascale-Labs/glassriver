@@ -30,7 +30,7 @@ Rejection reasons:
 | --- | --- | --- | --- |
 | arxiv-modelcards | arxiv | agent | The agent drafts from the abstract and the paper. |
 | hf-models-modelcards | hf-hub | human | Leads only. |
-| developer-card-pages | manual | human | Leads from `research/seed-leads/developer-card-pages.json`. A seed is `review: human` unless the seed sets `review: agent`. A person reads the leads (PR body); the gate and the drafter skip them. |
+| developer-card-pages | manual | human | Leads from `research/seed-leads/developer-card-pages.json`. Every seed sets `review: agent` (user decision of 2026-12-16): the gate judges them and the user reads only what passes. A seed without `review` is a human lead; the gate and the drafter skip it. |
 
 ## Drafting
 
