@@ -154,6 +154,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=240, help="seconds for one call")
     ap.add_argument("--cache", type=Path, default=HERE / ".gate-pages")
     ap.add_argument("--extra-body", default="", help='JSON merged into each request, e.g. \'{"chat_template_kwargs": {"enable_thinking": false}}\'')
+    ap.add_argument("--either", action="store_true", help="score the 'either' leads instead of the labelled set")
     ap.add_argument("--out", type=Path, help="write per-item rows as JSON")
     args = ap.parse_args()
     if not 1 <= args.concurrency <= MAX_CONCURRENCY:
@@ -176,8 +177,11 @@ def main():
         print(f"prefetched {len(everything)} leads; pages loaded per lead: min {min(n_pages)} max {max(n_pages)}; leads with no page: {n_pages.count(0)}")
         return
 
-    todo = scored[: args.limit] if args.limit else scored
-    print(f"model {model} at {base_url}; items {len(todo)} of {len(scored)} scored ({len(either)} either not run, {len(missing)} labels not in ledger)", flush=True)
+    todo = either if args.either else scored
+    if args.limit:
+        todo = todo[: args.limit]
+    kind = "either" if args.either else "scored"
+    print(f"model {model} at {base_url}; items {len(todo)} of {len(either) if args.either else len(scored)} {kind} ({len(missing)} labels not in ledger)", flush=True)
 
     t0 = time.monotonic()
     lock = threading.Lock()
@@ -198,15 +202,19 @@ def main():
 
         start = time.monotonic()
         error = ""
+        reputable, why = False, ""
         try:
             pages = catalog_gate.read_pages(lead, read)
             if not pages:
-                return {"key": key, "catalog": catalog, "label": label, "verdict": "out", "reason": "unread", "calls": [], "secs": 0.0, "error": "no page"}
+                return {"key": key, "catalog": catalog, "label": label, "verdict": "out", "reason": "unread",
+                        "reputable": False, "why": "", "calls": [], "secs": 0.0, "error": "no page"}
             answer = catalog_gate.judge(model, catalog, lead, pages, send=send, hide_self=True)
             verdict, reason = answer["verdict"], answer["reason"]
+            reputable, why = answer["reputable"], answer["why"]
         except (OSError, urllib.error.URLError, TimeoutError, RuntimeError, KeyError) as e:
             verdict, reason, error = "error", "error", f"{type(e).__name__}: {str(e)[:150]}"
-        return {"key": key, "catalog": catalog, "label": label, "verdict": verdict, "reason": reason, "calls": calls,
+        return {"key": key, "catalog": catalog, "label": label, "verdict": verdict, "reason": reason,
+                "reputable": reputable, "why": why, "calls": calls,
                 "secs": sum(c["secs"] for c in calls), "wall": time.monotonic() - start, "error": error}
 
     with ThreadPoolExecutor(args.concurrency) as pool:
@@ -243,9 +251,13 @@ def main():
               f"output tokens per item mean {statistics.mean(toks):.0f} sd {sd(toks):.0f}")
     for r in errors[:5]:
         print("error:", r["key"][-60:], r["error"])
-    for r in rows:
-        if r["verdict"] != "error" and r["label"] != ("in" if r["verdict"] == "in" else "out"):
-            print(f"  XX label {r['label']:3} got {r['verdict']:3} {r['reason'][:14]:14} {r['key'].split('/', 3)[-1][:70]}")
+    if args.either:
+        for r in rows:
+            print(f"  {r['catalog']:10} {r['verdict']:3} {r['reason'][:14]:14} cred={str(r['reputable']):5} {r['key'].split('/', 3)[-1][:55]:55} {r['why'][:120]}")
+    else:
+        for r in rows:
+            if r["verdict"] != "error" and r["label"] != ("in" if r["verdict"] == "in" else "out"):
+                print(f"  XX label {r['label']:3} got {r['verdict']:3} {r['reason'][:14]:14} {r['key'].split('/', 3)[-1][:70]}")
     if args.out:
         args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "rows": rows}, indent=1))
 

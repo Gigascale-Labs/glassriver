@@ -29,7 +29,11 @@ from .llm import Client, fill, gather_bounded, prompt
 RUBRIC_VERSION = "consolidate-v2"
 EMBED_CANDIDATE = 0.80
 KINDS = {"model": "model_raw", "eval": "eval_raw", "attack": "attack_raw", "guardrail": "guardrail_raw"}
-GENERIC = {"custom", "ours", "our", "proposed", "baseline", "ourdataset", "ourbenchmark", "none", "na", "unknown"}
+GENERIC = {
+    "custom", "ours", "our", "proposed", "baseline", "ourdataset", "ourbenchmark", "none", "na", "unknown",
+    "all", "avg", "average", "overall", "total", "mean",
+}
+_LATEX_RE = re.compile(r"[$\\{}^]|ext(?:tt|bf|it|rm|sc|style)\{")
 HUB_PREFIX = re.compile(r"^(?:[\w.-]+/)(?=[\w.-]+$)")
 
 FAMILIES = [
@@ -53,6 +57,18 @@ def key(name: str) -> str:
     s = re.sub(r"\\[a-z]+\{([^}]*)\}", r"\1", s)  # \textsc{x} -> x
     s = re.sub(r"[\s_\-–—()\[\]{}'\"`,:;]+", "", s)
     return s
+
+
+def is_noise(name: str, kind: str = "") -> bool:
+    """Return True when a raw entity name is extraction noise or a generic label."""
+    k = key(name)
+    if len(k) <= 1 or k in GENERIC:
+        return True
+    if _LATEX_RE.search(name) or "?" in name:
+        return True
+    if kind == "attack" and len(name.split()) >= 12:
+        return True
+    return False
 
 
 def family(name: str) -> str | None:
@@ -120,9 +136,9 @@ def run(cfg: dict, use_llm: bool = True) -> dict[str, int]:
         raw = Counter(r[0] for r in pub.execute(f"SELECT {col} FROM results WHERE {col} IS NOT NULL"))
         by_key: dict[str, Counter] = defaultdict(Counter)
         for name, n in raw.items():
-            k = key(name)
-            if k and k not in GENERIC:
-                by_key[k][name] += n
+            if is_noise(name, kind):
+                continue
+            by_key[key(name)][name] += n
         keys = sorted(by_key)
         spelling = {k: by_key[k].most_common(1)[0][0] for k in keys}
 

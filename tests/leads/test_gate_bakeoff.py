@@ -63,3 +63,24 @@ def test_rejects_bad_cli_before_loading_leads(status_file, monkeypatch, capsys, 
         gate_bakeoff.main()
     assert exc.value.code == 2
     assert message in capsys.readouterr().err
+
+
+def test_either_flag_runs_only_either_items(status_file, monkeypatch, tmp_path):
+    status_file.write_text(json.dumps({
+        "status": "running", "base_url": "http://127.0.0.1:8302/v1", "model": "served"
+    }))
+    out = tmp_path / "either.json"
+    scored = [("evals", "https://example.com/s", "in", {"name": "s", "links": {}}, "labels")]
+    either = [("guardrails", "https://example.com/e", "either", {"name": "e", "links": {"Weights": "https://example.com/e"}}, "labels")]
+    monkeypatch.setattr(gate_bakeoff, "load_items", lambda: (scored, either, []))
+    monkeypatch.setattr(gate_bakeoff, "cached_read", lambda folder: (lambda url: "page text"))
+    monkeypatch.setattr(gate_bakeoff.catalog_gate, "read_pages", lambda lead, read: {"Weights": "page text"})
+    monkeypatch.setattr(gate_bakeoff.catalog_gate, "judge", lambda *a, **kw: {
+        "verdict": "out", "reason": "not-credible", "reputable": False, "why": "no paper"
+    })
+    monkeypatch.setattr(sys, "argv", ["gate_bakeoff.py", "--either", "--cache", str(tmp_path / "cache"), "--out", str(out)])
+    gate_bakeoff.main()
+    saved = json.loads(out.read_text())
+    assert [r["key"] for r in saved["rows"]] == ["https://example.com/e"]
+    assert saved["rows"][0]["reputable"] is False
+    assert saved["rows"][0]["why"] == "no paper"
