@@ -190,6 +190,26 @@ pass rate is the judge's verdict, not measured precision. Rows of one paper are
 not independent, so `ci95` is narrower than the true uncertainty. A re-extraction
 does not restamp a row that already exists.
 
+## Provenance
+
+Each row in `results` says where its number came from. The same fields are in `results_export` and
+in `data/results.json`. `glassriver/provenance.py` computes them. It reads text and parses no LaTeX.
+
+| Field | Holds |
+|---|---|
+| `source_quote_sha256` | SHA-256 of the UTF-8 bytes of `source_quote`. Recompute it from the row. |
+| `source_chunk_sha256` | The same hash of the whole excerpt the extractor read. Re-parse the paper with the same code to compare. NULL on rows made before the column. |
+| `table_id`, `table_row`, `table_col` | The table cell. `table_id` is the excerpt ref (`Table 3`, `Table 3 part 2`, `Table 3#2` for subtable 2). `table_row` and `table_col` count from 0 in the parsed grid (`table_col` 0 is the row header). They are NULL when the excerpt is not a parsed grid or the cell is not unique. |
+| `cited_vs_original` | `original` (this paper measured it), `cited` (it repeats other work), NULL (not known). |
+
+Limits. The hash covers the text the pipeline stored, not the raw LaTeX bytes: the table parser turns
+LaTeX or HTML into a grid first, and rows from the older raw-LaTeX path have the LaTeX row as their
+quote. `extract` drops rows that the model flag or the citation filter mark as cited, so a stored new
+row is `original`. Rows older than these columns have a quote hash and, for tables, a `table_id`
+(backfilled when the database opens); their coordinates and `cited_vs_original` stay NULL, because the
+excerpt is not in the published database. `table_row` counts inside one excerpt part: a table that
+`chunk` splits restarts at 0 in each `part N`.
+
 ## Contract with glassbay and the MCP server
 
 `glassriver/contract.py` is the single source of the JSON Schema in

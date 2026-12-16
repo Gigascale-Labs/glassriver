@@ -6,6 +6,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import provenance
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -20,7 +22,10 @@ def _open(path: Path, schema: str) -> sqlite3.Connection:
 
 # Columns added after the first release. A database made earlier gets them on open.
 ADDED_COLUMNS = {
-    "results": {"interp_raw": "TEXT", "layer": "TEXT", "extract_lineage": "TEXT", "judge_lineage": "TEXT"},
+    "results": {"interp_raw": "TEXT", "layer": "TEXT", "extract_lineage": "TEXT", "judge_lineage": "TEXT",
+                "source_quote_sha256": "TEXT", "source_chunk_sha256": "TEXT", "table_id": "TEXT",
+                "table_row": "INTEGER", "table_col": "INTEGER",
+                "cited_vs_original": "TEXT CHECK (cited_vs_original IN ('original','cited'))"},
     "merge_decisions": {"lineage_id": "TEXT"},
     "processed": {"lineage_id": "TEXT"},
     "card_links": {"lineage_id": "TEXT"},
@@ -39,6 +44,8 @@ def _add_columns(con: sqlite3.Connection, added: dict[str, dict[str, str]]) -> N
 def published(cfg: dict) -> sqlite3.Connection:
     con = _open(cfg["db"], "schema.sql")
     _add_columns(con, ADDED_COLUMNS)
+    if provenance.backfill(con):
+        con.commit()
     return con
 
 

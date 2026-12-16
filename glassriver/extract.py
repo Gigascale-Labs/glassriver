@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 
-from . import config, db, lineage
+from . import config, db, lineage, provenance
 from .llm import BudgetExceeded, fill, gather_bounded, prompt
 from .opencode_llm import make_client
 
@@ -305,7 +305,7 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     client = make_client(cfg, ep)
     system = fill("extract.md", scope=prompt("scope.md"))
     extractor = f"{ep['model']} {PROMPT_VERSION}"
-    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md"], ["extract.py", "llm.py"], SCHEMA)
+    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md"], ["extract.py", "llm.py", "provenance.py"], SCHEMA)
 
     async def one(c):
         out = await client.json(system, user_message(by_id[c["arxiv_id"]], c), SCHEMA, "rows", max_tokens=12000)
@@ -342,12 +342,15 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
                 (aid, p["title"], p["url"], p["published"]),
             )
         for r in rows:
+            quote = derive_quote(c["text"], _clean(r["value_text"]) or "", r["model"])
+            prov = provenance.fields(c, quote, _clean(r["value_text"]) or "")
             cur = pub.execute(
                 """INSERT OR IGNORE INTO results
                 (arxiv_id, model_raw, eval_raw, attack_raw, guardrail_raw, interp_raw, layer, metric, value,
                  value_text, unit, higher_is_better, n_samples, uncertainty, judge, setting,
-                 self_reported, source_kind, source_ref, source_quote, extractor, extracted_at, extract_lineage)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 self_reported, source_kind, source_ref, source_quote, extractor, extracted_at, extract_lineage,
+                 source_quote_sha256, source_chunk_sha256, table_id, table_row, table_col, cited_vs_original)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     aid, _clean(r["model"]) or "", _clean(r["eval"]) or "",
                     _clean(r["attack"]), _clean(r["guardrail"]), _clean(r["interp"]), _clean(r["layer"]),
@@ -357,8 +360,9 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
                     None if r["higher_is_better"] is None else int(r["higher_is_better"]),
                     r["n_samples"], _clean(r["uncertainty"]), _clean(r["judge"]),
                     _clean(r["setting"]), int(bool(r["self_reported"])),
-                    c["kind"], c["ref"], derive_quote(c["text"], _clean(r["value_text"]) or "", r["model"]),
-                    extractor, stamp, lin.id,
+                    c["kind"], c["ref"], quote, extractor, stamp, lin.id,
+                    prov["source_quote_sha256"], prov["source_chunk_sha256"], prov["table_id"],
+                    prov["table_row"], prov["table_col"], prov["cited_vs_original"],
                 ),
             )
             counts["rows"] += cur.rowcount

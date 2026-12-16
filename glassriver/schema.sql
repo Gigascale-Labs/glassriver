@@ -79,7 +79,16 @@ CREATE TABLE IF NOT EXISTS results (
   extracted_at   TEXT NOT NULL,           -- ISO 8601 UTC
 
   extract_lineage TEXT,                   -- lineage.id of the extract run; NULL = older than lineage
-  judge_lineage   TEXT                    -- lineage.id of the verify run that set the verdict
+  judge_lineage   TEXT,                   -- lineage.id of the verify run that set the verdict
+
+  -- Provenance (glassriver/provenance.py). NULL = unknown, e.g. a row older than these columns.
+  source_quote_sha256 TEXT,               -- sha256 of source_quote (UTF-8)
+  source_chunk_sha256 TEXT,               -- sha256 of the whole excerpt the extractor read
+  table_id        TEXT,                   -- table rows: the excerpt ref, "Table 3", "Table 3 part 2", "Table 3#2" (subtable)
+  table_row       INTEGER,                -- 0-based body row of that grid; NULL when the cell is not unique
+  table_col       INTEGER,                -- 0-based column in the "Columns:" line (0 = row header)
+  -- 'original': this paper measured the number. 'cited': it repeats other work's number.
+  cited_vs_original TEXT CHECK (cited_vs_original IN ('original','cited'))
 );
 
 -- One extraction of one number from one place, so a re-run is idempotent.
@@ -177,6 +186,7 @@ SELECT
   r.metric, r.value, r.value_text, r.unit, r.higher_is_better,
   r.n_samples, r.uncertainty, r.judge, r.setting, r.self_reported,
   r.source_kind, r.source_ref, r.verdict,
+  r.source_quote_sha256, r.source_chunk_sha256, r.table_id, r.table_row, r.table_col, r.cited_vs_original,
   lower(COALESCE(e.name, r.eval_raw)) || '|' || lower(r.metric) || '|' ||
     COALESCE(r.unit, '') || '|' || lower(COALESCE(r.judge, '')) AS cohort_key
 FROM results r
