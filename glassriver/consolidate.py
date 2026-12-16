@@ -24,9 +24,10 @@ import unicodedata
 from collections import Counter, defaultdict
 
 from . import config, db, lineage
+from .merge_guard import veto
 from .llm import BudgetExceeded, Client, fill, gather_bounded, prompt
 
-RUBRIC_VERSION = "consolidate-v2"
+RUBRIC_VERSION = "consolidate-v3"  # v3: merge_guard veto after the judges (GR 17)
 EMBED_CANDIDATE = 0.80
 KINDS = {"model": "model_raw", "eval": "eval_raw", "attack": "attack_raw", "guardrail": "guardrail_raw"}
 GENERIC = {
@@ -123,7 +124,7 @@ def run(
     endpoint_b: str | None = None,
 ) -> dict[str, int]:
     pub = db.published(cfg)
-    counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0, "budget_stopped": 0}
+    counts = {"entities": 0, "pairs_asked": 0, "merged_by_llm": 0, "budget_stopped": 0, "vetoed": 0}
     model = ep = ep_b = lin = None
     tag = ""
     same = 0
@@ -176,6 +177,8 @@ def run(
                     elif not o["same"]:
                         first[p] = {"same": False, "reason": "B: " + o["reason"]}
             for (a, b), out in first.items():
+                if not isinstance(out, BaseException) and out["same"] and (why := veto(kind, spelling[a], spelling[b])):
+                    out = {"same": False, "reason": "guard: " + why}
                 if isinstance(out, BudgetExceeded):
                     counts["budget_stopped"] += 1
                     continue
@@ -192,6 +195,9 @@ def run(
         # Manual decisions apply even to pairs the embedding did not propose.
         for (a, b), (same, by) in decided.items():
             if same and a in by_key and b in by_key:
+                if by != "manual" and veto(kind, spelling[a], spelling[b]):
+                    counts["vetoed"] += 1  # a stored judge decision the guard now blocks; the row is not rewritten
+                    continue
                 uf.union(a, b)
                 counts["merged_by_llm"] += by != "manual"
 

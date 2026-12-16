@@ -138,7 +138,7 @@ def test_cloud_consolidate_reads_merge_decisions_first_and_uses_consolidate_md(c
     row_cloud = con.execute(
         "SELECT decided_by FROM merge_decisions WHERE kind='model' AND a='llama38b' AND b='llama38binstruct'"
     ).fetchone()
-    assert row_cloud["decided_by"] == "anthropic/claude-sonnet-5.5 consolidate-v2"
+    assert row_cloud["decided_by"] == "anthropic/claude-sonnet-5.5 consolidate-v3"
 
 
 def test_cloud_consolidate_budget_exceeded_keeps_decided_and_rebuilds(cfg, monkeypatch):
