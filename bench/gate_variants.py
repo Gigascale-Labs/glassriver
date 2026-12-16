@@ -30,7 +30,7 @@ import catalog_gate  # noqa: E402
 
 RESEARCH = HERE.parent / "leads/research"
 SETS = {"tune": RESEARCH / "gate-labels.json", "heldout": RESEARCH / "gate-labels-gr65.json"}  # Label files: {"labels"|"heldout": {catalog: {key: label}}}.
-SAMPLE = RESEARCH / "gate-sample-gr65.json"  # The leads of the heldout set, drawn before they were labelled: {catalog: [key]}.
+SAMPLE = RESEARCH / "gate-sample-gr65.json"  # The heldout leads, drawn before they were labelled: {"leads": {catalog: [key]}, "strata": {key: name}, ...}.
 ARMS = ("prod", "rules", "second", "second-rules")
 FIRST = {"second": "prod", "second-rules": "rules"}
 MAX_CONCURRENCY = 4
@@ -92,7 +92,7 @@ def load_items(name):
     the gate runs on it before and after the labels exist, so the run does not read the labels."""
     ledgers = {c: json.loads((bake.LEDGERS / f"{c}.json").read_text())["candidates"] for c in catalog_gate.PAGES}
     if name == "heldout":
-        keys = [(c, k) for c, leads in json.loads(SAMPLE.read_text()).items() for k in leads]
+        keys = [(c, k) for c, leads in json.loads(SAMPLE.read_text())["leads"].items() for k in leads]
     else:
         keys = [ck for ck, label in labels_of(name).items() if label != "either"]
     return [(c, k, ledgers[c][k]) for c, k in keys if k in ledgers[c]]
@@ -112,6 +112,72 @@ def read_rows(path, labels=None):
                 continue
         rows.append(row)
     return rows
+
+
+GAPS = {"arxiv.org": 3.1, "huggingface.co": 1.0, "github.com": 1.5}
+RETRY_WAITS = (10, 30, 90)
+
+
+def polite_read(folder):
+    """A page reader with a disk cache, a gap between requests to one host, and retries. Only a permanent failure is cached.
+    A page that keeps failing for now raises and is not cached. Public pages only (common.get)."""
+    from urllib.parse import urlsplit
+    import urllib.error
+    folder.mkdir(parents=True, exist_ok=True)
+    next_at, guard = {}, threading.Lock()
+
+    def wait(host):
+        with guard:
+            delay = next_at.get(host, 0) - time.monotonic()
+            next_at[host] = max(time.monotonic(), next_at.get(host, 0)) + GAPS.get(host, 1.0)
+        if delay > 0:
+            time.sleep(delay)
+
+    def read(url):
+        path = folder / __import__("hashlib").sha1(url.encode()).hexdigest()
+        if not path.exists():
+            host = urlsplit(url).netloc
+            for pause in (*RETRY_WAITS, None):
+                wait(host)
+                try:
+                    path.write_text(bake.get(url))
+                    break
+                except urllib.error.HTTPError as error:
+                    if error.code in (429, 500, 502, 503, 504) and pause is not None:
+                        time.sleep(pause)
+                        continue
+                    if error.code in (429, 500, 502, 503, 504):
+                        raise
+                    path.write_text(bake.FAILED)
+                    break
+                except ValueError:
+                    path.write_text(bake.FAILED)
+                    break
+        text = path.read_text()
+        if text == bake.FAILED:
+            raise OSError("cached failure")
+        return text
+    return read
+
+
+def prefetch(args):
+    """Cache the pages of the set, then print how many leads have no page."""
+    read = polite_read(args.cache)
+    items = load_items(args.set)
+    none = []
+
+    def one(item):
+        try:
+            if not catalog_gate.read_pages(item[2], read):
+                none.append(item[1])
+        except OSError as error:
+            none.append(f"{item[1]} (failed now: {error})")
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(one, items))
+    print(f"{len(items)} leads; no page for {len(none)}")
+    for key in none:
+        print("  no page:", key)
 
 
 def sender(base_url, model, calls):
@@ -195,6 +261,8 @@ def run(args):
     with ThreadPoolExecutor(args.concurrency) as pool:
         list(pool.map(one, todo))
     print(f"done in {time.monotonic() - start:.0f} s; errors {len(failures)}", flush=True)
+    if failures:
+        sys.exit(1)  # A run again does the rows that failed.
 
 
 def measures(rows):
@@ -244,11 +312,12 @@ def main():
     ap.add_argument("--dir", type=Path, default=HERE / "results/gr65")
     ap.add_argument("--cache", type=Path, default=HERE / ".gate-pages")
     ap.add_argument("--concurrency", type=int, default=MAX_CONCURRENCY)
+    ap.add_argument("--prefetch", action="store_true", help="cache the pages of the set (public reads, no model), then stop")
     ap.add_argument("--score", action="store_true", help="print the measures of the result files, then stop")
     args = ap.parse_args()
     if not 1 <= args.concurrency <= MAX_CONCURRENCY:
         ap.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}")
-    score(args) if args.score else run(args)
+    score(args) if args.score else prefetch(args) if args.prefetch else run(args)
 
 
 if __name__ == "__main__":
