@@ -191,3 +191,17 @@ def test_derive_quote_latex_pm_and_missing_and_long():
     long = "x " * 400 + "ASR was 12.5 here " + "y " * 400
     q = derive_quote(long, "12.5", "")
     assert "12.5" in q and len(q) <= 300
+
+
+# --- pair audit --------------------------------------------------------------
+
+def test_pair_audit_summary_counts_false_and_true_merges():
+    from glassriver import pair_audit
+
+    items = [{"label": "different"}, {"label": "same"}, {"label": "same"}]
+    verdicts = [[True, False], [True, True], [False, None]]
+    s = pair_audit.summarise(items, verdicts)
+    assert s["same_per_run"] == [2, 1]
+    assert s["failed_per_run"] == [0, 1]
+    assert s["false_merges_per_run"] == [1, 0]
+    assert s["true_merges_per_run"] == [1, 1]
