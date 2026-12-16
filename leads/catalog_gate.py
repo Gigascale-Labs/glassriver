@@ -22,6 +22,14 @@ REASON_TOKENS = 1000
 CHARS_PER_TOKEN = 3
 RATES = {}
 
+# Local thinking models. A local vLLM server does not get OpenRouter's "reasoning" field, so the model can think past max_tokens.
+# Listed models get a client-side bound (bounded_think). The keys are local served names, so OpenRouter requests do not change.
+# Budgets come from bench/gate_bakeoff.py on the hand labels (GR 61). A model that is not listed is called once, as before.
+THINK_TOKENS = {"nvidia/Qwen3.6-35B-A3B-NVFP4": 1000}
+CAPPED_ANSWER_TOKENS = 1000
+THINK_END = "</think>"
+THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
+
 
 # The second judge. It asks one question: would an AI safety researcher pick this up and use it?
 USES = {
@@ -160,6 +168,28 @@ def parse(text):
     return None
 
 
+def bounded_think(send, body, budget):
+    """One answer from a thinking model with at most `budget` thinking tokens. Returns a result that holds only the answer.
+    Call 1 stops at the budget. If it is cut there, call 2 closes the thinking and continues the same turn with the answer.
+    Text inside the thinking is never returned: a draft JSON there is not the answer."""
+    result = send({**body, "max_tokens": budget})
+    choice = result["choices"][0]
+    message = choice["message"]
+    cost = float((result.get("usage") or {}).get("cost") or 0)
+    text = message.get("content") or ""
+    if choice.get("finish_reason") == "length":
+        # A server with a reasoning parser returns the thinking apart from the content.
+        thinking = message.get("reasoning_content") or message.get("reasoning") or text.partition(THINK_END)[0]
+        turn = {"role": "assistant", "content": thinking.rstrip() + THINK_CLOSE}
+        result = send({**body, "messages": [*body["messages"], turn], "continue_final_message": True,
+                       "add_generation_prompt": False, "max_tokens": CAPPED_ANSWER_TOKENS})
+        choice = result["choices"][0]
+        cost += float((result.get("usage") or {}).get("cost") or 0)
+        text = choice["message"].get("content") or ""
+    answer = {**choice, "message": {**choice["message"], "content": text.rpartition(THINK_END)[2]}}
+    return {**result, "choices": [answer], "usage": {**(result.get("usage") or {}), "cost": cost}}
+
+
 def listed_names(catalog, extra=(), hide=()):
     """Names of the listed entries. An entry that links a URL in `hide` is left out (scoring a lead that is now an entry)."""
     hide = {canonical(u) for u in hide}
@@ -185,7 +215,8 @@ def judge(model, catalog, lead, pages, budget_left=None, send=None, listed=(), h
             break
         body = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": ANSWER_TOKENS + REASON_TOKENS,
                 "temperature": 0 if attempt == 0 else RETRY_TEMPERATURE, "reasoning": {"max_tokens": REASON_TOKENS}, "usage": {"include": True}}
-        result = (send or openrouter.post)(body)
+        post = send or openrouter.post
+        result = bounded_think(post, body, THINK_TOKENS[model]) if model in THINK_TOKENS else post(body)
         cost += float((result.get("usage") or {}).get("cost") or 0)
         answer = parse((result["choices"][0]["message"].get("content") or ""))
         if answer is not None and (answer["verdict"] == "in" or str(answer.get("reason", "")) not in BAD_REASONS):
