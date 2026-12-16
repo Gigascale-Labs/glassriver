@@ -1,0 +1,8 @@
+{
+  "note": "Gate config for the Inspect leads (GB 11). The model and URL come from status_file, so the winner of the W4 model choice needs no edit here. Local only: cost is 0, budget_usd is a ceiling. Repo cap for paid calls is USD 0.50.",
+  "status_file": "/home/stephen/glassland/gpu/STATUS.json",
+  "catalog": "evals",
+  "count": 300,
+  "workers": 8,
+  "budget_usd": 0.5
+}
