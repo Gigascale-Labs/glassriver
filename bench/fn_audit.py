@@ -14,6 +14,7 @@ and scores a label for each sampled lead.
 
 `rerun` needs GLASSBAY_DIR (a glassbay checkout with catalogs/). Its calls go only to the endpoint in gpu/STATUS.json, at most 4 at a time.
 No ledger or database is written. The page cache and the rerun rows go to --dir (keep it outside the repo).
+A periodic review draws a new sample (`sample --sample-file NEW.json --seed N`), a person labels it, and `score` reads both files.
 Labels: leads/research/fn-audit-labels.json = {"labeller": ..., "labels": {key: {"label": "in"|"out"|"either", "note": ...}}}.
 """
 import argparse
@@ -269,6 +270,15 @@ def cmd_sample(args):
               f"conf n={len(confs)} median {confs[len(confs) // 2]:.3f} min {confs[0]:.3f}")
 
 
+def clip(text, chars):
+    """The part of a page that holds content: after the site navigation of GitHub and Hugging Face pages, from the abstract on arXiv."""
+    for marker in ("to refresh your session.", "dataset card", "model card", "abstract:"):
+        if marker in text:
+            text = text.rsplit(marker, 1)[-1] if marker.startswith("to refresh") else text.split(marker, 1)[-1]
+            break
+    return text.strip()[:chars]
+
+
 def cmd_show(args):
     sys.path.insert(0, str(HERE))
     import gate_bakeoff as bake  # noqa: E402
@@ -281,7 +291,7 @@ def cmd_show(args):
         meta = {k: record[k] for k in ("name", "links", "downloads", "released", "license", "snippet", "tags") if record.get(k) not in (None, "", [])}
         print(f"=== {i} {lead['key']}\n{json.dumps(meta, ensure_ascii=False)[:700]}")
         for url, text in catalog_gate.read_pages(record, read).items():
-            print(f"--- {url}\n{text[: args.chars]}")
+            print(f"--- {url}\n{clip(text, args.chars)}")
 
 
 def cmd_score(args):
@@ -332,6 +342,7 @@ def cmd_bench(args):
 
 
 def main():
+    global SAMPLE, LABELS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("population")
@@ -354,7 +365,11 @@ def main():
     w.add_argument("--chars", type=int, default=2500)
     sub.add_parser("score")
     sub.add_parser("bench")
+    for p in sub.choices.values():
+        p.add_argument("--sample-file", type=Path, default=SAMPLE, help="the sample (default: the GR 51 sample)")
+        p.add_argument("--labels-file", type=Path, default=LABELS, help="the labels (default: the GR 51 labels)")
     args = ap.parse_args()
+    SAMPLE, LABELS = args.sample_file, args.labels_file
     if getattr(args, "concurrency", 1) > MAX_CONCURRENCY or getattr(args, "concurrency", 1) < 1:
         ap.error(f"--concurrency must be between 1 and {MAX_CONCURRENCY}")
     {"population": cmd_population, "rerun": cmd_rerun, "prefetch": cmd_prefetch, "sample": cmd_sample, "show": cmd_show, "score": cmd_score, "bench": cmd_bench}[args.cmd](args)
