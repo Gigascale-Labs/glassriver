@@ -230,9 +230,10 @@ def main():
                     load["before"] = generated_tokens(base_url)
             result, secs = call_local(base_url, {**body, **extra, "model": model}, args.timeout)
             content = (result["choices"][0]["message"].get("content") or "")
+            answer = content if body.get("continue_final_message") else catalog_gate.after_thinking(content)
             call = {"secs": secs, "tokens": (result.get("usage") or {}).get("completion_tokens", 0),
                     "prompt_tokens": (result.get("usage") or {}).get("prompt_tokens", 0),
-                    "json_ok": catalog_gate.parse(content.rpartition(catalog_gate.THINK_END)[2]) is not None,
+                    "json_ok": catalog_gate.parse(answer) is not None,
                     "finish": result["choices"][0].get("finish_reason")}
             if body.get("continue_final_message"):  # The second half of a bounded answer: one row for both calls.
                 head = calls.pop()

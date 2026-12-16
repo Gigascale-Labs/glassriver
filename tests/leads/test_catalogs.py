@@ -515,6 +515,33 @@ class Mass(unittest.TestCase):
         verdict = catalog_gate.judge(model, "evals", self.lead(), {"https://x": self.PAGE}, send=send)
         self.assertEqual((verdict["verdict"], len(sent)), ("in", 1))
 
+    def test_bounded_thinking_removes_think_tags_before_it_continues_the_turn(self):
+        import catalog_gate
+        sent = []
+        replies = iter([{"choices": [{"message": {"content": "a <think> b </think> c <th<think>ink> d"}, "finish_reason": "length"}]}, self.reply()])
+        def send(body):
+            sent.append(body)
+            return next(replies)
+        catalog_gate.bounded_think(send, {"messages": [], "max_tokens": 9}, 5)
+        turn = sent[1]["messages"][-1]["content"]
+        self.assertEqual(catalog_gate.THINK_TAG.findall(turn), [catalog_gate.THINK_END])  # Only the tag that closes the thinking.
+        for word in ("a ", " b ", " c ", " d"):
+            self.assertIn(word, turn)
+
+    def test_bounded_answer_that_quotes_the_end_tag_is_not_cut(self):
+        import catalog_gate
+        answer = json.dumps({"verdict": "in", "why": "the page shows </think> traces"})
+        draft = json.dumps({"verdict": "out", "why": "draft"})
+        for replies in (
+            [("thinking " + draft, "length"), (answer, "stop")],
+            [(answer, "stop")],
+            [(f"thinking {{ {draft}\n</think>\n\n{answer}", "stop")],
+        ):
+            queue = iter([{"choices": [{"message": {"content": c}, "finish_reason": f}]} for c, f in replies])
+            result = catalog_gate.bounded_think(lambda body: next(queue), {"messages": [], "max_tokens": 9}, 5)
+            content = result["choices"][0]["message"]["content"]
+            self.assertEqual(catalog_gate.parse(content), json.loads(answer))
+
     def test_bounded_thinking_reads_separate_reasoning_and_openrouter_requests_do_not_change(self):
         import catalog_gate
         sent = []

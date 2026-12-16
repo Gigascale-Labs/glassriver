@@ -28,6 +28,7 @@ RATES = {}
 THINK_TOKENS = {"nvidia/Qwen3.6-35B-A3B-NVFP4": 1000}
 CAPPED_ANSWER_TOKENS = 1000
 THINK_END = "</think>"
+THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
 
 
@@ -168,6 +169,23 @@ def parse(text):
     return None
 
 
+def after_thinking(text):
+    """The answer part of raw content: the text after the last </think> that is not inside a JSON object.
+    A </think> inside the JSON answer is a quote, not the end of the thinking."""
+    decoder, json_end, cut = json.JSONDecoder(), 0, 0
+    for found in re.finditer(r"\{|</think>", text):
+        if found.start() < json_end:
+            continue
+        if found.group() == THINK_END:
+            cut = found.end()
+        else:
+            try:
+                json_end = decoder.raw_decode(text, found.start())[1]
+            except ValueError:
+                pass
+    return text[cut:]
+
+
 def bounded_think(send, body, budget):
     """One answer from a thinking model with at most `budget` thinking tokens. Returns a result that holds only the answer.
     Call 1 stops at the budget. If it is cut there, call 2 closes the thinking and continues the same turn with the answer.
@@ -179,14 +197,17 @@ def bounded_think(send, body, budget):
     text = message.get("content") or ""
     if choice.get("finish_reason") == "length":
         # A server with a reasoning parser returns the thinking apart from the content.
-        thinking = message.get("reasoning_content") or message.get("reasoning") or text.partition(THINK_END)[0]
-        turn = {"role": "assistant", "content": thinking.rstrip() + THINK_CLOSE}
+        thinking = message.get("reasoning_content") or message.get("reasoning") or text
+        # The chat template cuts the turn at a think tag, and the server then refuses to continue it (HTTP 400).
+        turn = {"role": "assistant", "content": THINK_TAG.sub(" ", thinking).rstrip() + THINK_CLOSE}
         result = send({**body, "messages": [*body["messages"], turn], "continue_final_message": True,
                        "add_generation_prompt": False, "max_tokens": CAPPED_ANSWER_TOKENS})
         choice = result["choices"][0]
         cost += float((result.get("usage") or {}).get("cost") or 0)
-        text = choice["message"].get("content") or ""
-    answer = {**choice, "message": {**choice["message"], "content": text.rpartition(THINK_END)[2]}}
+        text = choice["message"].get("content") or ""  # The thinking is closed, so this is only the answer.
+    else:
+        text = after_thinking(text)
+    answer = {**choice, "message": {**choice["message"], "content": text}}
     return {**result, "choices": [answer], "usage": {**(result.get("usage") or {}), "cost": cost}}
 
 
