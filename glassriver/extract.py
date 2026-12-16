@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 
-from . import config, db
+from . import config, db, lineage
 from .llm import BudgetExceeded, fill, gather_bounded, prompt
 from .opencode_llm import make_client
 
@@ -305,6 +305,7 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     client = make_client(cfg, ep)
     system = fill("extract.md", scope=prompt("scope.md"))
     extractor = f"{ep['model']} {PROMPT_VERSION}"
+    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md"], ["extract.py", "llm.py"], SCHEMA)
 
     async def one(c):
         out = await client.json(system, user_message(by_id[c["arxiv_id"]], c), SCHEMA, "rows", max_tokens=12000)
@@ -319,7 +320,10 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     counts = {"papers": len(ids), "chunks": len(chunks), "rows": 0, "filtered": 0, "errors": 0, "budget_stopped": 0}
     failed: set[str] = set()
     stamp = db.now()
-    for c, raw_rows in asyncio.run(go()):
+    done = asyncio.run(go())
+    if done:
+        lineage.save(pub, lin)
+    for c, raw_rows in done:
         aid = c["arxiv_id"]
         if isinstance(raw_rows, BudgetExceeded):
             counts["budget_stopped"] += 1
@@ -342,8 +346,8 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
                 """INSERT OR IGNORE INTO results
                 (arxiv_id, model_raw, eval_raw, attack_raw, guardrail_raw, interp_raw, layer, metric, value,
                  value_text, unit, higher_is_better, n_samples, uncertainty, judge, setting,
-                 self_reported, source_kind, source_ref, source_quote, extractor, extracted_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 self_reported, source_kind, source_ref, source_quote, extractor, extracted_at, extract_lineage)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     aid, _clean(r["model"]) or "", _clean(r["eval"]) or "",
                     _clean(r["attack"]), _clean(r["guardrail"]), _clean(r["interp"]), _clean(r["layer"]),
@@ -354,14 +358,17 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
                     r["n_samples"], _clean(r["uncertainty"]), _clean(r["judge"]),
                     _clean(r["setting"]), int(bool(r["self_reported"])),
                     c["kind"], c["ref"], derive_quote(c["text"], _clean(r["value_text"]) or "", r["model"]),
-                    extractor, stamp,
+                    extractor, stamp, lin.id,
                 ),
             )
             counts["rows"] += cur.rowcount
     for aid in ids:
         # A paper with a failed chunk stays unextracted, so the next run retries it.
         if aid not in failed:
-            work.execute("UPDATE corpus SET extracted_at = ? WHERE arxiv_id = ?", (stamp, aid))
+            work.execute("UPDATE corpus SET extracted_at = ?, extract_lineage = ? WHERE arxiv_id = ?",
+                         (stamp, lin.id, aid))
     pub.commit()
     work.commit()
+    if done:
+        lineage.log_run(pub, lin, counts)
     return counts
