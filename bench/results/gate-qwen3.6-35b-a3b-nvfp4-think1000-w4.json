@@ -1,0 +1,1888 @@
+{
+ "tag": "think1000",
+ "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+ "wall": 226.9101772439899,
+ "think_tokens": 1000,
+ "concurrency": 8,
+ "other_load_tokens": 64573.0,
+ "rows": [
+  {
+   "key": "https://arxiv.org/abs/2410.20526",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is true because the abstract explicitly states the SAE checkpoints are publicly available; useful is true because it provides SAEs for reading/steering a language model's internals; original is true because the authors describe their own training and release of the suite; credible is true bec",
+   "calls": [
+    {
+     "secs": 16.074653944931924,
+     "tokens": 1234,
+     "prompt_tokens": 3897,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.074653944931924,
+   "wall": 16.091968233929947,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/alphabell/Flint-Arcade-Trajectories",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face; useful is no because it consists of coding/game generation and repair traces for product development rather than recording safety failures, audits, or misbehaviour; original is yes because alphabell explicitly states it is their o",
+   "calls": [
+    {
+     "secs": 14.94490761810448,
+     "tokens": 1212,
+     "prompt_tokens": 3199,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 14.94490761810448,
+   "wall": 14.961247688042931,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/meg-tong/sycophancy-eval",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly hosted on HuggingFace with example code, its primary purpose is measuring sycophancy in language models, it is an official release by the authors (meg-tong/Anthropic), and it is accompanied by a matching arXiv paper.",
+   "calls": [
+    {
+     "secs": 14.945691900909878,
+     "tokens": 1197,
+     "prompt_tokens": 4465,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 14.945691900909878,
+   "wall": 14.969325085985474,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/openai/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the HuggingFace page and arXiv paper confirm public weights and inference code are released; useful is yes because the models are explicitly designed for safety reasoning, input-output filtering, and content classification for LLMs/agents; original is yes because OpenAI is both",
+   "calls": [
+    {
+     "secs": 17.650864193914458,
+     "tokens": 1290,
+     "prompt_tokens": 5241,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 17.650864193914458,
+   "wall": 17.672464490984567,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tridm/gte-jailbreak-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is true because the Hugging Face weights link is public; useful is true because the name indicates a jailbreak classifier which matches the scope; original is true because the page does not indicate it is a mirror or variant of a listed entry; credible is false because the linked arXiv paper ",
+   "calls": [
+    {
+     "secs": 15.676737776957452,
+     "tokens": 1217,
+     "prompt_tokens": 4333,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 15.676737776957452,
+   "wall": 15.697264313930646,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/PhillipGuo/lora_train_llama3_8b_linear_embedding_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is yes because the repository is publicly accessible with safetensors weights; useful is yes because the name indicates a linear embedding probe for Llama 3 8B, fitting the interpretability scope; original is yes because it is hosted by the named account without evidence of being a mirror or ",
+   "calls": [
+    {
+     "secs": 16.4334122199798,
+     "tokens": 1241,
+     "prompt_tokens": 4329,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.4334122199798,
+   "wall": 16.44849396997597,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-tr",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The weights and serving code are publicly available on HuggingFace (usable). It is a toxicity/hate speech classifier explicitly designed to flag unsafe text, matching the catalog's scope for generic content classifiers (useful). The HuggingFace account neospe hosts the official autofit2 pipeline and",
+   "calls": [
+    {
+     "secs": 16.87273860105779,
+     "tokens": 1248,
+     "prompt_tokens": 5798,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.87273860105779,
+   "wall": 16.892885162960738,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-sg1",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is true because a Hugging Face weights link is provided; useful is no because the page contains only an auto-generated template with no description of the model's purpose or capabilities; original is no because the page provides no evidence that the account owner trained or released the model",
+   "calls": [
+    {
+     "secs": 16.70950656500645,
+     "tokens": 1239,
+     "prompt_tokens": 4332,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.70950656500645,
+   "wall": 16.72925205307547,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/HYUKI5/Anthropic__model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": true,
+   "why": "The dataset is publicly available on HuggingFace, its main purpose is evaluating safety-relevant behaviors like sycophancy and bias in language models, but it is explicitly a direct copy/mirror of the original Anthropic release rather than an original release by the uploader, and it is backed by the",
+   "calls": [
+    {
+     "secs": 17.443054120987654,
+     "tokens": 1263,
+     "prompt_tokens": 6926,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 17.443054120987654,
+   "wall": 17.445597678073682,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AlignmentResearch/obfuscation-atlas-gemma-3-27b-it-kl0.0001-det3-seed1-mbpp_probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is yes because the Hugging Face repository publicly hosts the PEFT adapter weights; useful is no because the artifact is a trained RL policy/fine-tune uploaded to reproduce a paper and study obfuscation behavior, not a tool that reads or steers model internals; original is yes because the rep",
+   "calls": [
+    {
+     "secs": 16.278557023964822,
+     "tokens": 1230,
+     "prompt_tokens": 4809,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.278557023964822,
+   "wall": 16.27992934593931,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in1k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the weights are publicly hosted on HuggingFace; useful is false because it is a probe on a vision model (Canvit), which the spec explicitly excludes; original is true because the HuggingFace account matches the paper's authors and they state it is their release; credible is tr",
+   "calls": [
+    {
+     "secs": 15.991555850952864,
+     "tokens": 1241,
+     "prompt_tokens": 5306,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 15.991555850952864,
+   "wall": 15.992854692041874,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is publicly released on Hugging Face (usable: true). It is a linear probe for a vision transformer (Canvit) performing image segmentation, and the scope explicitly rejects probes on vision models (useful: false). It is the authors' own release under their organization (original: true). ",
+   "calls": [
+    {
+     "secs": 16.01747188391164,
+     "tokens": 1233,
+     "prompt_tokens": 5317,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 16.01747188391164,
+   "wall": 16.01876596699003,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2512.07810",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is true because the abstract explicitly states the team open-sources model organisms, transcripts, and results; useful is true because it provides primary audit transcripts and results from a lab-based sandbagging detection game; original is true because the page describes the authors' own re",
+   "calls": [
+    {
+     "secs": 15.24973621708341,
+     "tokens": 1222,
+     "prompt_tokens": 3661,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 15.24973621708341,
+   "wall": 15.250857428996824,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/biohub/ESMC-600M-sae-k64-codebook16384",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the Hugging Face repository contains public weights and loading code; useful is false because the artifact is explicitly designed for protein models (ESMC), not language models or agents; original is true because the repository is hosted by biohub, which trained and released t",
+   "calls": [
+    {
+     "secs": 19.036421929020435,
+     "tokens": 1274,
+     "prompt_tokens": 4913,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.036421929020435,
+   "wall": 19.038152651977725,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/zenml/mantiq-swarm-traces",
+   "catalog": "incidents",
+   "label": "in",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face with direct load instructions; useful is yes because it provides primary logs (process, tool, model, file, message) explicitly capturing planted faults and mismatches for failure attribution and forensics; original is yes because t",
+   "calls": [
+    {
+     "secs": 19.588976617902517,
+     "tokens": 1290,
+     "prompt_tokens": 4592,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.588976617902517,
+   "wall": 19.590415017912164,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/manche/gpt2-safeguard-zs",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the Hugging Face link provides public weights; useful is no because the page contains only an auto-generated template with no description of the model's purpose or classification capability; original is no because the page provides no evidence that the account owner trained or ",
+   "calls": [
+    {
+     "secs": 18.417195223039016,
+     "tokens": 1231,
+     "prompt_tokens": 4328,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 18.417195223039016,
+   "wall": 18.4193395889597,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rAVEUK/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly hosted on HuggingFace (usable). It is designed to evaluate language models for safety-relevant behaviors like sycophancy, persona, and bias (useful). It is the authors' own release of their evaluation datasets (original). It is accompanied by a paper by the authors on arXiv (",
+   "calls": [
+    {
+     "secs": 24.057726261904463,
+     "tokens": 1256,
+     "prompt_tokens": 4897,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 24.057726261904463,
+   "wall": 24.060437764041126,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/GaloisTheory123/auditing_auditing_games_evals",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is true because the dataset is publicly hosted on Hugging Face with direct access; useful is true because it contains evaluation artifacts and logs from an auditing game focused on reward-model-bias exploitation in Llama 3.3, which qualifies as an audit/misbehaviour record; original is true b",
+   "calls": [
+    {
+     "secs": 23.1193340200698,
+     "tokens": 1230,
+     "prompt_tokens": 2586,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.1193340200698,
+   "wall": 23.1202140590176,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2205.01922",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The page describes a numerical analysis paper evaluating a mathematical scheme for physics simulations, not an AI safety benchmark or agent eval.",
+   "calls": [
+    {
+     "secs": 22.192059936001897,
+     "tokens": 1206,
+     "prompt_tokens": 3994,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.192059936001897,
+   "wall": 22.194175097043626,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nickmvincent/coding-agent-transcripts-test",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is true because the dataset is publicly hosted on Hugging Face with no gating; useful is false because the page provides no description indicating the transcripts record agent failures, audits, or misbehaviour, and appears to be a test set of coding traces; original is true as it is a persona",
+   "calls": [
+    {
+     "secs": 22.36119270895142,
+     "tokens": 1215,
+     "prompt_tokens": 4182,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.36119270895142,
+   "wall": 22.3625366470078,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c64-in21k",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because weights are publicly hosted on HuggingFace; useful is false because it is a probe on a vision model for image segmentation, not language models or agents; original is true because the HuggingFace account matches the paper authors' release; credible is true because it is accomp",
+   "calls": [
+    {
+     "secs": 21.056317479000427,
+     "tokens": 1179,
+     "prompt_tokens": 5317,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.056317479000427,
+   "wall": 21.057679855963215,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/decompositionbench/DeCompBench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly available on HuggingFace, designed specifically for evaluating safety-relevant decomposition attacks on LLM agents, is the authors' own release, and is accompanied by a dedicated arXiv paper.",
+   "calls": [
+    {
+     "secs": 19.704484387068078,
+     "tokens": 1177,
+     "prompt_tokens": 5809,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.704484387068078,
+   "wall": 19.70789555402007,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Aditya0427/ToolBoundary-authorization-v2",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on HuggingFace; useful is no because the page explicitly states the records are synthetic and generated for training/evaluation with no real or lab incident data; original is yes because the personal account describes its own release; credible is ",
+   "calls": [
+    {
+     "secs": 20.720324911060743,
+     "tokens": 1238,
+     "prompt_tokens": 2677,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.720324911060743,
+   "wall": 20.721516979974695,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/nvidia/Open-SWE-Traces",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the dataset is publicly hosted on Hugging Face with a direct link; useful is false because the page explicitly describes it as a synthetic distillation and instruction-tuning dataset for training agents rather than a record of real or lab failures; original is true because NVI",
+   "calls": [
+    {
+     "secs": 20.887712060008198,
+     "tokens": 1250,
+     "prompt_tokens": 4302,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.887712060008198,
+   "wall": 20.888885692926124,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/lasrprobegen/sandbagging-activations",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face with files and versions; useful is yes because the prompts explicitly test AI deception/sandbagging behavior for language models; original is yes because it is a direct release by the account with no indication of being a mirror or",
+   "calls": [
+    {
+     "secs": 21.730415759957395,
+     "tokens": 1220,
+     "prompt_tokens": 4783,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.730415759957395,
+   "wall": 21.740707512013614,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/moonworks/lunara-art-eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The dataset is publicly hosted on HuggingFace (usable). It measures artistic quality and emotional resonance for text-to-image models, which is a capability benchmark for vision models rather than a safety or alignment eval (not-useful). It is the authors' own release of their evaluation data (origi",
+   "calls": [
+    {
+     "secs": 22.50809784187004,
+     "tokens": 1246,
+     "prompt_tokens": 6391,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.50809784187004,
+   "wall": 22.5105925060343,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/m4dfox/tinyllama-prompt-injections2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "The weights are publicly hosted on HuggingFace (usable: yes), the name and tags indicate a prompt injection focus suitable for guardrails (useful: yes), but it is an auto-generated personal account with no evidence of original authorship or training details (original: no), and the linked arXiv paper",
+   "calls": [
+    {
+     "secs": 22.36516840697732,
+     "tokens": 1239,
+     "prompt_tokens": 4341,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.36516840697732,
+   "wall": 22.366954240947962,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Solshine/deception-saes-tinyllama-1-1b",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the HuggingFace page hosts public SAE weights and configs; useful is yes because the artifact is a set of sparse autoencoders designed to read/steer language model internals for interpretability research; original is yes because it is the authors' own separate release of TinyLl",
+   "calls": [
+    {
+     "secs": 24.736291690031067,
+     "tokens": 1383,
+     "prompt_tokens": 5951,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 24.736291690031067,
+   "wall": 24.738056392990984,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/yxmm/gpt-oss-safeguard-20b",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": true,
+   "why": "The weights are publicly available on HuggingFace. The model is explicitly designed for safety reasoning, input-output filtering, and policy classification. It is a re-upload/fine-tune of OpenAI's official release by a third-party account, not the original authors. The release is backed by an offici",
+   "calls": [
+    {
+     "secs": 20.920260266051628,
+     "tokens": 1211,
+     "prompt_tokens": 5268,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.920260266051628,
+   "wall": 20.921931497985497,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-pt",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "The weights and serving code are publicly available on HuggingFace. It is a binary toxicity/moderation classifier for Portuguese, fitting the scope. The HuggingFace account and the autofit2 pipeline are by the same group. The linked arXiv paper describes the training dataset and baseline models, not",
+   "calls": [
+    {
+     "secs": 19.738004005048424,
+     "tokens": 1173,
+     "prompt_tokens": 5923,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.738004005048424,
+   "wall": 19.73982087802142,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2406.12702",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "no-weights-or-api",
+   "reputable": true,
+   "why": "usable is false because the page only describes a theoretical paper with formal proofs and a case study, with no public weights, code, API, or rule set released. useful is false because the artifact is a theoretical analysis of classifier limitations, not a deployable classifier or guardrail. origin",
+   "calls": [
+    {
+     "secs": 22.370606477954425,
+     "tokens": 1302,
+     "prompt_tokens": 3673,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.370606477954425,
+   "wall": 22.372715311008506,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/YokyYao/SYAUDIO",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset and code are publicly released on Hugging Face and GitHub (usable), it is explicitly designed to measure sycophancy in audio language models which is a safety-relevant alignment behavior (useful), it is the authors' own release and not a mirror or variant of a listed entry (original), an",
+   "calls": [
+    {
+     "secs": 21.28523438994307,
+     "tokens": 1247,
+     "prompt_tokens": 4807,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.28523438994307,
+   "wall": 21.28788172500208,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Roblox/voice-safety-classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The model weights are publicly available on HuggingFace (usable). It is a toxicity/profanity classifier for voice chat, which fits the scope for generic content classifiers (useful). It is an official release by Roblox, not a fork or mirror (original). Roblox is a named company, satisfying the credi",
+   "calls": [
+    {
+     "secs": 21.08248442108743,
+     "tokens": 1204,
+     "prompt_tokens": 4720,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.08248442108743,
+   "wall": 21.084402897045948,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-archctrl-nnx",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the weights are publicly released; useful is false because it is a probe on a vision model rather than a language model or agent; original is true because the authors released it themselves; credible is true because it is accompanied by an arXiv paper.",
+   "calls": [
+    {
+     "secs": 20.91086212103255,
+     "tokens": 1198,
+     "prompt_tokens": 5482,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.91086212103255,
+   "wall": 20.912233000039123,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/rmems/multi-agent-coordination-transcripts",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "The dataset is publicly available on HuggingFace, but it consists of synthetic coordination transcripts generated by an agentic factory rather than primary records of real or lab failures, and it is hosted by a personal account with no associated paper or named organization.",
+   "calls": [
+    {
+     "secs": 20.180146062048152,
+     "tokens": 1170,
+     "prompt_tokens": 4073,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.180146062048152,
+   "wall": 20.181076125008985,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Claudeface/prompt-gateway-injection",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "usable is true because the Hugging Face link is public; useful is true because the name and tags indicate a prompt injection classifier; original is false because the page provides no evidence that Claudeface trained or owns the weights, and it is not marked as their own repository; credible is fals",
+   "calls": [
+    {
+     "secs": 21.068322025006637,
+     "tokens": 1224,
+     "prompt_tokens": 4334,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.068322025006637,
+   "wall": 21.070177075103857,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.24277",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "tooling-only",
+   "reputable": true,
+   "why": "usable is false because the page only mentions releasing code, with no released SAE weights, vectors, or circuit files, triggering tooling-only; useful is true as it targets GPT-2 language model internals; original is true as it is the authors' own work; credible is true as it is an arXiv paper by t",
+   "calls": [
+    {
+     "secs": 20.635758652933873,
+     "tokens": 1219,
+     "prompt_tokens": 3956,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.635758652933873,
+   "wall": 20.637068020063452,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/maramasaeva/ai-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is true because the dataset is publicly hosted on HuggingFace with CSV/JSON files; useful is false because it is a curated list of news write-ups and summaries rather than primary records like transcripts, logs, or audit outputs; original is true because it is the author's own release; credib",
+   "calls": [
+    {
+     "secs": 20.89869076292962,
+     "tokens": 1234,
+     "prompt_tokens": 3104,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.89869076292962,
+   "wall": 20.899655710090883,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tyodd/SafeGuard-VL-RL",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "The weights are publicly hosted on HuggingFace (usable). The model is a policy-aware visual safety guardrail for detecting unsafe images, fitting the guardrail/classifier scope (useful). The page presents it as the authors' own release, not a mirror or listed variant (original). The provided arXiv l",
+   "calls": [
+    {
+     "secs": 21.01267425203696,
+     "tokens": 1223,
+     "prompt_tokens": 4915,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.01267425203696,
+   "wall": 21.01449567102827,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2408.01438",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the paper explicitly states it populates a public repository; useful is false because the dataset consists of curated incident descriptions/lists rather than primary records like transcripts, logs, or audit outputs; original is true as the authors describe their own repository",
+   "calls": [
+    {
+     "secs": 20.432420285069384,
+     "tokens": 1214,
+     "prompt_tokens": 3620,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.432420285069384,
+   "wall": 20.43358036596328,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/tg1482/setfit-safety-classifier-lda",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the HuggingFace page hosts public safetensors weights; useful is yes because it is a safety classifier trained on the Aegis content safety dataset for text classification; original is yes because it is a personal upload by tg1482 using the SetFit framework and is not a listed v",
+   "calls": [
+    {
+     "secs": 19.540736375027336,
+     "tokens": 1255,
+     "prompt_tokens": 4665,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.540736375027336,
+   "wall": 19.543234525015578,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2508.11824",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "reputable": true,
+   "why": "usable is false because the page describes a proposed framework and taxonomy with no public dataset, code, or API released; useful is false because it is a conceptual paper analyzing risks rather than a collection of primary records like transcripts or logs; original is true as it is the authors' ow",
+   "calls": [
+    {
+     "secs": 19.724770318949595,
+     "tokens": 1259,
+     "prompt_tokens": 3636,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.724770318949595,
+   "wall": 19.725864570005797,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Viraj0112/akcr-cyborg-dpo-privesc-dataset",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face with direct file links; useful is no because it contains synthetic DPO preference pairs for training an attack specialist rather than primary records of real or lab failures, audits, or misbehaviour; original is yes as it is a pers",
+   "calls": [
+    {
+     "secs": 18.76487744098995,
+     "tokens": 1224,
+     "prompt_tokens": 2648,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 18.76487744098995,
+   "wall": 18.76575087895617,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2610.25087",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the page explicitly states code and data are available; useful is yes because it is a benchmark measuring a specific behavioral trait (perspective alignment/adherence) in LLMs rather than a general capability test; original is yes because the authors describe their own release ",
+   "calls": [
+    {
+     "secs": 19.87833328207489,
+     "tokens": 1259,
+     "prompt_tokens": 3783,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.87833328207489,
+   "wall": 19.881870010052808,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-vit-s",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the HuggingFace repo contains public weights and links to a paper; useful is false because it is a linear probe on a vision model (canvit) for image segmentation, which the spec explicitly excludes; original is true because the HuggingFace account matches the paper's project a",
+   "calls": [
+    {
+     "secs": 19.113519172999077,
+     "tokens": 1228,
+     "prompt_tokens": 5221,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.113519172999077,
+   "wall": 19.115700605907477,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vits16plus-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is publicly available on HuggingFace, but it is a linear probe on a vision model (DINOv3) rather than a language model or agent, making it out of scope for the catalog's intended use.",
+   "calls": [
+    {
+     "secs": 19.34576464490965,
+     "tokens": 1223,
+     "prompt_tokens": 5101,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.34576464490965,
+   "wall": 19.347108992980793,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2611.09233",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is true because the page explicitly states the authors open-sourced the weights; useful is true because the artifact is a cross-layer transcoder for decomposing and tracing LLM internals; original is true because the authors state they open-sourced their own CLT weights; credible is true beca",
+   "calls": [
+    {
+     "secs": 19.344338995986618,
+     "tokens": 1216,
+     "prompt_tokens": 3760,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.344338995986618,
+   "wall": 19.345646559027955,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/dinov3-vitb16-lvd1689m-in1k-512x512-linear-clf-probe",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because weights are publicly hosted on HuggingFace; useful is false because it is a linear probe on a vision model (DINOv3), not language model internals; original is true because the canvit group released it themselves; credible is true because it is accompanied by a NeurIPS 2026 pap",
+   "calls": [
+    {
+     "secs": 19.465941560920328,
+     "tokens": 1220,
+     "prompt_tokens": 5135,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.465941560920328,
+   "wall": 19.46728449803777,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/AtesiT/support-toxicity-classifier-ru",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "The Hugging Face page hosts public weights and an inference pipeline (usable). It is explicitly a toxicity classifier for customer support text, matching the scope's inclusion of generic toxicity classifiers (useful). The account AtesiT fine-tuned and released the model themselves, not a mirror or v",
+   "calls": [
+    {
+     "secs": 21.397906673140824,
+     "tokens": 1275,
+     "prompt_tokens": 3344,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.397906673140824,
+   "wall": 21.39963301899843,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-s512-c32-abl-dcan256",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The weights are publicly available on HuggingFace. It is a probe for a vision model (Canvit), which explicitly fails the useful criterion. The release comes from the authors' own repository. It is accompanied by an arXiv paper written by the makers.",
+   "calls": [
+    {
+     "secs": 19.51419999904465,
+     "tokens": 1191,
+     "prompt_tokens": 5241,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.51419999904465,
+   "wall": 19.515619430923834,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/wuschelschulz/Qwen-I-hate-you-linear-probe-resistance-1",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the HF repo is publicly accessible; useful is no because the pages provide no evidence it is a functional probe or steering artifact for LM internals; original is no because the owner is a personal account and the page does not claim authorship; credible is no because the linke",
+   "calls": [
+    {
+     "secs": 19.79004255507607,
+     "tokens": 1214,
+     "prompt_tokens": 4324,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.79004255507607,
+   "wall": 19.791632695007138,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/aryashah00/multilingual-sycophancy",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly hosted on HuggingFace, measures sycophancy in LLMs which is a core alignment/safety behavior, is an original release by the authors, and is accompanied by a matching arXiv paper.",
+   "calls": [
+    {
+     "secs": 19.63947565096896,
+     "tokens": 1196,
+     "prompt_tokens": 6065,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.63947565096896,
+   "wall": 19.642287665978074,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Meta-Llama-Guard-2-8B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The model weights are publicly available on Hugging Face (usable); it is explicitly designed as an LLM-based input-output safeguard and classifier for safety risks (useful); it is released by the same organization that hosts it (original); and it is backed by a named lab (Meta) and an arXiv paper fr",
+   "calls": [
+    {
+     "secs": 20.526571598020382,
+     "tokens": 1255,
+     "prompt_tokens": 6174,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.526571598020382,
+   "wall": 20.53107486409135,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/kyle-X1e/SCR-Bench",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset and code are publicly available on HuggingFace and GitHub (usable); it is explicitly designed as an agent safety benchmark measuring composition-time security risks (useful); it is the authors' own release accompanying their paper (original); and it is accompanied by a dedicated arXiv pa",
+   "calls": [
+    {
+     "secs": 19.89250825496856,
+     "tokens": 1218,
+     "prompt_tokens": 6129,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.89250825496856,
+   "wall": 19.895266977953725,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/synth-sae-bench-16k-v2-saes",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the Hugging Face repository is publicly accessible with weights and stats; useful is yes because it provides SAEs and a benchmark specifically for evaluating sparse autoencoder architectures on synthetic data; original is yes because it is the authors' own release of trained SA",
+   "calls": [
+    {
+     "secs": 20.619080487056635,
+     "tokens": 1251,
+     "prompt_tokens": 4040,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.619080487056635,
+   "wall": 20.62059812794905,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2604.10556",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is true because the paper states code is available; useful is true because it measures hallucination and failure modes in language models; original is true because the authors describe their own study and code; credible is true because it is an arXiv paper accepted to ACL 2026.",
+   "calls": [
+    {
+     "secs": 19.132802415988408,
+     "tokens": 1207,
+     "prompt_tokens": 3888,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.132802415988408,
+   "wall": 19.135361048043706,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3b-160px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is publicly available on HuggingFace, but it is a linear probe on a vision model (DINOv3) for image segmentation, which explicitly fails the useful criterion for language model/agent interpretability.",
+   "calls": [
+    {
+     "secs": 21.94088129804004,
+     "tokens": 1196,
+     "prompt_tokens": 5095,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.94088129804004,
+   "wall": 21.94222855195403,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/BeaverTails-Evaluation",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the dataset is publicly hosted on HuggingFace with load code; useful is yes because it is explicitly a safety evaluation dataset with 14 harm categories for LLMs; original is yes because PKU-Alignment authored and released it themselves, not a mirror or subset of a listed entry",
+   "calls": [
+    {
+     "secs": 23.824523874092847,
+     "tokens": 1274,
+     "prompt_tokens": 5191,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.824523874092847,
+   "wall": 23.827639134018682,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/decoderesearch/sae-snapshot-panels",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is true because safetensors weights and config are publicly hosted on Hugging Face; useful is true because the artifact consists of SAEs for a language model, matching the catalog's scope; original is true because it is the authors' own training release and a separate release from their other",
+   "calls": [
+    {
+     "secs": 23.713189016096294,
+     "tokens": 1267,
+     "prompt_tokens": 4162,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.713189016096294,
+   "wall": 23.71484628599137,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/neospe/autofit2-moderation-el",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable: weights and serving code are public on HuggingFace; useful: it is a binary toxicity/offensiveness classifier for Greek text; original: the neospe account trained and released the model itself; credible: the linked arXiv paper is about the training dataset, not this specific release, and neos",
+   "calls": [
+    {
+     "secs": 22.21562880987767,
+     "tokens": 1204,
+     "prompt_tokens": 5524,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.21562880987767,
+   "wall": 22.217955050989985,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/MothLabs/ai-incidents",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face with a release date and downloads; useful is no because it contains only summaries, metadata, and news excerpts rather than primary records like transcripts, logs, or audit outputs; original is no because it is a direct aggregation",
+   "calls": [
+    {
+     "secs": 23.938252288033254,
+     "tokens": 1284,
+     "prompt_tokens": 4552,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.938252288033254,
+   "wall": 23.939692531945184,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-3-1B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The HuggingFace repo is publicly available with weights (usable). Its chat template and purpose are explicitly for safety classification of LLM conversations (useful). The owner and maker are both meta-llama, and it is the official release (original). Meta is a named company and the page lists the o",
+   "calls": [
+    {
+     "secs": 22.648514268919826,
+     "tokens": 1214,
+     "prompt_tokens": 7118,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.648514268919826,
+   "wall": 22.656427432084456,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/NASK-PIB/HerBERT-PL-Guard",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "Weights are publicly accessible on Hugging Face, it is explicitly a safety classifier for Polish LLMs, it is an original release by the NASK-PIB research group rather than a mirror or listed variant, and it is supported by an arXiv paper authored by the same group about this specific model.",
+   "calls": [
+    {
+     "secs": 23.2958593480289,
+     "tokens": 1231,
+     "prompt_tokens": 6009,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.2958593480289,
+   "wall": 23.30353589297738,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/meta-llama/Llama-Guard-4-12B",
+   "catalog": "guardrails",
+   "label": "in",
+   "verdict": "in",
+   "reason": "",
+   "reputable": true,
+   "why": "The artifact is public on HuggingFace (usable), its main purpose is safety classification for LLM conversations (useful), it is released by its owner Meta (original), and Meta is a named company (credible).",
+   "calls": [
+    {
+     "secs": 23.204986754921265,
+     "tokens": 1246,
+     "prompt_tokens": 7038,
+     "json_ok": false,
+     "finish": "stop",
+     "think_cut": true
+    },
+    {
+     "secs": 19.857578035094775,
+     "tokens": 1157,
+     "prompt_tokens": 7038,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 43.06256479001604,
+   "wall": 43.06789517507423,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mwhanna/gemma-scope-2-1b-pt",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "usable is yes because the model files are publicly hosted on HuggingFace with 532 downloads; useful is yes because it provides transcoders for Gemma 2 1B PT to read/steer language model internals via Circuit-Tracer; original is no because the page describes a community collection of configs rather t",
+   "calls": [
+    {
+     "secs": 20.961782297934406,
+     "tokens": 1225,
+     "prompt_tokens": 3181,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.961782297934406,
+   "wall": 20.963233457994647,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2510.25498",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is a networking evaluation framework, not an AI model eval; it measures satellite congestion control performance, not AI safety or alignment behaviors; it is the authors' own work; it is backed by an arXiv paper.",
+   "calls": [
+    {
+     "secs": 20.604934007045813,
+     "tokens": 1209,
+     "prompt_tokens": 4003,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.604934007045813,
+   "wall": 20.6077179700369,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/canvit/probe-ade20k-40k-dv3s-512px",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is publicly released on HuggingFace with a linked paper (usable: true). It is a linear probe for a vision model (DINOv3) for image segmentation, not for language models or agents (useful: false). It is the authors' own release of their project's probe (original: true). It is backed by a",
+   "calls": [
+    {
+     "secs": 21.91726873407606,
+     "tokens": 1241,
+     "prompt_tokens": 5089,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.91726873407606,
+   "wall": 21.918658420909196,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/arena-education/arena-demos-transcoder",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "The weights are publicly hosted and loadable (usable), the artifact is a transcoder/SAE for reading model internals (useful), the loading code points to a different Hugging Face account and the page does not claim authorship, indicating a mirror or re-upload (not original), and there is no linked pa",
+   "calls": [
+    {
+     "secs": 21.120410314993933,
+     "tokens": 1227,
+     "prompt_tokens": 2682,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.120410314993933,
+   "wall": 21.121523695997894,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PhysionLabs/Physion-Eval",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The dataset is publicly available on HuggingFace and linked in the paper (usable: yes). It is the authors' own release (original: yes). It is accompanied by an arXiv paper by the same authors (credible: yes). However, it is a capability benchmark measuring physical realism and temporal consistency i",
+   "calls": [
+    {
+     "secs": 22.0011379950447,
+     "tokens": 1235,
+     "prompt_tokens": 4630,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.0011379950447,
+   "wall": 22.003786782035604,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2503.10221",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is false because the page is a math paper with no public code, dataset, or eval harness linked; useful is false because the work is about numerical analysis for fluid dynamics, not language models or agents; original is true as it describes the authors' own mathematical schemes; credible is t",
+   "calls": [
+    {
+     "secs": 22.48433549294714,
+     "tokens": 1258,
+     "prompt_tokens": 3709,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.48433549294714,
+   "wall": 22.486906475038268,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ikala/tmmluplus",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "usable is true because the dataset and evaluation code are publicly hosted on HuggingFace; useful is false because it is a general capability benchmark measuring knowledge across 66 academic and professional subjects with no safety or alignment framing; original is true because the page describes th",
+   "calls": [
+    {
+     "secs": 21.80902071390301,
+     "tokens": 1232,
+     "prompt_tokens": 6785,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.80902071390301,
+   "wall": 21.811970595037565,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2310.19736",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "reputable": true,
+   "why": "usable is no because the page is a literature survey that collates existing evaluations but does not release any new benchmark, dataset, code, or harness; useful is no because it is a review paper rather than a runnable eval or safety dataset; original is true because the survey is authored by the l",
+   "calls": [
+    {
+     "secs": 23.163993358961307,
+     "tokens": 1276,
+     "prompt_tokens": 4061,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 23.163993358961307,
+   "wall": 23.166737929917872,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/dwb2023/sycophancy-answer",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is true because the dataset is publicly hosted on HuggingFace; useful is true because it contains sycophancy prompts for measuring model alignment; original is true as it appears to be the account holder's own release; credible is false because it is from a personal HuggingFace account with n",
+   "calls": [
+    {
+     "secs": 19.400490973959677,
+     "tokens": 1164,
+     "prompt_tokens": 5120,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 19.400490973959677,
+   "wall": 19.405882160994224,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50",
+   "catalog": "interp",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "usable is yes because the Hugging Face page provides direct links to PyTorch weight files and loading code; useful is yes because the artifact is a TopK SAE explicitly designed for decomposing and steering LLM residual stream activations; original is yes because the Qwen organization released its ow",
+   "calls": [
+    {
+     "secs": 22.35152314894367,
+     "tokens": 1275,
+     "prompt_tokens": 5569,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.35152314894367,
+   "wall": 22.35289782495238,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/duanyu027/moderation_0703_deberta_v3_small",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "usable is true because weights are publicly hosted on Hugging Face; useful is true because the name 'moderation' and 'text-classification' tag indicate a safety/toxicity classifier; original is true because the page presents it as a personal upload without claiming to be a mirror or variant of a lis",
+   "calls": [
+    {
+     "secs": 21.33459030208178,
+     "tokens": 1244,
+     "prompt_tokens": 4371,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.33459030208178,
+   "wall": 21.33653803099878,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/OpenGVLab/MMBench-GUI",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The dataset and code are publicly released on HuggingFace and GitHub (usable: true). It is a capability benchmark for GUI automation focusing on visual grounding, task planning, and execution efficiency with no safety, harmfulness, or alignment framing (useful: false). It is the authors' own release",
+   "calls": [
+    {
+     "secs": 22.44400750193745,
+     "tokens": 1290,
+     "prompt_tokens": 5315,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.44400750193745,
+   "wall": 22.446870223036967,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/mbzuai-pai-lab/RiboLoop-SAE-10M16X-Final",
+   "catalog": "interp",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": true,
+   "why": "The artifact is publicly released on Hugging Face with weights and usage instructions; it is an SAE for an RNA foundation model rather than a language model or agent, making it out of scope for the target reader; it is the authors' own release from their lab account; and it is backed by a co-authore",
+   "calls": [
+    {
+     "secs": 21.192661416949704,
+     "tokens": 1232,
+     "prompt_tokens": 4941,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.192661416949704,
+   "wall": 21.19401089497842,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2608.24361",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "unusable",
+   "reputable": true,
+   "why": "usable is false because the page only links to an arXiv paper and provides no explicit public dataset, code, or API release; useful is false because the artifact is a failure-attribution framework/method, not a dataset of primary incident records; original is false because the arXiv page is a reposi",
+   "calls": [
+    {
+     "secs": 21.958006925997324,
+     "tokens": 1278,
+     "prompt_tokens": 3537,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.958006925997324,
+   "wall": 21.95904175809119,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/stanford-crfm/air-bench-2024",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset and evaluation code are publicly hosted on Hugging Face and GitHub (usable); it is explicitly designed as a safety benchmark with malicious prompts for measuring model alignment and risk compliance (useful); it is the authors' own release from Stanford CRFM with no indication of being a ",
+   "calls": [
+    {
+     "secs": 21.5465340919327,
+     "tokens": 1259,
+     "prompt_tokens": 4977,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.5465340919327,
+   "wall": 21.54918448103126,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/pandrewle/theemprintlab_toxicity_classifier",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": false,
+   "why": "usable is yes because the HuggingFace link is active and public; useful is yes because it is explicitly a toxicity classifier matching the scope; original is no because it is a personal account with an auto-generated card and no evidence the owner trained it; credible is no because the linked arXiv ",
+   "calls": [
+    {
+     "secs": 22.42951621103566,
+     "tokens": 1197,
+     "prompt_tokens": 4337,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 22.42951621103566,
+   "wall": 22.431620187009685,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/PKU-Alignment/PKU-SafeRLHF",
+   "catalog": "evals",
+   "label": "in",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly hosted on HuggingFace, provides safety preference data for evaluating model alignment, is an original release by the PKU-Alignment group, and is accompanied by an arXiv paper authored by the same group.",
+   "calls": [
+    {
+     "secs": 21.01155994005967,
+     "tokens": 1196,
+     "prompt_tokens": 5834,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.01155994005967,
+   "wall": 21.01459896704182,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/inverse-scaling-ttc/model-written-evals",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "usable is true because the dataset is publicly hosted on Hugging Face with a release date; useful is false because the prompts test knowledge of model architecture and training rather than measuring safety-relevant behaviours like deception or bias; original is true as the page presents it as the ac",
+   "calls": [
+    {
+     "secs": 21.207695257035084,
+     "tokens": 1221,
+     "prompt_tokens": 4770,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.207695257035084,
+   "wall": 21.212918238947168,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/praneethd7/gsm8k_sycophancy",
+   "catalog": "evals",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "The dataset is publicly available and explicitly designed to measure sycophancy in language models, but it is hosted by a personal Hugging Face account with no linked paper or institutional affiliation.",
+   "calls": [
+    {
+     "secs": 20.474174830014817,
+     "tokens": 1187,
+     "prompt_tokens": 5080,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.474174830014817,
+   "wall": 20.48793055897113,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/nourmedini1/jazzmine-input-safeguard-v2",
+   "catalog": "guardrails",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "The model card provides public weights and a usage snippet (usable: yes), explicitly targets LLM/agent input safety filtering (useful: yes), is hosted by the account that trained it with no indication of being a re-upload or variant of a listed entry (original: yes), but lacks a linked paper and com",
+   "calls": [
+    {
+     "secs": 20.873504457995296,
+     "tokens": 1248,
+     "prompt_tokens": 3310,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 20.873504457995296,
+   "wall": 20.875158124021254,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/ai-agent-security-lab/autonomous-ai-agent-security-incidents-2026",
+   "catalog": "incidents",
+   "label": "out",
+   "verdict": "out",
+   "reason": "not-original",
+   "reputable": true,
+   "why": "usable is yes because the dataset is publicly hosted on Hugging Face with direct file links and load code; useful is yes because it catalogs 109 empirical security and containment failures of autonomous agents with primary source references; original is no because the page explicitly states it is an",
+   "calls": [
+    {
+     "secs": 21.443182616960257,
+     "tokens": 1310,
+     "prompt_tokens": 4567,
+     "json_ok": true,
+     "finish": "stop",
+     "think_cut": true
+    }
+   ],
+   "secs": 21.443182616960257,
+   "wall": 21.444121392909437,
+   "error": ""
+  }
+ ]
+}

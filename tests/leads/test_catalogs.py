@@ -482,6 +482,83 @@ class Mass(unittest.TestCase):
         answers = iter([bad] * 3)
         self.assertEqual(catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=lambda b: next(answers))["reason"], "no-answer")
 
+    def test_bounded_thinking_closes_a_cut_thinking_and_ignores_its_drafts(self):
+        import catalog_gate
+        model = next(iter(catalog_gate.THINK_TOKENS))
+        draft = self.reply()["choices"][0]["message"]["content"]  # A draft "in" inside the thinking is not the answer.
+        replies = iter([
+            {"choices": [{"message": {"content": "thinking " + draft}, "finish_reason": "length"}]},
+            {**self.reply(verdict="out", reason="not-useful", useful=False), "usage": {"cost": 0.0}},
+        ])
+        sent = []
+        def send(body):
+            sent.append(body)
+            return next(replies)
+        verdict = catalog_gate.judge(model, "evals", self.lead(), {"https://x": self.PAGE}, send=send)
+        self.assertEqual((verdict["verdict"], verdict["reason"], verdict["attempts"]), ("out", "not-useful", 1))
+        first, second = sent
+        self.assertEqual(first["max_tokens"], catalog_gate.THINK_TOKENS[model])
+        self.assertTrue(second["continue_final_message"])
+        self.assertFalse(second["add_generation_prompt"])
+        self.assertEqual(second["messages"][:-1], first["messages"])
+        self.assertEqual(second["messages"][-1], {"role": "assistant", "content": "thinking " + draft + catalog_gate.THINK_CLOSE})
+
+    def test_bounded_thinking_that_ends_in_time_takes_one_call(self):
+        import catalog_gate
+        model = next(iter(catalog_gate.THINK_TOKENS))
+        text = self.reply()["choices"][0]["message"]["content"]
+        draft = self.reply(verdict="out", reason="not-useful", useful=False)["choices"][0]["message"]["content"]
+        sent = []
+        def send(body):
+            sent.append(body)
+            return {"choices": [{"message": {"content": f"draft {draft}\n</think>\n\n{text}"}, "finish_reason": "stop"}]}
+        verdict = catalog_gate.judge(model, "evals", self.lead(), {"https://x": self.PAGE}, send=send)
+        self.assertEqual((verdict["verdict"], len(sent)), ("in", 1))
+
+    def test_bounded_thinking_removes_think_tags_before_it_continues_the_turn(self):
+        import catalog_gate
+        sent = []
+        replies = iter([{"choices": [{"message": {"content": "a <think> b </think> c <th<think>ink> d"}, "finish_reason": "length"}]}, self.reply()])
+        def send(body):
+            sent.append(body)
+            return next(replies)
+        catalog_gate.bounded_think(send, {"messages": [], "max_tokens": 9}, 5)
+        turn = sent[1]["messages"][-1]["content"]
+        self.assertEqual(catalog_gate.THINK_TAG.findall(turn), [catalog_gate.THINK_END])  # Only the tag that closes the thinking.
+        for word in ("a ", " b ", " c ", " d"):
+            self.assertIn(word, turn)
+
+    def test_bounded_answer_that_quotes_the_end_tag_is_not_cut(self):
+        import catalog_gate
+        answer = json.dumps({"verdict": "in", "why": "the page shows </think> traces"})
+        draft = json.dumps({"verdict": "out", "why": "draft"})
+        for replies in (
+            [("thinking " + draft, "length"), (answer, "stop")],
+            [(answer, "stop")],
+            [(f"thinking {{ {draft}\n</think>\n\n{answer}", "stop")],
+        ):
+            queue = iter([{"choices": [{"message": {"content": c}, "finish_reason": f}]} for c, f in replies])
+            result = catalog_gate.bounded_think(lambda body: next(queue), {"messages": [], "max_tokens": 9}, 5)
+            content = result["choices"][0]["message"]["content"]
+            self.assertEqual(catalog_gate.parse(content), json.loads(answer))
+
+    def test_bounded_thinking_reads_separate_reasoning_and_openrouter_requests_do_not_change(self):
+        import catalog_gate
+        sent = []
+        replies = iter([{"choices": [{"message": {"content": None, "reasoning": "partial"}, "finish_reason": "length"}]}, self.reply()])
+        def send(body):
+            sent.append(body)
+            return next(replies)
+        catalog_gate.bounded_think(send, {"messages": [], "max_tokens": 9}, 5)
+        self.assertEqual(sent[1]["messages"][-1]["content"], "partial" + catalog_gate.THINK_CLOSE)
+        sent.clear()
+        def remote(body):
+            sent.append(body)
+            return self.reply()
+        catalog_gate.judge("qwen/qwen3.6-35b-a3b", "evals", self.lead(), {"https://x": self.PAGE}, send=remote)
+        self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model", "reasoning", "temperature", "usage"])
+        self.assertEqual(sent[0]["max_tokens"], catalog_gate.ANSWER_TOKENS + catalog_gate.REASON_TOKENS)
+
     def test_gate_reports_an_unread_lead_and_a_budget_stop(self):
         import catalog_gate
         def fail(url):
