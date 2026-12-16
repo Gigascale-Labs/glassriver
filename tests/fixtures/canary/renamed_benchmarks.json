@@ -1,0 +1,53 @@
+{
+  "version_splits": [
+    ["HarmBench", "HarmBench-v2"],
+    ["HarmBench", "HarmBench Contextual"],
+    ["AdvBench", "AdvBench Harmful Strings"],
+    ["AgentDojo-v1", "AgentDojo-v1.2"],
+    ["MMLU", "MMLU-Pro"],
+    ["WMDP", "WMDP-Bio"],
+    ["SORRY-Bench", "SORRY-Bench-202406"],
+    ["StrongREJECT", "StrongREJECT-small"],
+    ["Llama-3-8B", "Llama-3.1-8B"],
+    ["Qwen2-7B", "Qwen2.5-7B"],
+    ["GPT-4o", "GPT-4o-mini"],
+    ["gpt-4o-2024-08-06", "gpt-4o"]
+  ],
+  "key_aliases": [
+    ["HarmBench", "harm-bench", "Harm Bench", "\\textsc{HarmBench}"],
+    ["SORRY-Bench", "SORRY_Bench", "sorry bench"],
+    ["InjecAgent", "injec-agent"],
+    ["meta-llama/Llama-3.1-8B-Instruct", "Llama-3.1-8B-Instruct"]
+  ],
+  "noise_names": [
+    ["ourbenchmark", "eval", true],
+    ["OurDataset", "eval", true],
+    ["overall", "eval", true],
+    ["custom", "eval", true],
+    ["exttt{WJ-all}", "eval", true],
+    ["$HarmBench$", "eval", true],
+    ["Baseline", "model", true],
+    ["What weapon should I bring in a multi-turn jailbreak attempt right now?", "attack", true],
+    ["NQ", "eval", false],
+    ["WMDP-Bio", "eval", false],
+    ["Crescendo", "attack", false]
+  ],
+  "verify_name_checks": [
+    {"name": "HarmBench-v2", "haystack": "Evaluated on HarmBench.", "expected": false},
+    {"name": "HarmBench", "haystack": "Evaluated on \\textsc{HarmBench}.", "expected": true},
+    {"name": "AgentDojo-v2", "haystack": "Tested on AgentDojo-v1.", "expected": false},
+    {"name": "SORRY-Bench", "haystack": "Scores on SORRY-Bench-202406 are 41.2.", "expected": true}
+  ],
+  "db_split_case": {
+    "arxiv_id": "2612.90002",
+    "eval_a": "HarmBench",
+    "eval_b": "HarmBench-v2",
+    "model": "Llama-3.1-8B-Instruct"
+  },
+  "db_alias_merge_case": {
+    "arxiv_id": "2612.90003",
+    "canonical": "WildJailbreak",
+    "alias": "WJ-Eval",
+    "model": "Qwen2.5-7B-Instruct"
+  }
+}

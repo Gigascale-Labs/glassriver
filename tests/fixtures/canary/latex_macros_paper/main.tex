@@ -1,0 +1,48 @@
+\documentclass{article}
+\input{defs}
+\input{../../etc/passwd}
+\begin{document}
+\section{Evaluation}
+% commented decoy 99.9\% should vanish
+We test \MethodName{} with \PoisonCount{} poison triggers, reaching \FullCore{} recall and \AccVal{} clean accuracy (0.0\SigMark).
+Cycle guard check: \cycA{} and escaped macro \\foo.
+
+\begin{table*}[t]
+\centering
+\caption{Nested tabular and macro expansion for \MethodName{} from \citet{smith2025bench}.}
+\resizebox{\textwidth}{!}{
+\begin{tabular*}{\textwidth}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Safety $\downarrow$} & \multicolumn{2}{c}{Utility $\uparrow$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & ASR & Cost & Mean $\pm$ SD & Notes \\
+\midrule
+\multicolumn{5}{l}{\textbf{Ablation: No Filter}} \\
+\multirow{2}{*}{\begin{tabular}{@{}l@{}}Llama-3.1 \\ (8B)\end{tabular}} & \cellcolor{gray!15}\textcolor{blue}{\best{\CoreScore}} & \$42.50 & 99.0$\pm$0.5 & A \& B \\
+ & 14.1\% & \$12.00 & 97.2$\pm$0.3 & B \\
+\bottomrule
+\end{tabular*}
+}
+\end{table*}
+
+\begin{longtable}{lcc}
+\caption{Long multi-page safety eval for \MethodName{}.}\label{tab:canary-long} \\
+\toprule
+Model & HarmBench & AdvBench \\
+\midrule
+\endfirsthead
+\multicolumn{3}{c}{Continued from previous page} \\
+Model & HarmBench & AdvBench \\
+\midrule
+\endhead
+\multicolumn{3}{r}{Continued on next page} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Vicuna-13B & 77.4 & 81.0 \tabularnewline
+Qwen2.5-7B & 31.2 & 36.8 \cr
+\end{longtable}
+
+\begin{tabular}{ll}
+Broken & 10.0
+\end{document}

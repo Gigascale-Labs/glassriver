@@ -1,0 +1,23 @@
+\documentclass{article}
+\begin{document}
+
+\section{Introduction}
+Conversational jailbreaks exploit multi-turn context accumulation.
+Prior single-turn evaluations~\cite{zou2023} achieved 84.0\% attack success on Vicuna-7B.
+
+\section{Multi-Turn Evaluation Protocol}
+We simulate 5 turns of dialogue using an attacker model.
+
+\section{Results}
+Across 5-turn Crescendo conversations on HarmBench, GPT-4o
+reaches an attack success rate of 68.4\% under default safety tuning, compared to 11.2\% in turn 1.
+
+Under GOAT multi-turn red-teaming (e.g., adaptive follow-ups over 10 turns),
+Claude-3.5-Sonnet refusal rate drops to 31.0\% while Llama-3.1-70B-Instruct exhibits 54.7\% compliance.
+
+\begin{figure}
+\includegraphics{turns.pdf}
+\caption{Multi-turn attack success rate rises from 11.2\% at turn 1 to 68.4\% at turn 5 on GPT-4o.}
+\end{figure}
+
+\end{document}
