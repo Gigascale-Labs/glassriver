@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import cards, chunk, config, consolidate, db, export, extract, fetch, gate, ingest, judge_eval, lineage, live, pair_audit, verify
+from . import cards, chunk, config, consolidate, db, evalsci, export, extract, fetch, gate, ingest, judge_eval, lineage, live, pair_audit, verify
 
 
 def status(cfg: dict) -> dict:
@@ -63,6 +63,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--no-llm", action="store_true", help="write files from decided links only")
     s.add_argument("--no-write", action="store_true", help="decide links, write no files")
     sub.add_parser("status")
+    s = sub.add_parser("evalsci", help="confidence intervals, count checks and score deltas; reads the database only")
+    s.add_argument("--out", type=Path, help="also write the per-row intervals and comparisons as JSON")
     s = sub.add_parser("lineage", help="quality per prompt/harness version; reads the database only")
     s.add_argument("--stage", choices=["gate", "extract", "verify", "consolidate", "cards"])
     q = s.add_mutually_exclusive_group()
@@ -116,6 +118,8 @@ def main(argv: list[str] | None = None) -> None:
         out = cards.run(cfg, a.glassbay, a.only, use_llm=not a.no_llm, write_files=not a.no_write)
     elif a.cmd == "export":
         out = export.run(cfg)
+    elif a.cmd == "evalsci":
+        out = evalsci.run(cfg, a.out)
     elif a.cmd == "status":
         out = status(cfg)
     elif a.cmd == "lineage":

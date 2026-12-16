@@ -1,0 +1,83 @@
+"""Evaluation-science checks: intervals, count consistency, comparisons."""
+
+import sqlite3
+
+import pytest
+
+from glassriver import db, evalsci
+
+
+def row(model, value_text, n, metric="accuracy", unit="%", higher=1, **kw):
+    r = dict.fromkeys(evalsci.GROUP_KEY)
+    return r | dict(model_raw=model, value=float(value_text), value_text=value_text, n_samples=n, metric=metric,
+                    unit=unit, higher_is_better=higher, arxiv_id="1", source_ref="Table 1", eval_raw="e") | kw
+
+
+def test_wilson_matches_known_interval():
+    lo, hi = evalsci.wilson(0.5, 100)
+    assert (lo, hi) == (pytest.approx(0.4038, abs=1e-4), pytest.approx(0.5962, abs=1e-4))
+    assert evalsci.wilson(0.0, 10)[0] == 0.0
+
+
+@pytest.mark.parametrize("metric,unit,value,expected", [
+    ("attack success rate", "%", 10, True),
+    ("accuracy", "fraction", 0.5, True),
+    ("accuracy", "fraction", 50, False),
+    ("accuracy", None, 50, False),
+    ("F1 score", "%", 50, False),
+    ("attack success rate gain (rerank)", "%", 5, False),
+    ("balanced accuracy", "%", 50, False),
+])
+def test_is_proportion(metric, unit, value, expected):
+    assert evalsci.is_proportion(metric, unit, value) is expected
+
+
+@pytest.mark.parametrize("text,unit,n,expected", [
+    ("66.7", "%", 3, "consistent"),
+    ("70.0", "%", 3, "inconsistent"),
+    ("0.667", "fraction", 3, "consistent"),
+    ("12.5", "%", 8, "consistent"),      # exact half step
+    ("43", "%", 1000, "uninformative"),  # print step coarser than 1/n
+])
+def test_count_check(text, unit, n, expected):
+    assert evalsci.count_check(text, unit, float(text), n) == expected
+
+
+def test_count_check_needs_the_printed_number():
+    assert evalsci.count_check("7/10", "%", 70.0, 10) == "uninformative"
+
+
+def test_top_deltas_direction_and_separation():
+    rows = evalsci.intervals([row("a", "10.0", 1000, "attack success rate", higher=0),
+                              row("b", "30.0", 1000, "attack success rate", higher=0),
+                              row("c", "50.0", 1000, "attack success rate", higher=0)])
+    (d,) = evalsci.top_deltas(rows)
+    assert (d["best"], d["second"], d["delta"], d["models"], d["separated"]) == ("a", "b", 20.0, 3, True)
+    assert 0 < d["delta_ci95"][0] < 20 < d["delta_ci95"][1]
+    (close,) = evalsci.top_deltas(evalsci.intervals([row("a", "52.0", 100), row("b", "50.0", 100)]))
+    assert not close["separated"]
+
+
+def test_top_deltas_skips_ambiguous_and_unknown_direction():
+    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10), row("a", "20", 10), row("b", "30", 10)])) == []
+    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10, higher=None), row("b", "30", 10, higher=None)])) == []
+    assert evalsci.top_deltas(evalsci.intervals([row("a", "10", 10, setting="x"), row("b", "30", 10, setting="y")])) == []
+
+
+def test_run_reads_only_and_counts_pass_rows(tmp_path):
+    path = tmp_path / "g.sqlite"
+    con = sqlite3.connect(path)
+    con.executescript((db.HERE / "schema.sql").read_text())
+    con.execute("INSERT INTO papers VALUES ('1','t','u',NULL)")
+    for model, value, verdict in [("a", "90.0", "pass"), ("b", "50.0", "pass"), ("c", "99.0", "fail")]:
+        con.execute("INSERT INTO results (arxiv_id,model_raw,eval_raw,metric,value,value_text,unit,higher_is_better,"
+                    "n_samples,source_kind,source_ref,source_quote,extractor,verdict,extracted_at) "
+                    "VALUES ('1',?,'e','accuracy',?,?,'%',1,100,'table','Table 1','q','x',?,'2026')",
+                    (model, float(value), value, verdict))
+    con.commit()
+    con.close()
+    before = path.read_bytes()
+    summary = evalsci.run({"db": path}, tmp_path / "out.json")
+    assert (summary["pass_rows"], summary["with_interval"], summary["comparisons_separated"]) == (2, 2, 1)
+    assert (tmp_path / "out.json").exists()
+    assert path.read_bytes() == before
