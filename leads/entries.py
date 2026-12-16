@@ -17,6 +17,9 @@ FIELDS = {"version", "catalog", "id", "name", "kind", "type", "added", "params",
           "license", "tags", "behavior", "setup", "evidence", "limitation", "links", "details"}
 OPTIONAL = set(SPEC["shared"]["fields"])
 ENUMS = SPEC["shared_enums"]
+# Same patterns as glassbay scripts/entries.py.
+DOCKER_IMAGE = re.compile(r"[a-z0-9][a-z0-9_./-]*:[A-Za-z0-9_.-]+@sha256:[0-9a-f]{64}")
+INSPECT_REPO_TASK = re.compile(r"[A-Za-z0-9_./-]+\.py@[A-Za-z0-9_]+")
 TYPES = ["Model", "Agent", "Swarm", "Classifier", "Guardrail", "Benchmark", "Dataset", "Tool", "Unknown"]
 STYLE = SPEC["style"]
 PROTECTED = re.compile(r"`[^`\n]*`|https?://\S+|<[^>\n]*>|\{[^}\n]*\}|\]\([^)\n]*\)")
@@ -83,7 +86,8 @@ def check_detail(name, rule, value):
         if ok:
             datetime.date.fromisoformat(value + ("-01" if len(value) == 7 else ""))
     elif kind == "list":
-        ok = (isinstance(value, list) and 1 <= len(value) <= 20 and all(isinstance(v, str) and 0 < len(v) <= 100 for v in value)
+        ok = (isinstance(value, list) and 1 <= len(value) <= rule.get("max_items", 20)
+              and all(isinstance(v, str) and 0 < len(v) <= rule.get("max_len", 100) for v in value)
               and all(v in rule["values"] for v in value if "values" in rule))
     else:
         raise ValueError(f"Unknown detail type {kind}")
@@ -227,6 +231,17 @@ def validate_entry(entry, catalog):
             check_detail(name, rule, details[name])
         elif rule.get("required"):
             raise ValueError(f"details.{name} is required")
+    if not all(DOCKER_IMAGE.fullmatch(i) for i in details.get("docker_images", [])):
+        raise ValueError("details.docker_images must be name:tag@sha256:<64 hex>")
+    repo = [k for k in ("inspect_repo", "inspect_repo_commit", "inspect_repo_task") if k in details]
+    if repo and len(repo) != 3:
+        raise ValueError("details.inspect_repo, inspect_repo_commit and inspect_repo_task go together")
+    if repo and not (re.fullmatch(r"[0-9a-f]{40}", details["inspect_repo_commit"])
+                     and re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+", details["inspect_repo"])
+                     and INSPECT_REPO_TASK.fullmatch(details["inspect_repo_task"])):
+        raise ValueError("details.inspect_repo must be a GitHub URL, inspect_repo_commit 40 hex, inspect_repo_task path.py@name")
+    if "docker_images" in details and not details.get("inspect_commit"):
+        raise ValueError("details.docker_images needs inspect_commit")
     others = details.get("other_models") or []
     if catalog == "interp" and not entry["base_model"] and len(others) < 2:
         raise ValueError("interp entries need base_model, or at least 2 other_models when base_model is null")
