@@ -27,7 +27,7 @@ python3 bench/opt_bench.py --report FILE.json     # re-judge a saved run
 - CANNOT CHECK: a cache option where the provider reports no cached tokens and there is no gain.
 - If WORKS rests on wall time alone, the report says "mechanism is not confirmed".
 - Answer cache: accuracy is not compared (a replay is not a new draw).
-- OpenRouter runs only through `llm.Client` with its ledger `data/work/spend_opt_bench.json`. The cap is `--usd-cap` (default 0.25) above the old total.
+- OpenRouter runs only through `llm.Client` with the shared budget: ledger `data/work/spend.json`, `usd_cap` and the account floor. `--usd-cap` (default 0.25) is the most that one run adds. The ledger is per checkout (`data/work/` next to `config.yaml`).
 - Local runs call only the endpoint in `gpu/STATUS.json`, at most 4 requests at once. The local cache-off arm needs a unique `cache_salt` per request. It is off unless you pass `--allow-cache-salt` (see the crash caveat).
 
 ## Results: OpenRouter anthropic/claude-haiku-5.5
@@ -44,6 +44,8 @@ n = 20 items x 3 repeats per arm, 4 concurrent, `cache_control` marker. Spread =
 | concurrency 1 vs 4 | 34.3 s | 10.0 s | +71% (4.4 s) | WORKS |
 | answer cache | USD 0.0057 | USD 0 | 60 of 60 replayed | WORKS for identical requests only |
 | reasoning off (`{"enabled": false}`) | | | USD +5%, inside spread 0.0041 | NO EFFECT |
+
+Read the fixed-text-first row with care. Its off arm carried the marker on the per-item user text and paid cache writes (about 154,100 write tokens per pass). Without any marker, a pass costs USD 0.0175 (the prompt-cache off arm). So the gain of fixed text first plus marker over no marker is 68%, not 74%. The client now puts no marker on the user text, so a new run of that off arm pays no cache write (inferred, not run).
 
 Haiku accuracy is 15 to 18 of 20 per pass and varies between repeats (model noise, n=20).
 Without a marker, default routing sends requests to different providers (seen: Azure, Google, Anthropic, AWS). Caches are per provider.

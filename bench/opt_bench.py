@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import ipaddress
 import json
 import re
@@ -106,6 +107,21 @@ def server_load(base_url: str) -> int | None:
         return None
     m = re.search(r"^vllm:num_requests_running\{[^}]*\} ([0-9.]+)", text, re.M)
     return int(float(m.group(1))) if m else None
+
+
+@contextlib.contextmanager
+def run_cap(budget: Budget | None, usd_cap: float):
+    """Limit this run to `usd_cap` more USD. The budget stays the shared one from config.endpoint: its ledger
+    (data/work/spend.json) gets the spend, and its cap and account floor still apply."""
+    if budget is None:
+        yield
+        return
+    shared = budget.cap
+    budget.cap = budget.spent + usd_cap if shared is None else min(shared, budget.spent + usd_cap)
+    try:
+        yield
+    finally:
+        budget.cap = shared
 
 
 class BenchClient(Client):
@@ -350,13 +366,7 @@ def main() -> None:
     priced = any(ep["usd_per_m"])
     check_local(ep)
     items, prefix = load_items(args.limit), load_prefix()
-    if priced:
-        ledger = ROOT / "data" / "work" / "spend_opt_bench.json"
-        floor = ep["budget"].cap  # the account floor from config.endpoint, if it lowered the cap
-        old = Budget(ledger, None).spent
-        cap = old + args.usd_cap if floor is None else min(old + args.usd_cap, floor)
-        ep["budget"] = Budget(ledger, cap)
-    else:
+    if not priced:
         ep.pop("budget", None)
 
     wanted = list(OPTIONS) if args.opts == "all" else [o.strip() for o in args.opts.split(",") if o.strip()]
@@ -390,7 +400,8 @@ def main() -> None:
 
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     spent0 = ep["budget"].spent if priced else 0.0
-    out = asyncio.run(run_all(args, ep, arms, plan, items, prefix))
+    with run_cap(ep.get("budget"), args.usd_cap):
+        out = asyncio.run(run_all(args, ep, arms, plan, items, prefix))
     spent = ep["budget"].spent - spent0 if priced else 0.0
     data = {
         "started": started, "endpoint": args.endpoint, "model": ep["model"], "n_items": len(items),

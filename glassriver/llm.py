@@ -175,10 +175,11 @@ class Client:
     ) -> Answer:
         """Like json(), and also returns the token, cost and time figures of the answer.
         Put the fixed text in `system`: servers cache a shared prompt prefix, not a shared suffix."""
-        # An empty system text is sent as before, unless the cache marker is on: a marker needs text.
+        # An empty system text is sent as before. With prompt_cache set it is left out, and then there is no
+        # marker: a marker marks the fixed text only, never the per-item user text.
         messages = [{"role": "system", "content": system}] if system or not self.prompt_cache else []
         messages.append({"role": "user", "content": user})
-        if self.prompt_cache == "marker":
+        if self.prompt_cache == "marker" and system:
             fixed = messages[0]
             messages[0] = {**fixed, "content": [{"type": "text", "text": fixed["content"],
                                                  "cache_control": {"type": "ephemeral"}}]}

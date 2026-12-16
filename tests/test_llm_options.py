@@ -67,6 +67,12 @@ def test_cache_marker_goes_on_the_fixed_text():
     assert c.sent[0]["messages"][1] == {"role": "user", "content": "usr"}
 
 
+def test_no_cache_marker_without_fixed_text():
+    c = client_with([reply('{"ok": true}')], prompt_cache="marker")
+    run(c, system="")
+    assert c.sent[0]["messages"] == [{"role": "user", "content": "usr"}]
+
+
 def test_usage_cached_tokens_and_billed_cost():
     usage = {"prompt_tokens": 1000, "completion_tokens": 5, "cost": 0.0003,
              "prompt_tokens_details": {"cached_tokens": 900, "cache_write_tokens": 0}}

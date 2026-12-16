@@ -6,10 +6,12 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import opt_bench as ob
+from glassriver.llm import Budget, get_budget
 
 
 def passes(usd, wall, correct, cached=None, errors=0, n=20):
@@ -115,3 +117,54 @@ def test_one_pass_on_a_fake_server(monkeypatch):
     asyncio.run(ob.one_pass(client2, item_first, items, "FIXED", 2))
     asyncio.run(client2.aclose())
     assert all(s == "" and u.rstrip().endswith("FIXED") for s, u, e in sent)
+
+
+def test_bench_spend_lands_in_the_shared_ledger(monkeypatch, tmp_path):
+    """A priced run books to data/work/spend.json (the ledger of config.endpoint), and --usd-cap is a delta on it."""
+    ledger = tmp_path / "work" / "spend.json"
+    ledger.parent.mkdir()
+    ledger.write_text(json.dumps({"spent_usd": 3.0}))  # spent before this run, by other work
+    cfg = {"usd_cap": 10.0, "work_db": ledger.parent / "work.sqlite", "stage_endpoint": {},
+           "endpoints": {"priced": {"model": "m", "base_url": "http://mock", "usd_per_m": [1000.0, 1000.0]}}}
+    monkeypatch.setattr(ob.config, "load", lambda: cfg)
+    monkeypatch.setattr(ob, "server_load", lambda url: None)
+    calls = []
+
+    async def post(self, url, json=None):
+        calls.append(url)
+        return httpx.Response(200, request=httpx.Request("POST", "http://mock/chat/completions"), json={
+            "usage": {"prompt_tokens": 90, "completion_tokens": 10},  # 0.1 USD a call
+            "choices": [{"finish_reason": "stop", "message": {
+                "content": '{"subject": "foundation_model", "area": 1, "numbers": true, "reason": "x"}'}}]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+
+    def run(usd_cap):
+        monkeypatch.setattr(sys, "argv", ["opt_bench.py", "--endpoint", "priced", "--opts", "concurrency",
+                                          "--repeats", "1", "--limit", "2", "--usd-cap", str(usd_cap),
+                                          "--out", str(tmp_path / "out")])
+        ob.main()
+
+    # the worst case of one call is several USD at this price, so the caps are large
+    cfg["usd_cap"] = 1000.0
+    run(500.0)
+    assert len(calls) == 4  # 2 items x 2 arms
+    assert json.loads(ledger.read_text())["spent_usd"] == pytest.approx(3.4)
+    assert [p.name for p in ledger.parent.glob("spend*.json")] == ["spend.json"]
+    budget = get_budget(ledger, None)
+    assert budget.cap == 1000.0  # the run cap is removed after the run
+
+    calls.clear()
+    run(0.001)  # less than the worst case of one call: nothing is sent
+    assert calls == [] and json.loads(ledger.read_text())["spent_usd"] == pytest.approx(3.4)
+
+
+def test_run_cap_keeps_the_lower_shared_cap(tmp_path):
+    b = Budget(tmp_path / "spend.json", cap=1.0)
+    b.spent = 0.9
+    with ob.run_cap(b, 0.25):
+        assert b.cap == 1.0  # the shared cap (or account floor) is lower than spent + 0.25
+    b.spent = 0.1
+    with ob.run_cap(b, 0.25):
+        assert b.cap == pytest.approx(0.35)
+    assert b.cap == 1.0
