@@ -12,8 +12,13 @@ number a paper reports: a model, on an eval, under an optional attack and
 guardrail, with its metric, grader, setting and source location.
 largeagentsystems.org shows the rows at `/results`.
 
-Nobody re-runs these evaluations. Each row says what a paper reports, and
-points at the table or sentence it came from.
+Each row says what a paper reports, and points at the table or sentence it
+came from. No row is verified by a rerun yet.
+
+`uv run glassriver meta-review` compares the rows with our own eval reruns
+(`eval/reruns.jsonl`) and prints the flags as JSON. It writes no database.
+The rules are in `glassriver/metareview.py`. The site does not show the flags
+yet.
 
 ## Pipeline
 
