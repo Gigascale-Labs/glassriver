@@ -77,6 +77,12 @@ def get_budget(ledger: Path, cap: float | None) -> Budget:
     return _budgets[key]
 
 
+CONTEXT_MARGIN = 512
+CHARS_PER_TOKEN = 2.5
+MIN_OUT_TOKENS = 256
+CONNECT_RETRIES = 8  # waits of 5, 10, 20, 40, 60, 60, 60, 60 s (about 5 min) while the server restarts
+
+
 class Client:
     def __init__(self, ep: dict, timeout: float = 300.0):
         self.model = ep["model"]
@@ -84,6 +90,7 @@ class Client:
         self.budget: Budget | None = ep.get("budget")
         self.extra = ep.get("extra_body") or {}
         self.log = ep.get("call_log")  # JSONL path: one line per HTTP call
+        self.max_model_len = ep.get("max_model_len")  # server context; caps max_tokens by prompt size
         # base_url may name several servers of one model, separated by "|". Requests go round-robin.
         self.pool = [
             httpx.AsyncClient(base_url=u.strip().rstrip("/"), headers={"Authorization": f"Bearer {ep['api_key']}"}, timeout=timeout)
@@ -91,9 +98,20 @@ class Client:
         ]
         self.turn = 0
 
+    def cap_tokens(self, system: str, user: str, max_tokens: int) -> int:
+        """max_tokens that fits the context: prompt + max_tokens <= max_model_len - margin.
+
+        The prompt size is estimated at 2.5 characters per token (conservative for tables).
+        Without `max_model_len` on the endpoint, max_tokens is unchanged."""
+        if not self.max_model_len:
+            return max_tokens
+        room = self.max_model_len - CONTEXT_MARGIN - int((len(system) + len(user)) / CHARS_PER_TOKEN)
+        return max(MIN_OUT_TOKENS, min(max_tokens, room))
+
     async def json(
         self, system: str, user: str, schema: dict, name: str, max_tokens: int = 4096
     ) -> Any:
+        max_tokens = self.cap_tokens(system, user, max_tokens)
         body = {
             "model": self.model,
             "messages": [
@@ -114,7 +132,10 @@ class Client:
             + max_tokens * self.price[1]
         ) / 1e6
         last: Exception | None = None
-        for attempt in range(3):
+        down = 0  # connect failures: the server is restarting. Wait; this is not a model error.
+        attempt = -1
+        while attempt < 2:
+            attempt += 1
             while self.budget:
                 try:
                     self.budget.reserve(worst)
@@ -151,6 +172,15 @@ class Client:
                 await asyncio.sleep(2**attempt)
             except RuntimeError:
                 raise
+            except httpx.ConnectError as e:
+                last = e
+                self._log(name, None, None, f"ConnectError: {str(e)[:200]}")
+                if down < CONNECT_RETRIES:
+                    down += 1
+                    attempt -= 1  # does not use one of the 3 model attempts
+                    await asyncio.sleep(min(60, 5 * 2 ** (down - 1)))
+                else:
+                    await asyncio.sleep(2**attempt)
             except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError) as e:
                 last = e
                 self._log(name, None, None, f"{type(e).__name__}: {str(e)[:200]}")

@@ -55,3 +55,44 @@ def test_wilson_and_rowkey():
     b = {**a, "setting": "S X"}
     assert bench_score.rowkey(a) == bench_score.rowkey(b)
     assert bench_score.rowkey(a) != bench_score.rowkey({**a, "higher_is_better": False})
+
+
+def test_cap_tokens_fits_context():
+    from glassriver.llm import Client
+
+    c = Client({"model": "m", "base_url": "http://x/v1", "api_key": "k", "max_model_len": 16384})
+    assert c.cap_tokens("s", "u" * 100, 12000) == 12000  # short prompt: unchanged
+    long_user = "x" * 40000  # ~16000 tokens at 2.5 chars/token: no room, floor applies
+    assert c.cap_tokens("s", long_user, 12000) == 256
+    mid = "x" * 20000  # 8000 tokens estimated: 16384 - 512 - 8000 = 7872 left
+    assert c.cap_tokens("", mid, 12000) == 7872
+    free = Client({"model": "m", "base_url": "http://x/v1", "api_key": "k"})
+    assert free.cap_tokens("s", long_user, 12000) == 12000  # no max_model_len: unchanged
+
+
+def test_connect_errors_wait_and_do_not_use_attempts(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from glassriver import llm
+
+    sleeps = []
+
+    async def fake_sleep(s):
+        sleeps.append(s)
+
+    monkeypatch.setattr(llm.asyncio, "sleep", fake_sleep)
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] <= 5:
+            raise httpx.ConnectError("down", request=request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{\"rows\": []}"}, "finish_reason": "stop"}], "usage": {}})
+
+    c = llm.Client({"model": "m", "base_url": "http://x/v1", "api_key": "k"})
+    c.pool = [httpx.AsyncClient(base_url="http://x/v1", transport=httpx.MockTransport(handler))]
+    out = asyncio.run(c.json("s", "u", {"type": "object"}, "rows"))
+    assert out == {"rows": []} and calls["n"] == 6
+    assert sleeps == [5, 10, 20, 40, 60]
