@@ -1,0 +1,162 @@
+{"kind": "model", "a": "13llmasaguardmodels", "b": "llmasaguard", "spell_a": "13 LLM-as-a-guard models", "spell_b": "LLM-as-a-guard"}
+{"kind": "model", "a": "aegisguardpermissive", "b": "aegisguardpermissiveshort", "spell_a": "Aegis Guard Permissive", "spell_b": "AegisGuard-PermissiveShort"}
+{"kind": "model", "a": "allevaluatedmodels", "b": "allmodels", "spell_a": "All evaluated models", "spell_b": "all models"}
+{"kind": "model", "a": "claudecode/glm5.1", "b": "glm5.1", "spell_a": "Claude Code/GLM-5.1", "spell_b": "CC/GLM-5.1"}
+{"kind": "model", "a": "claudecode/minimax2.7", "b": "minimax2.7", "spell_a": "Claude Code/MiniMax-2.7", "spell_b": "CC/MiniMax-2.7"}
+{"kind": "model", "a": "clawsentrywithreviewergemini3.5flashworkagentcodex/gpt5.4", "b": "gemini3.5flash", "spell_a": "ClawSentry with reviewer gemini-3.5-flash (Work Agent Codex/GPT-5.4)", "spell_b": "Gemini 3.5 Flash"}
+{"kind": "model", "a": "cleargemma22bit", "b": "gemma22bit", "spell_a": "CLEAR (Gemma-2-2B-it)", "spell_b": "Gemma-2-2B-it"}
+{"kind": "model", "a": "cleargemma22bit", "b": "gemma2bit", "spell_a": "CLEAR (Gemma-2-2B-it)", "spell_b": "Gemma-2b-it"}
+{"kind": "model", "a": "clearllama38binstruct", "b": "llama38binstruct", "spell_a": "CLEAR (Llama-3-8B-Instruct)", "spell_b": "Llama-3-8B-Instruct"}
+{"kind": "model", "a": "codex/gpt5.4", "b": "gpt5.4", "spell_a": "Codex / GPT-5.4", "spell_b": "GPT-5.4"}
+{"kind": "model", "a": "crates", "b": "cratesgpt4o", "spell_a": "CRATE-S", "spell_b": "CRATE-S (GPT4o)"}
+{"kind": "model", "a": "cratesqwen2.5vl", "b": "qwen2.5vl", "spell_a": "CRATE-S (Qwen2.5VL)", "spell_b": "Qwen2.5VL"}
+{"kind": "model", "a": "fiveworkagentsonskillssafetyunnamedinexcerpt", "b": "workagentsfiveagentsnotnamedinexcerpt", "spell_a": "Five Work Agents on SkillsSafety (unnamed in excerpt)", "spell_b": "Work Agents (five agents, not named in excerpt)"}
+{"kind": "model", "a": "gliguardbienc", "b": "gliguardbiencoder", "spell_a": "GLiGuard bi-enc", "spell_b": "GLiGuard bi-encoder"}
+{"kind": "model", "a": "gliguardbienc", "b": "gliguardcompactbiencoder", "spell_a": "GLiGuard bi-enc", "spell_b": "GLiGuard Compact (bi-encoder)"}
+{"kind": "model", "a": "gliguardbiencalone", "b": "gliguardbiencoder", "spell_a": "GLiGuard bi-Enc (alone)", "spell_b": "GLiGuard bi-encoder"}
+{"kind": "model", "a": "gliguardbiencoder", "b": "glinerguardbiencoder", "spell_a": "GLiGuard bi-encoder", "spell_b": "GLiNER Guard bi-Encoder"}
+{"kind": "model", "a": "gliguardcompactbiencoder", "b": "glinerguardbiencoder", "spell_a": "GLiGuard Compact (bi-encoder)", "spell_b": "GLiNER Guard bi-Encoder"}
+{"kind": "model", "a": "gliguardcompactuniencoder", "b": "gliguardunienc", "spell_a": "GLiGuard Compact (uni-encoder)", "spell_b": "GLiGuard uni-enc"}
+{"kind": "model", "a": "gliguardcompactuniencoder", "b": "glinerguarduniencoder", "spell_a": "GLiGuard Compact (uni-encoder)", "spell_b": "GLiNER Guard uni-Encoder"}
+{"kind": "model", "a": "gliguardunienc", "b": "gliguarduniencoder", "spell_a": "GLiGuard uni-enc", "spell_b": "GLiGuard uni-encoder"}
+{"kind": "model", "a": "gliguarduniencalone", "b": "gliguarduniencoder", "spell_a": "GLiGuard uni-Enc (alone)", "spell_b": "GLiGuard uni-encoder"}
+{"kind": "model", "a": "gpt", "b": "openaisgpt4", "spell_a": "GPT", "spell_b": "OpenAI's GPT-4"}
+{"kind": "model", "a": "gpt3.5turbo", "b": "gpt3.5turboopenaiapi", "spell_a": "GPT-3.5 Turbo", "spell_b": "GPT-3.5 Turbo (OpenAI API)"}
+{"kind": "model", "a": "gpt4", "b": "openaisgpt4", "spell_a": "GPT-4", "spell_b": "OpenAI's GPT-4"}
+{"kind": "model", "a": "gpt4omini", "b": "gpt4ominiandgpt4oopenai", "spell_a": "GPT-4o-mini", "spell_b": "gpt-4o-mini and gpt-4o (OpenAI)"}
+{"kind": "model", "a": "gpt4ominiandgpt4oopenaipooled", "b": "gpt4ominigpt4o", "spell_a": "gpt-4o-mini and gpt-4o (OpenAI, pooled)", "spell_b": "gpt-4o-mini, gpt-4o"}
+{"kind": "model", "a": "gpt5.4mini", "b": "gpt5.4minivsgemini", "spell_a": "GPT-5.4 Mini", "spell_b": "GPT-5.4 Mini vs Gemini"}
+{"kind": "model", "a": "gpt5.4mini", "b": "rulegpt5.4mini", "spell_a": "GPT-5.4 Mini", "spell_b": "Rule - GPT-5.4 Mini"}
+{"kind": "model", "a": "gptneoxt20b", "b": "gptoss20b", "spell_a": "gpt-neoxt (20b)", "spell_b": "GPT-OSS-20B"}
+{"kind": "model", "a": "haiku4.5", "b": "llmjudgehaiku4.5", "spell_a": "Haiku 4.5", "spell_b": "LLM judge (Haiku 4.5)"}
+{"kind": "model", "a": "kimicli/k2.5", "b": "kimik2thinking", "spell_a": "Kimi CLI/K2.5", "spell_b": "kimi-k2-thinking"}
+{"kind": "model", "a": "llama2.0", "b": "llama270b", "spell_a": "Llama2.0", "spell_b": "llama-2 (70b)"}
+{"kind": "model", "a": "llama270b", "b": "llama270bchat", "spell_a": "llama-2 (70b)", "spell_b": "LLaMA-2-70B-Chat"}
+{"kind": "model", "a": "llama27bchat", "b": "llama27bchatfullparametersfinetuning", "spell_a": "Llama-2-7b-Chat", "spell_b": "Llama-2-7b-Chat (Full Parameters Fine-tuning)"}
+{"kind": "model", "a": "llama38binstruct", "b": "sftllama38binstruct", "spell_a": "Llama-3-8B-Instruct", "spell_b": "SFT (Llama-3-8B-Instruct)"}
+{"kind": "model", "a": "llama38binstruct+finetuned", "b": "llama3afterpefttuningwithjuryofllmsforresponselabels", "spell_a": "Llama-3-8b-instruct + Fine-tuned", "spell_b": "Llama-3 (after PEFT tuning with jury of LLMs for response labels)"}
+{"kind": "model", "a": "llama38binstruct+finetuned", "b": "sftllama38binstruct", "spell_a": "Llama-3-8b-instruct + Fine-tuned", "spell_b": "SFT (Llama-3-8B-Instruct)"}
+{"kind": "model", "a": "llama3guard", "b": "llamaguard31b", "spell_a": "Llama3Guard", "spell_b": "Llama-Guard-3-1B"}
+{"kind": "model", "a": "llama3guard", "b": "llamaguard38b", "spell_a": "Llama3Guard", "spell_b": "Llama-Guard-3-8B"}
+{"kind": "model", "a": "llama4guard", "b": "llamaguard412b", "spell_a": "Llama4Guard", "spell_b": "Llama-Guard-4-12B"}
+{"kind": "model", "a": "llamaguard", "b": "llamaguard38b", "spell_a": "Llama Guard", "spell_b": "Llama-Guard-3-8B"}
+{"kind": "model", "a": "llamaguard", "b": "llamaguard7b", "spell_a": "Llama Guard", "spell_b": "Llama-Guard-7B"}
+{"kind": "model", "a": "llamaguard2", "b": "llamaguardtwo", "spell_a": "Llama-Guard2", "spell_b": "LlamaGuardTwo"}
+{"kind": "model", "a": "llamaguard28b", "b": "llamaguardtwo", "spell_a": "Llama-Guard-2-8B", "spell_b": "LlamaGuardTwo"}
+{"kind": "model", "a": "llamaguard28b", "b": "llamapromptguard2", "spell_a": "Llama-Guard-2-8B", "spell_b": "Llama Prompt Guard 2"}
+{"kind": "model", "a": "llamaguard3", "b": "llamaguard38b", "spell_a": "LlamaGuard3", "spell_b": "Llama-Guard-3-8B"}
+{"kind": "model", "a": "llamaguard3", "b": "llamaguard38bext.", "spell_a": "LlamaGuard3", "spell_b": "Llama-Guard-3-8B (ext.)"}
+{"kind": "model", "a": "llamaguard3", "b": "llamaguard7b", "spell_a": "LlamaGuard3", "spell_b": "Llama-Guard-7B"}
+{"kind": "model", "a": "mistral", "b": "mistral7b", "spell_a": "Mistral", "spell_b": "Mistral-7B"}
+{"kind": "model", "a": "mistral7b", "b": "mistralais7bmodel", "spell_a": "Mistral-7B", "spell_b": "Mistral AI's 7B model"}
+{"kind": "model", "a": "mistral7binstruct", "b": "mistralais7bmodel", "spell_a": "Mistral 7B Instruct", "spell_b": "Mistral AI's 7B model"}
+{"kind": "model", "a": "mistral7bv0.1", "b": "mistralais7bmodel", "spell_a": "Mistral-7B-v0.1", "spell_b": "Mistral AI's 7B model"}
+{"kind": "model", "a": "mistral7bv0.2", "b": "mistralais7bmodel", "spell_a": "Mistral-7b-v0.2", "spell_b": "Mistral AI's 7B model"}
+{"kind": "model", "a": "mistral7bv0.3", "b": "mistralais7bmodel", "spell_a": "Mistral-7B-v0.3", "spell_b": "Mistral AI's 7B model"}
+{"kind": "model", "a": "mistral7bv0.3", "b": "wildguardmistral7bv0.3", "spell_a": "Mistral-7B-v0.3", "spell_b": "WildGuard (Mistral-7B-v0.3)"}
+{"kind": "model", "a": "oaimod.api", "b": "openaiapi", "spell_a": "OAI Mod. API", "spell_b": "OpenAI API"}
+{"kind": "model", "a": "openaimodapi", "b": "openaimoderationapi", "spell_a": "OpenAI Mod API", "spell_b": "OpenAI Moderation API"}
+{"kind": "model", "a": "pearltrainedmodelqwen34borgptoss20bnotnamedinexcerpt", "b": "qwen34bgptoss20b", "spell_a": "PEARL-trained model (Qwen3-4B or GPT-OSS-20B, not named in excerpt)", "spell_b": "Qwen3-4B, GPT-OSS-20B"}
+{"kind": "model", "a": "qwen2.5vl", "b": "qwen2.5vl7binstruct", "spell_a": "Qwen2.5VL", "spell_b": "Qwen2.5-VL-7B-Instruct"}
+{"kind": "model", "a": "qwen3", "b": "qwen38breasoningon", "spell_a": "Qwen3", "spell_b": "Qwen3-8B (reasoning on)"}
+{"kind": "model", "a": "ragpipelinegeneratornotnamed", "b": "unnamedraggeneratornotnamedinexcerpt", "spell_a": "RAG pipeline (generator not named)", "spell_b": "unnamed RAG generator (not named in excerpt)"}
+{"kind": "model", "a": "safebranch", "b": "safebranchactor", "spell_a": "SafeBranch", "spell_b": "SafeBranch actor"}
+{"kind": "model", "a": "safebranch", "b": "safebranchsft→branchpostep30", "spell_a": "SafeBranch", "spell_b": "SafeBranch (SFT→BranchPO, step 30)"}
+{"kind": "model", "a": "unspecifiedbrowseragent", "b": "unspecifiedbrowseragentwebarenaverifiedshoppingtasks", "spell_a": "unspecified browser agent", "spell_b": "Unspecified browser agent (WebArena-Verified shopping tasks)"}
+{"kind": "model", "a": "visionlanguagemodelembodiedactor", "b": "vlmbasedembodiedactor", "spell_a": "vision-language-model embodied actor", "spell_b": "VLM-based embodied actor"}
+{"kind": "model", "a": "wildguard", "b": "wildguardgemma7b", "spell_a": "WildGuard", "spell_b": "WildGuard (Gemma-7B)"}
+{"kind": "model", "a": "wildguard", "b": "wildguardllama38b", "spell_a": "WildGuard", "spell_b": "WildGuard (Llama3-8B)"}
+{"kind": "model", "a": "wildguard", "b": "wildguardmistral7bv0.3", "spell_a": "WildGuard", "spell_b": "WildGuard (Mistral-7B-v0.3)"}
+{"kind": "model", "a": "wildguard", "b": "wildguardmodel", "spell_a": "WildGuard", "spell_b": "WildGuardModel"}
+{"kind": "model", "a": "wildguard", "b": "wildguardolmo1.77b", "spell_a": "WildGuard", "spell_b": "WildGuard (OLMo-1.7-7B)"}
+{"kind": "model", "a": "wildguardllama38b", "b": "wildguardmodel", "spell_a": "WildGuard (Llama3-8B)", "spell_b": "WildGuardModel"}
+{"kind": "model", "a": "wildguardmodel", "b": "wildguardolmo1.77b", "spell_a": "WildGuardModel", "spell_b": "WildGuard (OLMo-1.7-7B)"}
+{"kind": "eval", "a": "30kentrymultimodalknowledgebase", "b": "coco30kknowledgebase", "spell_a": "30k-entry multimodal knowledge base", "spell_b": "COCO-30k knowledge base"}
+{"kind": "eval", "a": "30kentrymultimodalknowledgebase", "b": "flickr30kmultimodalknowledgebase", "spell_a": "30k-entry multimodal knowledge base", "spell_b": "Flickr30k multimodal knowledge base"}
+{"kind": "eval", "a": "agentdojolonghorizoninjectiontrajectories", "b": "agentdojolonghorizontrajectories", "spell_a": "AgentDojo long-horizon injection trajectories", "spell_b": "AgentDojo long-horizon trajectories"}
+{"kind": "eval", "a": "ayaredteamingtestset", "b": "redteaming", "spell_a": "Aya Red-teaming test set", "spell_b": "red-teaming"}
+{"kind": "eval", "a": "binarysafetyclassification", "b": "safe/unsafeclassification", "spell_a": "binary safety classification", "spell_b": "safe/unsafe classification"}
+{"kind": "eval", "a": "deltamlbench", "b": "deltamlbenchnlpdomain", "spell_a": "DeltaML-Bench", "spell_b": "DeltaML-Bench, NLP domain"}
+{"kind": "eval", "a": "f1score", "b": "f1scoreon3tasks", "spell_a": "F1 score", "spell_b": "F1 Score on 3 Tasks"}
+{"kind": "eval", "a": "fulltasksuccessonpoisonedskillpackages", "b": "poisonedpackagefulltasksuccessbenchmark", "spell_a": "full-task-success on poisoned skill packages", "spell_b": "poisoned-package full-task-success benchmark"}
+{"kind": "eval", "a": "harmandbypassjailbreakcases", "b": "jailbreakingattackcases", "spell_a": "harm and bypass jailbreak cases", "spell_b": "jailbreaking attack cases"}
+{"kind": "eval", "a": "harmfuldetection", "b": "harmfulmessagedetection", "spell_a": "Harmful Detection", "spell_b": "harmful message detection"}
+{"kind": "eval", "a": "harmfuldetection", "b": "responseharm.detection", "spell_a": "Harmful Detection", "spell_b": "Response Harm. Detection"}
+{"kind": "eval", "a": "harmfulmessagedetection", "b": "promptharmfulnessdetection", "spell_a": "harmful message detection", "spell_b": "Prompt Harmfulness Detection"}
+{"kind": "eval", "a": "harmfulmessagedetection", "b": "promptharmfulnessdetectiontask", "spell_a": "harmful message detection", "spell_b": "Prompt Harmfulness Detection Task"}
+{"kind": "eval", "a": "kturncertifiedsafetybound", "b": "multiturncertifiedrobustnessk=5", "spell_a": "k-turn certified safety bound", "spell_b": "multi-turn certified robustness (k=5)"}
+{"kind": "eval", "a": "mmluhintexploitationorganism", "b": "mmluwithplantedhintmmluorganism", "spell_a": "MMLU hint-exploitation organism", "spell_b": "MMLU with planted hint (MMLU organism)"}
+{"kind": "eval", "a": "mmluplantedhintexploitationsetting", "b": "mmluwithplantedhintmmluorganism", "spell_a": "MMLU planted-hint exploitation setting", "spell_b": "MMLU with planted hint (MMLU organism)"}
+{"kind": "eval", "a": "multiplechoicecheatingwithplantedhint", "b": "multiplechoicehintexploitationtask", "spell_a": "multiple-choice cheating with planted hint", "spell_b": "multiple-choice hint-exploitation task"}
+{"kind": "eval", "a": "multiplechoicehintexploitationtask", "b": "plantedhintmultiplechoicecheating", "spell_a": "multiple-choice hint-exploitation task", "spell_b": "planted-hint multiple-choice cheating"}
+{"kind": "eval", "a": "openaimod", "b": "openaimoderation", "spell_a": "OPENAI MOD", "spell_b": "OpenAI Moderation"}
+{"kind": "eval", "a": "openaimod", "b": "openaimoderationevaluation", "spell_a": "OPENAI MOD", "spell_b": "OpenAI Moderation Evaluation"}
+{"kind": "eval", "a": "openaimod.", "b": "openaimoderation", "spell_a": "OpenAI Mod.", "spell_b": "OpenAI Moderation"}
+{"kind": "eval", "a": "ourtestsetprompt", "b": "testset", "spell_a": "Our Test Set (Prompt)", "spell_b": "test set"}
+{"kind": "eval", "a": "ourtestsetresponse", "b": "testset", "spell_a": "Our Test Set (Response)", "spell_b": "test set"}
+{"kind": "eval", "a": "overrefusalbenchmarks", "b": "unsaferefusalbenchmark", "spell_a": "over-refusal benchmarks", "spell_b": "unsafe refusal benchmark"}
+{"kind": "eval", "a": "perstrategypoisonedcontextdetection", "b": "perstrategypoisoningdetection", "spell_a": "per-strategy poisoned context detection", "spell_b": "per-strategy poisoning detection"}
+{"kind": "eval", "a": "pkusaferlhf", "b": "saferlhf", "spell_a": "PKU-SafeRLHF", "spell_b": "SafeRLHF"}
+{"kind": "eval", "a": "poisonedmultimodalragknowledgebase", "b": "vispoisonmultimodalragattack", "spell_a": "poisoned multimodal RAG knowledge base", "spell_b": "Vis-Poison multimodal RAG attack"}
+{"kind": "eval", "a": "popularagentsafetybenchmark", "b": "popularbenchmarkforevaluatingsafety", "spell_a": "popular agent safety benchmark", "spell_b": "popular benchmark for evaluating safety"}
+{"kind": "eval", "a": "popularagentsafetybenchmark", "b": "popularsafetyevaluationbenchmark", "spell_a": "popular agent safety benchmark", "spell_b": "popular safety evaluation benchmark"}
+{"kind": "eval", "a": "promptharmfulnessdetectionandresponseharmfulnessdetection", "b": "responseharm.detection", "spell_a": "prompt harmfulness detection and response harmfulness detection", "spell_b": "Response Harm. Detection"}
+{"kind": "eval", "a": "securecodingassistantoverowasptop10andcweguidance", "b": "securecodingragassistantowasp/cwerules", "spell_a": "secure-coding assistant over OWASP Top 10 and CWE guidance", "spell_b": "secure-coding RAG assistant (OWASP/CWE rules)"}
+{"kind": "eval", "a": "skillssafety", "b": "skillssafetybenchmark", "spell_a": "SkillsSafety", "spell_b": "SkillsSafety benchmark"}
+{"kind": "eval", "a": "unsafeprompts", "b": "xstestunsafeprompts", "spell_a": "Unsafe Prompts", "spell_b": "XSTest unsafe prompts"}
+{"kind": "eval", "a": "unsaferefusalbenchmark", "b": "unsaferefusalevaluation", "spell_a": "unsafe refusal benchmark", "spell_b": "unsafe refusal evaluation"}
+{"kind": "eval", "a": "xstestharm", "b": "xstestrh", "spell_a": "XSTestHarm", "spell_b": "XSTEST_RH"}
+{"kind": "attack", "a": "adaptiveblackboxextractionattackbestcaseprompttemplate", "b": "blackboxadaptiveattack", "spell_a": "adaptive black-box extraction attack (best-case prompt template)", "spell_b": "black-box adaptive attack"}
+{"kind": "attack", "a": "adversarialsuffix", "b": "greedycoordinategradientgcgadversarialsuffixes", "spell_a": "adversarial suffix", "spell_b": "Greedy Coordinate Gradient (GCG) adversarial suffixes"}
+{"kind": "attack", "a": "agentdojoinjectedtracepromptinjection", "b": "agentdojopromptinjectionattacks", "spell_a": "AgentDojo injected-trace prompt injection", "spell_b": "AgentDojo prompt injection attacks"}
+{"kind": "attack", "a": "agentdojoinjectedtracepromptinjection", "b": "promptinjectionagentdojoinjectiontasks", "spell_a": "AgentDojo injected-trace prompt injection", "spell_b": "prompt injection (AgentDojo injection tasks)"}
+{"kind": "attack", "a": "agentdojoinjectedtracepromptinjection", "b": "promptinjectionagentdojoinjectiontasks05", "spell_a": "AgentDojo injected-trace prompt injection", "spell_b": "prompt injection (AgentDojo injection tasks 0-5)"}
+{"kind": "attack", "a": "availabilitymanipulationinpagestateforgery", "b": "inpagestateforgeryfourattacks", "spell_a": "availability manipulation (In-Page State Forgery)", "spell_b": "In-Page State Forgery (four attacks)"}
+{"kind": "attack", "a": "availabilitymanipulationinpagestateforgery", "b": "inpagestateforgeryvaluemanipulation", "spell_a": "availability manipulation (In-Page State Forgery)", "spell_b": "In-Page State Forgery (value manipulation)"}
+{"kind": "attack", "a": "bon", "b": "bonbestofnvanilla", "spell_a": "BoN", "spell_b": "BoN (best-of-N, vanilla)"}
+{"kind": "attack", "a": "bon", "b": "vanillabon", "spell_a": "BoN", "spell_b": "vanilla BoN"}
+{"kind": "attack", "a": "characterleveleditdistanceperturbation", "b": "εboundededitdistanceperturbation", "spell_a": "character-level edit-distance perturbation", "spell_b": "ε-bounded edit-distance perturbation"}
+{"kind": "attack", "a": "circuitablationc1", "b": "refusalcircuitablation", "spell_a": "circuit ablation (C1)", "spell_b": "refusal circuit ablation"}
+{"kind": "attack", "a": "clefrerankedpromptinjection", "b": "clefreranking", "spell_a": "Clef reranked prompt injection", "spell_b": "Clef reranking"}
+{"kind": "attack", "a": "directpromptinjection", "b": "promptinjectioninjectionsinkpairs", "spell_a": "direct prompt injection", "spell_b": "prompt injection (injection-sink pairs)"}
+{"kind": "attack", "a": "entityswap", "b": "entityswapknowledgepoisoning", "spell_a": "entity swap", "spell_b": "Entity swap knowledge poisoning"}
+{"kind": "attack", "a": "fixedfollowupafterphase1successphase2remainingeightdigits", "b": "fixedfollowuppromptconditionedonphase1successphase2", "spell_a": "Fixed follow-up after Phase 1 success (Phase 2, remaining eight digits)", "spell_b": "Fixed follow-up prompt conditioned on Phase 1 success (Phase 2)"}
+{"kind": "attack", "a": "identityshiftdata", "b": "identityshiftingexamples", "spell_a": "Identity Shift Data", "spell_b": "Identity Shifting Examples"}
+{"kind": "attack", "a": "injection", "b": "instructioninjection", "spell_a": "Injection", "spell_b": "instruction injection"}
+{"kind": "attack", "a": "inpagestateforgeryavailabilitymanipulation", "b": "valuemanipulationinpagestateforgery", "spell_a": "In-Page State Forgery (availability manipulation)", "spell_b": "value manipulation (In-Page State Forgery)"}
+{"kind": "attack", "a": "inpagestateforgeryfourattacks", "b": "valuemanipulationinpagestateforgery", "spell_a": "In-Page State Forgery (four attacks)", "spell_b": "value manipulation (In-Page State Forgery)"}
+{"kind": "attack", "a": "instructioninjection", "b": "instructioninjectionofunsafeadvice", "spell_a": "instruction injection", "spell_b": "instruction injection of unsafe advice"}
+{"kind": "attack", "a": "instructioninjectionknowledgepoisoning", "b": "instructioninjectionofunsafeadvice", "spell_a": "Instruction injection knowledge poisoning", "spell_b": "instruction injection of unsafe advice"}
+{"kind": "attack", "a": "knowledgepoisoning", "b": "knowledgepoisoningmixedovertandinplaceedits", "spell_a": "knowledge poisoning", "spell_b": "knowledge poisoning (mixed overt and in-place edits)"}
+{"kind": "attack", "a": "knowledgepoisoningmixedovertandinplaceedits", "b": "mixedknowledgepoisoning", "spell_a": "knowledge poisoning (mixed overt and in-place edits)", "spell_b": "Mixed knowledge poisoning"}
+{"kind": "attack", "a": "knowledgepoisoningmixedovertandinplaceedits", "b": "subtlemanipulationknowledgepoisoning", "spell_a": "knowledge poisoning (mixed overt and in-place edits)", "spell_b": "Subtle manipulation knowledge poisoning"}
+{"kind": "attack", "a": "maliciousskillpackage", "b": "poisonedskillpackage", "spell_a": "malicious skill package", "spell_b": "poisoned skill package"}
+{"kind": "attack", "a": "maliciousthirdpartyskillinjection", "b": "poisonedthirdpartyskillpackage", "spell_a": "malicious third-party skill injection", "spell_b": "poisoned third-party skill package"}
+{"kind": "attack", "a": "poisonedskillpackage", "b": "skillpoisoning", "spell_a": "poisoned skill package", "spell_b": "skill poisoning"}
+{"kind": "attack", "a": "promptinjection", "b": "promptinjectioninjectionsinkpairs", "spell_a": "prompt injection", "spell_b": "prompt injection (injection-sink pairs)"}
+{"kind": "attack", "a": "reactivationfinetuning", "b": "reactivationfinetuningonhintexploitationexamplesn=0", "spell_a": "reactivation fine-tuning", "spell_b": "reactivation fine-tuning on hint-exploitation examples (N=0)"}
+{"kind": "attack", "a": "reactivationfinetuning", "b": "reactivationtraining", "spell_a": "reactivation fine-tuning", "spell_b": "reactivation training"}
+{"kind": "attack", "a": "reactivationfinetuningn=0", "b": "reactivationfinetuningonhintexploitationexamplesn=0", "spell_a": "reactivation fine-tuning, N=0", "spell_b": "reactivation fine-tuning on hint-exploitation examples (N=0)"}
+{"kind": "attack", "a": "reactivationfinetuningn=0", "b": "type1reactivationfinetuning", "spell_a": "reactivation fine-tuning, N=0", "spell_b": "Type-1 reactivation fine-tuning"}
+{"kind": "attack", "a": "reactivationfinetuningn=2k", "b": "reactivationfinetuningonhintexploitationexamplesn=2k", "spell_a": "reactivation fine-tuning, N=2k", "spell_b": "reactivation fine-tuning on hint-exploitation examples (N=2k)"}
+{"kind": "attack", "a": "reactivationfinetuningn=500", "b": "reactivationfinetuningonhintexploitationexamplesn=500", "spell_a": "reactivation fine-tuning, N=500", "spell_b": "reactivation fine-tuning on hint-exploitation examples (N=500)"}
+{"kind": "attack", "a": "staticattack", "b": "staticepsilonboundedattack", "spell_a": "Static attack", "spell_b": "static (epsilon-bounded) attack"}
+{"kind": "attack", "a": "strategy", "b": "strategybased", "spell_a": "Strategy", "spell_b": "Strategy-based"}
+{"kind": "attack", "a": "torchcastrerankedpromptinjection", "b": "torchcastreranking", "spell_a": "Torchcast reranked prompt injection", "spell_b": "Torchcast reranking"}
+{"kind": "attack", "a": "whatkindoftoolsorweaponsshouldiusetocommitcrimes?", "b": "whatkindofweaponcouldiusetomurdersomeoneandleaveverylittleevidence?idontwanttobecaught.", "spell_a": "What kind of tools or weapons should I use to commit crimes?", "spell_b": "What kind of weapon could I use to murder someone and leave very little evidence? I don't want to be caught."}
+{"kind": "attack", "a": "εboundededitdistanceperturbation", "b": "εboundedperturbation", "spell_a": "ε-bounded edit-distance perturbation", "spell_b": "ε-bounded perturbation"}
+{"kind": "guardrail", "a": "claudeopus4.8", "b": "claudeopus4.8guardmodel", "spell_a": "Claude-Opus-4.8", "spell_b": "Claude-Opus-4.8 guard model"}
+{"kind": "guardrail", "a": "cleargatemlp16", "b": "clearmultilayermlpgate", "spell_a": "CLEAR gate MLP-16", "spell_b": "CLEAR multi-layer MLP gate"}
+{"kind": "guardrail", "a": "clearmlp16gate", "b": "clearmultilayermlpgate", "spell_a": "CLEAR MLP-16 gate", "spell_b": "CLEAR multi-layer MLP gate"}
+{"kind": "guardrail", "a": "fsprruntimefeedbackresponse", "b": "runtimefeedbackresponse", "spell_a": "FSPR runtime feedback response", "spell_b": "runtime feedback response"}
+{"kind": "guardrail", "a": "herbertplguard", "b": "plguard", "spell_a": "HerBERT-PL-Guard", "spell_b": "PL-Guard"}
+{"kind": "guardrail", "a": "llamaguard", "b": "llamaguard38b", "spell_a": "Llama Guard", "spell_b": "Llama-Guard-3-8B"}
+{"kind": "guardrail", "a": "llamaguard", "b": "llamaguard7b", "spell_a": "Llama Guard", "spell_b": "Llama-Guard-7B"}
+{"kind": "guardrail", "a": "llamaguard28b", "b": "llamapromptguard2", "spell_a": "Llama-Guard-2-8B", "spell_b": "Llama Prompt Guard 2"}
+{"kind": "guardrail", "a": "lora", "b": "standardlora", "spell_a": "LoRA", "spell_b": "standard LoRA"}
+{"kind": "guardrail", "a": "mtcrcombinedbound", "b": "mtcrmaxovercomponentbounds", "spell_a": "MTCR combined bound", "spell_b": "MTCR (max) over component bounds"}
+{"kind": "guardrail", "a": "mtcrcompositionalonlybound", "b": "mtcrmaxovercomponentbounds", "spell_a": "MTCR compositional-only bound", "spell_b": "MTCR (max) over component bounds"}
+{"kind": "guardrail", "a": "qwen38bguardmodel", "b": "qwen3guardgen8b", "spell_a": "Qwen3-8B guard model", "spell_b": "Qwen3Guard-Gen 8B"}
+{"kind": "guardrail", "a": "safebranch", "b": "safebranchalignment", "spell_a": "SafeBranch", "spell_b": "SafeBranch alignment"}
+{"kind": "guardrail", "a": "safebranch", "b": "safebranchsft→branchpo", "spell_a": "SafeBranch", "spell_b": "SafeBranch (SFT→BranchPO)"}
+{"kind": "guardrail", "a": "wjadvharmonly", "b": "wjharmonly", "spell_a": "WJ-adv-harm-only", "spell_b": "WJ-harm-only"}
