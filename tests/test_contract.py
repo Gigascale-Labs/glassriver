@@ -66,12 +66,11 @@ def test_contract_rejects_a_renamed_field():
 def test_files_from_the_database_match_the_contract(cfg, tmp_path):
     """schema.sql -> cards.write() -> results file. A renamed column or field fails here."""
     pub = db.published(cfg)
-    pub.executescript(cards.TABLE)
     pub.execute("INSERT INTO papers (arxiv_id, title, url, published) VALUES ('2601.00001', 'T', 'https://arxiv.org/abs/2601.00001', '2026-01-02')")
     pub.execute("INSERT INTO results (arxiv_id, model_raw, eval_raw, interp_raw, metric, value, value_text, n_samples, uncertainty, "
                 "source_kind, source_ref, source_quote, extractor, verdict, extracted_at) VALUES "
                 "('2601.00001', 'M', 'E', 'S', 'accuracy', 0.5, '0.5', 10, '±0.1 SD', 'table', 'Table 1', 'q', 'x', 'pass', '2026-01-02T00:00:00Z')")
-    pub.execute("INSERT INTO card_links VALUES ('evals/a', 'eval', 'E', 1, 'manual', NULL, NULL, '2026-01-02T00:00:00Z')")
+    pub.execute("INSERT INTO card_links VALUES ('evals/a', 'eval', 'E', 1, 'manual', NULL, NULL, '2026-01-02T00:00:00Z', NULL)")
     cards.write(pub, tmp_path, {"evals/a"})
     assert errors(json.loads((tmp_path / "catalogs/_results/evals/a.json").read_text()), "results") == []
 
