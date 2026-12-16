@@ -216,6 +216,19 @@ does not restamp a row that already exists.
 
 `inconsistent` means that no k/`n_samples` rounds to the printed number. The paper can still be correct: the
 denominator can differ from `n_samples`, or the number can be a mean. The interval of such a row is not reliable.
+### Contamination tags
+
+`eval/contamination.json` holds one entry per benchmark and tag: a source URL, a quote and the date of the check.
+Add no tag without a source. `glassriver evalsci` counts the `pass` rows that each tag covers.
+
+| Tag | Meaning |
+|---|---|
+| `static` | The source states one released set of a fixed size. It does not show that the set never changes. |
+| `canary` | The source carries a canary string. A canary does not show that training data excludes the benchmark. |
+| `refreshed` | The source states that the items are replaced or added on a schedule. No entry has this tag yet. |
+
+No tag states that a model saw the test items. An untagged benchmark is unknown, not clean.
+
 The intervals cover sampling noise of the items only. They do not cover seed, prompt or judge variance.
 The comparison treats two models as independent samples, also when they answer the same items.
 The check skips a group when the best or second-best model has no reliable interval (no interval, or

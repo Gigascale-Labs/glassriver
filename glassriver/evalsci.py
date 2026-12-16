@@ -5,6 +5,7 @@
   not the denominator, or the number is a mean over runs or groups. The test can only reject when the
   print step is finer than 1/n.
 - Best against second-best model in one paper table: is the difference larger than sampling noise?
+- Contamination tags from `eval/contamination.json`. Each tag carries a source URL and a quote.
 
 Only 'pass' rows count. Nothing is written to the database.
 """
@@ -18,7 +19,10 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-from . import db
+from . import config, db
+
+TAGS_PATH = config.ROOT / "eval" / "contamination.json"
+TAGS = ("static", "canary", "refreshed")
 
 Z = 1.96  # two-sided 95%
 SCALE = {"%": 100.0, "fraction": 1.0}
@@ -134,10 +138,40 @@ def top_deltas(rows: list[dict]) -> tuple[list[dict], int]:
     return out, skipped
 
 
+def load_tags(path: Path = TAGS_PATH) -> list[dict]:
+    """The sourced tags. A tag without a source URL and a quote is an error, not a tag."""
+    tags = json.loads(path.read_text())["tags"]
+    for t in tags:
+        if t["tag"] not in TAGS or not t.get("source_url", "").startswith("https://") or not t.get("quote"):
+            raise ValueError(f"contamination tag without a source or with an unknown tag: {t}")
+    return tags
+
+
+def contamination(rows: list[dict], tags: list[dict]) -> tuple[dict, list[dict]]:
+    """Coverage counts, and each tag with the number of rows it covers.
+
+    A row matches when the eval name as the paper wrote it equals one of `eval_names` (case ignored).
+    There is no fuzzy match: a variant or subset name stays untagged.
+    """
+    names = Counter(r["eval_raw"].casefold() for r in rows)
+    by_tag: dict[str, set[str]] = {t: set() for t in TAGS}
+    entries = []
+    for t in tags:
+        matched = {n.casefold() for n in t["eval_names"]} & names.keys()
+        by_tag[t["tag"]] |= matched
+        entries.append(t | {"pass_rows": sum(names[n] for n in matched)})
+    covered = set().union(*by_tag.values())
+    return ({"tagged_benchmarks": len({t["benchmark"] for t in tags}),
+             "tagged_pass_rows": sum(names[n] for n in covered),
+             "untagged_pass_rows": len(rows) - sum(names[n] for n in covered),
+             "pass_rows_by_tag": {k: sum(names[n] for n in v) for k, v in by_tag.items()}}, entries)
+
+
 def report(con: sqlite3.Connection) -> dict:
     rows = [dict(r) for r in con.execute("SELECT * FROM results WHERE verdict = 'pass' ORDER BY id")]
     ci = intervals(rows)
     deltas, skipped = top_deltas(rows)
+    coverage, tags = contamination(rows, load_tags())
     keep = ("id", "arxiv_id", "model_raw", "eval_raw", "metric", "unit", "value", "value_text",
             "n_samples", "ci95", "count_check")
     half = sorted((r["ci95"][1] - r["ci95"][0]) / 2 / SCALE[r["unit"]] * 100 for r in ci)
@@ -155,10 +189,12 @@ def report(con: sqlite3.Connection) -> dict:
             "comparisons_skipped_no_reliable_interval": skipped,
             "comparison_papers": len({d["arxiv_id"] for d in deltas}),
             "comparisons_separated": sum(d["separated"] for d in deltas),
+            "contamination": coverage,
             "assumptions": list(ASSUMPTIONS),
         },
         "intervals": [{k: r[k] for k in keep} for r in ci],
         "deltas": deltas,
+        "contamination": tags,
     }
 
 

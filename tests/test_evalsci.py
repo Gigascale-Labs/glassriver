@@ -82,6 +82,29 @@ def test_top_deltas_ignores_an_unreliable_model_below_second():
     assert (d["best"], d["second"], d["models"], skipped) == ("a", "b", 3, 0)
 
 
+def test_every_contamination_tag_has_a_source():
+    tags = evalsci.load_tags()
+    assert tags and all(t["source_url"].startswith("https://") and t["quote"] and t["checked"] for t in tags)
+    assert len({(t["benchmark"], t["tag"]) for t in tags}) == len(tags)
+
+
+@pytest.mark.parametrize("bad", [{"source_url": ""}, {"quote": ""}, {"tag": "dirty"}])
+def test_load_tags_rejects_an_unsourced_or_unknown_tag(tmp_path, bad):
+    path = tmp_path / "tags.json"
+    path.write_text(json.dumps({"tags": [{"tag": "static", "source_url": "https://x", "quote": "q"} | bad]}))
+    with pytest.raises(ValueError):
+        evalsci.load_tags(path)
+
+
+def test_contamination_matches_exact_names_and_counts_a_row_once():
+    rows = [{"eval_raw": n} for n in ("truthfulqa", "TruthfulQA", "TruthfulQA mixed", "other")]
+    tags = [{"benchmark": "T", "eval_names": ["TruthfulQA"], "tag": t} for t in ("static", "canary")]
+    coverage, entries = evalsci.contamination(rows, tags)
+    assert (coverage["tagged_pass_rows"], coverage["untagged_pass_rows"], coverage["tagged_benchmarks"]) == (2, 2, 1)
+    assert coverage["pass_rows_by_tag"] == {"static": 2, "canary": 2, "refreshed": 0}
+    assert [e["pass_rows"] for e in entries] == [2, 2]
+
+
 def test_run_reads_only_and_counts_pass_rows(tmp_path):
     path = tmp_path / "g.sqlite"
     con = sqlite3.connect(path)
