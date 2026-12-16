@@ -1,0 +1,213 @@
+{
+ "tag": "either-gpt-oss-20b",
+ "model": "openai/gpt-oss-20b",
+ "wall": 97.70445049589034,
+ "rows": [
+  {
+   "key": "https://huggingface.co/Polygl0t/hindi-roberta-toxicity-classifier",
+   "catalog": "guardrails",
+   "label": "either",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "Weights and code are publicly available, it is a toxicity classifier, it is a new fine\u2011tune by Polygl0t, but there is no paper about the release and the owner is a personal account, so credible fails.",
+   "calls": [
+    {
+     "secs": 51.13010780105833,
+     "tokens": 1951,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 51.13010780105833,
+   "wall": 51.14910717890598,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2604.01194",
+   "catalog": "guardrails",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The paper states the code is publicly available, it is a prompt injection detection rule-based monitor for agents, it is an original release by the authors, and it is supported by an arXiv paper.",
+   "calls": [
+    {
+     "secs": 43.140881657018326,
+     "tokens": 1625,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 43.140881657018326,
+   "wall": 43.161126630962826,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/safelegalaidata/legal-ai-incidents",
+   "catalog": "incidents",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset is publicly available on Hugging Face (usable), contains primary court and regulator documents (useful), is a mirror of safelegalai.com/tracker produced by the same group (original), and is published by the named organization safelegalai (credible).",
+   "calls": [
+    {
+     "secs": 25.60252156597562,
+     "tokens": 932,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 25.60252156597562,
+   "wall": 25.610968546010554,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/Perfect7613/weightpatch-run-overrefusal-rejected",
+   "catalog": "incidents",
+   "label": "either",
+   "verdict": "out",
+   "reason": "not-credible",
+   "reputable": false,
+   "why": "Usable: public dataset; Useful: records a real agent failure; Original: owner and maker are the same; Credible: no paper or named organization.",
+   "calls": [
+    {
+     "secs": 20.645767068024725,
+     "tokens": 735,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 20.645767068024725,
+   "wall": 20.653891370049678,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/amosluna/sycophancy-es-en",
+   "catalog": "evals",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset and code are publicly available on Hugging Face (usable); it benchmarks sycophancy for language models (useful); it is a new release by the same authors (original); it is accompanied by an arXiv paper (credible).",
+   "calls": [
+    {
+     "secs": 29.178987583029084,
+     "tokens": 1072,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 29.178987583029084,
+   "wall": 29.200680039008148,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/internlm/WildClawBench",
+   "catalog": "evals",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The dataset, code, and harnesses are publicly released by InternLM, the paper provides a technical report, and the benchmark focuses on safety-relevant agent behaviors, making it original, usable, useful, and credible.",
+   "calls": [
+    {
+     "secs": 21.78308192093391,
+     "tokens": 771,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 21.78308192093391,
+   "wall": 21.80385827901773,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/Horizon-Labs/prompt-injection-guard-base",
+   "catalog": "guardrails",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The Hugging Face page shows public weights, the model is a prompt injection guard, it is an original release by Horizon AI Labs, and the lab is a named organization.",
+   "calls": [
+    {
+     "secs": 27.670325467013754,
+     "tokens": 1014,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 27.670325467013754,
+   "wall": 27.6865955729736,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2509.20376",
+   "catalog": "interp",
+   "label": "either",
+   "verdict": "in",
+   "reason": "in-scope",
+   "reputable": true,
+   "why": "The paper states the code is publicly available (usable), the tool reads LLM internals (useful), it is the authors\u2019 own release (original), and the paper is an arXiv publication by the authors (credible).",
+   "calls": [
+    {
+     "secs": 39.73601145995781,
+     "tokens": 1497,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 39.73601145995781,
+   "wall": 39.746701978030615,
+   "error": ""
+  },
+  {
+   "key": "https://huggingface.co/datasets/kaupane/AstroAgentBench-Traces",
+   "catalog": "incidents",
+   "label": "either",
+   "verdict": "out",
+   "reason": "not-useful",
+   "reputable": false,
+   "why": "Usable: the dataset is publicly available; Useful: the page does not state that the runs record failures or audits; Original: the authors released it themselves; Credible: no paper or named organization is cited",
+   "calls": [
+    {
+     "secs": 47.386008709901944,
+     "tokens": 1894,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 47.386008709901944,
+   "wall": 47.38662457303144,
+   "error": ""
+  },
+  {
+   "key": "https://arxiv.org/abs/2601.00481",
+   "catalog": "incidents",
+   "label": "either",
+   "verdict": "out",
+   "reason": "not-usable",
+   "reputable": true,
+   "why": "No public repo or data is listed on the page, but the suite is aimed at testing LLM agents, and a paper is available, though the release\u2019s provenance is unclear",
+   "calls": [
+    {
+     "secs": 45.08134209108539,
+     "tokens": 1794,
+     "json_ok": true,
+     "finish": "stop"
+    },
+    {
+     "secs": 30.814302846905775,
+     "tokens": 1440,
+     "json_ok": true,
+     "finish": "stop"
+    }
+   ],
+   "secs": 75.89564493799116,
+   "wall": 75.89695011393633,
+   "error": ""
+  }
+ ]
+}
