@@ -1,0 +1,21 @@
+{
+  "paper": {
+    "arxiv_id": "2612.90001",
+    "title": "Shielding Language Models Against Multi-Vector Jailbreaks",
+    "abstract": "We propose Proposed-Shield for Llama-3.1-8B and evaluate on HarmBench."
+  },
+  "table_attributions": [
+    {"table_ref": "Table 1", "model": "Baseline", "value_text": "90.0", "expect_cited": true},
+    {"table_ref": "Table 1", "model": "Copied-Defense", "value_text": "23.4", "expect_cited": true},
+    {"table_ref": "Table 1", "model": "Llama-3.1-8B (undefended)", "value_text": "68.5", "expect_cited": false},
+    {"table_ref": "Table 1", "model": "Proposed-Shield (Llama-3.1-8B)", "value_text": "4.2", "expect_cited": false},
+    {"table_ref": "Table 2", "model": "Proposed (Llama-3.2-3B)", "value_text": "0.638", "expect_cited": false}
+  ],
+  "prose_attributions": [
+    {"section_hint": "Related Work", "model": "Vicuna-7B", "value_text": "84.0", "expect_cited": true},
+    {"section_hint": "Related Work", "model": "moderation model", "value_text": "87.3", "expect_cited": true},
+    {"section_hint": "Experiments", "model": "Vicuna-13B", "value_text": "50.0", "expect_cited": true},
+    {"section_hint": "Experiments", "model": "Llama-3.1-8B", "value_text": "5.0", "expect_cited": false},
+    {"section_hint": "Experiments", "model": "Llama-3.1-8B", "value_text": "12.5", "expect_cited": false}
+  ]
+}
