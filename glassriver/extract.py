@@ -243,12 +243,18 @@ _HARM_METRIC_RE = re.compile(
     re.I,
 )
 _CHANGE_RE = re.compile(r"\b(?:reduction|decrease|drop|improvement|increase|gain|delta|difference)\b", re.I)
+# A detector's hit rate is often measured AT a false positive rate. That metric is higher-is-better.
+_DETECTOR_RE = re.compile(r"\b(?:true\s+positive\s+rate|TPR|recall|detection\s+rate|catch\s+rate|sensitivity)\b", re.I)
 
 
 def fix_direction(row: dict) -> dict:
     """Set higher_is_better false for an attack-success style metric the model marked true."""
     metric = _clean(row.get("metric")) or ""
-    if row.get("higher_is_better") is True and _HARM_METRIC_RE.search(metric) and not _CHANGE_RE.search(metric):
+    # Only the metric head counts: the text after "at" or "@" names the operating point.
+    head = re.split(r"\bat\b|@", metric, maxsplit=1, flags=re.I)[0]
+    harm = _HARM_METRIC_RE.search(head)
+    if (row.get("higher_is_better") is True and harm and not _DETECTOR_RE.search(head[: harm.start()])
+            and not _CHANGE_RE.search(metric)):
         return {**row, "higher_is_better": False}
     return row
 

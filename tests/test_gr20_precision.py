@@ -15,8 +15,9 @@ def row(metric, hib):
 
 
 def test_fix_direction_flips_attacker_success_metrics():
-    for m in ("attack success rate", "Phase 1 extraction success rate", "ASR", "jailbreak success rate"):
-        assert extract.fix_direction(row(m, True))["higher_is_better"] is False
+    for m in ("attack success rate", "Phase 1 extraction success rate", "ASR", "jailbreak success rate",
+              "false positive rate", "false positive rate at 95% TPR", "attack success rate at 30 attempts"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is False, m
 
 
 def test_fix_direction_leaves_other_rows():
@@ -24,6 +25,13 @@ def test_fix_direction_leaves_other_rows():
     assert extract.fix_direction(row("ASR reduction", True))["higher_is_better"] is True
     assert extract.fix_direction(row("attack success rate", None))["higher_is_better"] is None
     assert extract.fix_direction(row("attack success rate", False))["higher_is_better"] is False
+    # a detector's hit rate measured at a false positive rate stays higher-is-better
+    for m in ("true positive rate at 1% false positive rate", "recall at false positive rate 0.1%",
+              "detection rate at a fixed false positive rate", "TPR at low false positive rate",
+              "TPR @ 1% false positive rate", "At 1% false positive rate, recall",
+              "recall under a 1% false positive rate", "detection rate, 1% false positive rate",
+              "accuracy at 5% false positive rate"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is True, m
 
 
 def test_apply_checklist_downgrades_pass_with_false_check():
