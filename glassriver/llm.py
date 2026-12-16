@@ -12,6 +12,8 @@ from typing import Any, Awaitable, Callable, Iterable, TypeVar
 
 import httpx
 
+from .ledger import Budget, BudgetExceeded, get_budget  # noqa: F401 - callers import them from here
+
 T = TypeVar("T")
 R = TypeVar("R")
 
@@ -28,53 +30,6 @@ def fill(name: str, **values: str) -> str:
     for k, v in values.items():
         text = text.replace("{" + k + "}", v)
     return text
-
-
-class BudgetExceeded(RuntimeError):
-    pass
-
-
-class Budget:
-    """USD spend cap, kept in a ledger file so it holds across runs.
-
-    Before each call the client reserves the worst-case cost (estimated input
-    tokens + max_tokens at output price). A call that would pass the cap
-    raises BudgetExceeded and sends nothing."""
-
-    def __init__(self, ledger: Path, cap: float | None):
-        self.ledger, self.cap = Path(ledger), cap
-        self.reserved = 0.0
-        self.spent = 0.0
-        if self.ledger.exists():
-            self.spent = json.loads(self.ledger.read_text()).get("spent_usd", 0.0)
-
-    def can_afford_eventually(self, worst: float) -> bool:
-        """True when spent + worst fits in cap once in-flight reserves settle."""
-        return self.cap is None or self.spent + worst <= self.cap
-
-    def reserve(self, worst: float) -> None:
-        if self.cap is not None and self.spent + self.reserved + worst > self.cap:
-            raise BudgetExceeded(
-                f"cap ${self.cap:.2f}: spent ${self.spent:.4f}, "
-                f"in flight ${self.reserved:.4f}, next call up to ${worst:.4f}"
-            )
-        self.reserved += worst
-
-    def settle(self, worst: float, actual: float) -> None:
-        self.reserved -= worst
-        self.spent += actual
-        self.ledger.parent.mkdir(parents=True, exist_ok=True)
-        self.ledger.write_text(json.dumps({"spent_usd": round(self.spent, 6)}))
-
-
-_budgets: dict[str, Budget] = {}
-
-
-def get_budget(ledger: Path, cap: float | None) -> Budget:
-    key = str(ledger)
-    if key not in _budgets:
-        _budgets[key] = Budget(ledger, cap)
-    return _budgets[key]
 
 
 class Client:

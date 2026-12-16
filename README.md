@@ -75,7 +75,14 @@ cd ~/resim/serve && PORT=8100 ./serve_qwen.sh
 The `api_*` endpoints use OpenRouter (`OPENROUTER_API_KEY` in `.env`, which
 git ignores). Spend is capped:
 
-- `usd_cap` is a hard cap over all runs. The ledger is `data/work/spend.json`.
+- `usd_cap` is a hard cap over all runs of the main checkout and all its git
+  worktrees. The ledger is `data/work/spend_shared.json` in the main checkout
+  (`glassriver/ledger.py`). `leads/` calls to OpenRouter use it too.
+- An older ledger of one checkout counts only after
+  `python3 -m glassriver.ledger adopt <path>`. That command reads the file and
+  does not change it. The main checkout's `data/work/spend.json` counts by
+  itself. `python3 -m glassriver.ledger` shows the total.
+- Separate clones and GitHub Actions runners have their own ledgers.
 - Before each call the client reserves the worst-case cost. A call that
   would pass the cap is not sent.
 - `usd_account_floor` keeps that much OpenRouter credit unspent.

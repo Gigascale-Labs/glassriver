@@ -1,6 +1,15 @@
 import pytest
 
-from glassriver import config
+from glassriver import config, ledger
+
+
+@pytest.fixture(autouse=True)
+def temporary_ledger(tmp_path, monkeypatch):
+    """No test reads or writes the real shared spend ledger."""
+    path = tmp_path / "shared" / ledger.SHARED_NAME
+    monkeypatch.setattr(ledger, "shared_path", lambda: path)
+    monkeypatch.setattr(ledger, "_budgets", {})
+    return path
 
 
 @pytest.fixture

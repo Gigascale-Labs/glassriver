@@ -73,7 +73,7 @@ jobs:
           name: live-run-logs-${{ github.run_id }}
           path: |
             data/work/logs/
-            data/work/spend.json
+            data/work/spend_shared.json
             ${{ runner.temp }}/live-summary.json
           if-no-files-found: ignore
           retention-days: 14

@@ -8,10 +8,9 @@ is reached.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
-from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, verify
+from . import chunk, consolidate, db, export, extract, fetch, gate, ingest, ledger, verify
 
 DEFAULT_LIVE_ENDPOINTS = {
     "gate": "api_extractor",
@@ -19,12 +18,6 @@ DEFAULT_LIVE_ENDPOINTS = {
     "verify": "api_judge",
     "consolidate": "api_judge",
 }
-
-
-def _spent_usd(spend_path: Path) -> float:
-    if not spend_path.exists():
-        return 0.0
-    return float(json.loads(spend_path.read_text()).get("spent_usd", 0.0))
 
 
 def _live_cfg(cfg: dict, usd_cap: float | None, las_new_papers: Path | None) -> dict:
@@ -93,8 +86,8 @@ def run(
 ) -> dict:
     """Run one live update cycle. Stops LLM stages cleanly on `usd_cap`."""
     c = _live_cfg(cfg, usd_cap, las_new_papers)
-    spend_path = c["work_db"].parent / "spend.json"
-    spent_before = _spent_usd(spend_path)
+    spend_path = ledger.shared_path()
+    booked_before = ledger.booked(spend_path)
 
     pub = db.published(c)
     try:
@@ -173,7 +166,7 @@ def run(
         export_out = export.run(c)
 
     processed_added = _record_processed(c)
-    usd_spent = round(max(0.0, _spent_usd(spend_path) - spent_before), 6)
+    usd_spent = round(max(0.0, ledger.booked(spend_path) - booked_before), 6)  # this run only
 
     return {
         "ingest": {"files": files, "new_papers": new_papers},

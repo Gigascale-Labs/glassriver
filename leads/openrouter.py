@@ -5,16 +5,22 @@ fetch, which this script runs through collect.get (approved hosts only, the same
 for the evidence check), and submit_report. Before every turn the script prices
 the worst case (whole conversation plus the output cap) from OpenRouter's public price list, and keeps enough
 for a final turn. It never sends a turn that could pass the budget. Needs OPENROUTER_API_KEY.
+Every OpenRouter call also counts against usd_cap in the shared spend ledger (glassriver/ledger.py).
 """
 import json
+import sys
 import threading
 import time
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from common import canonical, get
 from common import visible
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from glassriver import ledger  # noqa: E402 - standard library only
 
 API = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
@@ -147,14 +153,73 @@ def local_body(body):
     return out
 
 
+class CapReached(KeyRefused):
+    """The call could pass the shared usd_cap, or it cannot be priced. Nothing was sent. A stage stops and keeps its place."""
+
+
+_rates = {}
+
+
+def rates_of(model):
+    if model not in _rates:
+        _rates[model] = price(model)
+    return _rates[model]
+
+
+def worst_case(body, rates):
+    """The most one request can cost: the input, the full output cap and any server-side searches."""
+    tools = body.get("tools") or []
+    context = len(json.dumps(body.get("messages") or [])) + len(json.dumps(tools))
+    worst = context / CHARS_PER_TOKEN * rates[0] + (body.get("max_tokens") or OUTPUT_TOKENS) * rates[1]
+    for tool in tools:
+        if tool.get("type") == "openrouter:web_search":
+            worst += search_cost(context, tool["parameters"]["max_uses"], rates)
+    return worst
+
+
+def reserve(body):
+    """Reserve the worst case of this request in the shared ledger. Returns (budget, worst, rates)."""
+    try:
+        rates = rates_of(body.get("model", ""))
+    except (OSError, ValueError, KeyError) as error:
+        raise CapReached(f"Cannot price the call, so it is not sent: {error}") from None
+    budget = ledger.get_budget(ledger.shared_path(), ledger.config_cap())
+    worst = worst_case(body, rates)
+    while True:
+        try:
+            budget.reserve(worst)
+            return budget, worst, rates
+        except ledger.BudgetExceeded as error:
+            if not (budget.reserved > 0 and budget.can_afford_eventually(worst)):
+                raise CapReached(f"Shared spend ledger: {error}") from None
+            time.sleep(1)  # Calls in flight hold the rest of the cap. Wait for them to settle.
+
+
 def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
-    local = local_url(body.get("model", ""))
+    """One chat request. A local server costs nothing. An OpenRouter request is booked in the shared spend ledger."""
+    local = local_url(body.get("model", ""))  # call once: each call takes the next local server
+    if local:
+        return _send(body, local, open_url, sleep)
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        raise RuntimeError("Set OPENROUTER_API_KEY")
+    body = {**body, "usage": {"include": True}}  # OpenRouter then reports the billed cost
+    budget, worst, rates = reserve(body)
+    actual = 0.0
+    try:
+        result = _send(body, None, open_url, sleep)
+        usage = result.get("usage") or {}
+        tokens = (usage.get("prompt_tokens") or 0) * rates[0] + (usage.get("completion_tokens") or 0) * rates[1]
+        actual = max(tokens, float(usage.get("cost") or 0))
+        return result
+    finally:
+        budget.settle(worst, actual)
+
+
+def _send(body, local, open_url, sleep):
     if local:
         url, body, headers = local + "/chat/completions", local_body(body), {"Content-Type": "application/json"}
     else:
-        key = os.environ.get("OPENROUTER_API_KEY")
-        if not key:
-            raise RuntimeError("Set OPENROUTER_API_KEY")
+        key = os.environ["OPENROUTER_API_KEY"]
         url, headers = API + "/chat/completions", {"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "GlassBay-drafter/1", "X-Title": "GlassBay"}
     request = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers=headers)
     for wait in (*RETRY_WAITS, None):
