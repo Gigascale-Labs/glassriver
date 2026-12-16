@@ -4,8 +4,10 @@ Copied from model-organism-zoo (scripts/collect.py, audit.py, evidence_check.py)
 """
 import html
 import re
+import subprocess
+import sys
 import urllib.request
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 # The only hosts the fetch tool and the evidence check read.
 HOSTS = {"export.arxiv.org", "huggingface.co", "api.github.com", "alignment.anthropic.com",
@@ -21,11 +23,14 @@ PDF_PAGES = 250
 
 
 def allowed(url):
-    """True for an https URL on an approved host (and, for a shared bucket host, an approved path)."""
+    """True for an https URL on an approved host (and, for a shared bucket host, an approved path).
+    A path with a `.` or `..` segment is refused, also when it is percent-encoded, so `/model-cards/../x` does not pass the prefix test."""
     parts = urlsplit(url)
     prefixes = PATH_PREFIXES.get(parts.netloc)
-    return (parts.scheme == "https" and parts.netloc in HOSTS
-            and not (prefixes and not parts.path.lower().startswith(prefixes)))
+    path = unquote(unquote(parts.path))
+    if "\\" in path or {".", ".."} & set(path.split("/")):
+        return False
+    return parts.scheme == "https" and parts.netloc in HOSTS and not (prefixes and not path.lower().startswith(prefixes))
 
 
 class Direct(urllib.request.HTTPRedirectHandler):
@@ -49,17 +54,32 @@ def canonical(url):
     return url.rstrip("/")
 
 
-def pdf_text(body, pages=PDF_PAGES):
-    """The text of the first pages of a PDF file, or ValueError. Needs pymupdf (a glassriver dependency). Reads only: no link is followed."""
+# The child process reads a PDF from stdin and writes its text to stdout. Exit 3: pymupdf is not installed.
+PDF_CHILD = """
+import resource, sys
+resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
+try:
+    import pymupdf
+except ImportError:
+    sys.exit(3)
+with pymupdf.open(stream=sys.stdin.buffer.read(), filetype="pdf") as document:
+    sys.stdout.write("\\n".join(page.get_text() for _, page in zip(range(int(sys.argv[1])), document)))
+"""
+PDF_SECONDS = 60  # Wall-clock limit for one file. A hostile or broken PDF cannot hold the reader.
+
+
+def pdf_text(body, pages=PDF_PAGES, seconds=PDF_SECONDS):
+    """The text of the first pages of a PDF file, or ValueError. Needs pymupdf (a glassriver dependency).
+    The parser runs in a child process with a wall-clock limit and a memory limit. Reads only: no link is followed."""
     try:
-        import pymupdf
-    except ImportError:
-        raise ValueError("no PDF reader installed") from None
-    try:
-        with pymupdf.open(stream=body, filetype="pdf") as document:
-            return "\n".join(page.get_text() for _, page in zip(range(pages), document))
-    except Exception as error:  # noqa: BLE001 - a broken file is an unreadable page, whatever pymupdf raises
-        raise ValueError(f"unreadable PDF: {type(error).__name__}") from None
+        run = subprocess.run([sys.executable, "-I", "-c", PDF_CHILD, str(pages)], input=body, capture_output=True, timeout=seconds)
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"PDF parsing took more than {seconds} s") from None
+    if run.returncode == 3:
+        raise ValueError("no PDF reader installed")
+    if run.returncode:
+        raise ValueError("unreadable PDF")
+    return run.stdout.decode("utf-8", "replace")
 
 
 def get(url):
