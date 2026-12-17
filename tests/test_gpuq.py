@@ -65,6 +65,29 @@ def test_concurrency_follows_the_note(tmp_path, note, expected):
     assert runner.concurrency(status_file(tmp_path, note)) == expected
 
 
+@pytest.mark.parametrize("note,expected", [
+    ("Total concurrency 16.", 16),
+    ("Total concurrency 24.", 24),
+    ("Total concurrency 48.", 48),
+    ("Total concurrency 64.", 48),
+    ("Total concurrency 4.", 8),
+    ("Total concurrency 0.", 8),
+    ("No slot count here.", 16),
+    ("", 16),
+])
+def test_worker_pool_follows_the_slots(tmp_path, note, expected):
+    assert runner.worker_pool(status_file(tmp_path, note)) == expected
+
+
+def test_worker_pool_without_a_status_file(tmp_path):
+    assert runner.worker_pool(tmp_path / "missing.json") == 16
+
+
+def test_limit_reaches_24_with_24_slots(tmp_path):
+    note = "Total concurrency 24. GR66 queue may use 24."
+    assert runner.concurrency(status_file(tmp_path, note)) == 24
+
+
 def test_queue_stays_under_the_limit_and_ends(tmp_path):
     job = Echo(n=60)
     make(tmp_path, job, "Keep concurrency per agent at 3 or less.").main()
@@ -324,3 +347,55 @@ def test_the_backfill_jobs_run_before_the_large_study_jobs_and_list_open_leads_o
         "https://arxiv.org/abs/2301.00003": {**record, "review": "human"}}}))
     rows = gate.catalog_leads("mitigations", ledgers)
     assert [r["id"] for r in rows] == ["mitigations|https://arxiv.org/abs/2301.00001"]
+
+
+def test_a_stop_inside_a_multibyte_character_does_not_stop_a_restart(tmp_path):
+    first = Echo(n=3)
+    make(tmp_path, first).main()
+    path = tmp_path / "run/results/echo.jsonl"
+    cut = '{"id": "9", "value": "é"}'.encode()[:-3]  # Ends inside the 2-byte character.
+    path.write_bytes(path.read_bytes() + cut)
+    queue = make(tmp_path, Echo(n=3))
+    assert queue.done_ids("echo") == {"0", "1", "2"}
+    path.write_bytes(b"")  # Empty file: nothing is done.
+    assert queue.done_ids("echo") == set()
+    path.write_bytes(b"\xff\xfe\n{not json\n")  # Malformed lines.
+    assert queue.done_ids("echo") == set()
+
+
+def test_a_dependent_job_runs_the_items_that_a_later_pass_adds(tmp_path):
+    lists = iter([[{"id": "0"}], [{"id": "0"}, {"id": "5"}]])  # The second listing has an item that passed later.
+
+    class Later(Echo):
+        name = "later"
+        est_items = 1
+
+        def items(self):
+            return next(lists, [{"id": "0"}, {"id": "5"}])
+
+    later = Later()
+    queue = runner.Queue(tmp_path / "run", [later], status_file=status_file(tmp_path), sleep=lambda s: None,
+                         check=lambda ep: True, load=lambda ep: 0)
+    queue.main(passes=2)
+    assert sorted(later.ran) == ["0", "5"]
+    assert queue.table["later"]["state"] == "done" and queue.table["later"]["total"] == 2
+    loaded = {"later": [{"id": "0"}, {"id": "5"}]}  # No new item: the saved list stays.
+    queue.add_items(later, loaded)
+    assert len(loaded["later"]) == 2
+
+
+def test_the_report_extract_finds_catalog_gate_without_leads_on_the_path(tmp_path):
+    import subprocess
+
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "extract-variants.jsonl").write_text(json.dumps(
+        {"id": "0", "prompt": "p", "mode": "m", "repeat": 0, "arxiv_id": "a", "ref": "r", "answer": None}) + "\n")
+    code = ("import sys, pathlib\n"
+            f"sys.path.insert(0, {str(ROOT)!r})\n"
+            "from gpuq import report\n"
+            f"try:\n    report.extract({str(tmp_path)!r}, pathlib.Path({str(tmp_path)!r}))\n"
+            "except ModuleNotFoundError as error:\n    raise SystemExit(f'import failed: {error}')\n"
+            "except Exception:\n    pass  # Other failures (no GLASSBAY_DIR) are not the import defect.\n")
+    done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
