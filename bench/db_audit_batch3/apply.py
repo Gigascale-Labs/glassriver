@@ -8,8 +8,10 @@ No model call. The script reads and writes only data/glassriver.sqlite. It is id
 Rule 1. A row with unit 'fraction' and |value| > 1 is wrong (a fraction lies in -1..1). The row keeps its value.
   - The unit becomes '%' only when the paper states that the metric is a percentage (the quote in UNIT_EVIDENCE).
   - Every other row gets verdict 'uncertain', the closest verdict to a flag (the verdict column has no 'flag'): a person must look.
-Rule 2. A duplicate is a row in `results_export` that shares paper, model, eval, metric, unit, value, attack, guardrail, setting
-  and judge with another row (the GR 54 audit key). One row stays: verdict pass first, then a table source, then the lowest id.
+Rule 2. A duplicate is a row in `results_export` that shares paper, model, eval, metric, unit, value, attack, guardrail, setting,
+  judge, source_ref and value_text with another row: the same number in the same place, extracted twice (raw names that consolidation
+  merged). A value that appears in a second place (another table or paragraph) is a separate result and stays. The GR 54 audit key
+  (without source_ref and value_text) finds 44 extra rows; this rule deletes 5 of them. One row stays: verdict pass first, then the lowest id.
 """
 from __future__ import annotations
 
@@ -32,7 +34,7 @@ UNIT_EVIDENCE = {
 }
 
 # The audit key of a duplicate, with NULL read as an empty string.
-DUP_KEY = """arxiv_id, model, eval, metric, IFNULL(unit, ''), value, IFNULL(attack, ''), IFNULL(guardrail, ''), IFNULL(setting, ''), IFNULL(judge, '')"""
+DUP_KEY = """arxiv_id, model, eval, metric, IFNULL(unit, ''), value, IFNULL(attack, ''), IFNULL(guardrail, ''), IFNULL(setting, ''), IFNULL(judge, ''), source_ref, value_text"""
 
 
 def wrong_fraction_rows(con):
@@ -47,8 +49,8 @@ def duplicate_ids(con) -> list[tuple[int, int]]:
     out = []
     for (ids,) in con.execute(f"SELECT group_concat(id) FROM results_export GROUP BY {DUP_KEY} HAVING count(*) > 1").fetchall():
         rows = con.execute(
-            f"SELECT id, verdict, source_kind FROM results WHERE id IN ({ids}) ORDER BY id").fetchall()
-        rows.sort(key=lambda r: (r[1] != "pass", r[2] != "table", r[0]))
+            f"SELECT id, verdict FROM results WHERE id IN ({ids}) ORDER BY id").fetchall()
+        rows.sort(key=lambda r: (r[1] != "pass", r[0]))
         keep = rows[0][0]
         out += [(r[0], keep) for r in rows[1:]]
     return sorted(out)

@@ -101,24 +101,42 @@ def test_unit_is_fixed_only_where_the_paper_states_it_and_other_rows_are_flagged
     assert batch3.plan(con) == []                   # a second run changes nothing
 
 
-def test_duplicates_keep_pass_then_table_then_lowest_id(con):
-    base = dict(unit="%", value=50.0, value_text="50", metric="recall")
-    insert(con, row(**base, source_ref="paragraph 4", source_kind="text"))                     # id 1: text, pass
-    insert(con, row(**base, source_ref="Table 2", source_kind="table"))                        # id 2: table, pass  -> kept
-    insert(con, row(**base, source_ref="Table 3", source_kind="table", verdict="uncertain"))   # id 3: uncertain
-    insert(con, row(**base, source_ref="Table 9", source_kind="table", verdict="fail"))        # id 4: not exported, not a duplicate
-    insert(con, row(**{**base, "value": 51.0, "value_text": "51"}, source_ref="Table 2"))      # different value: not a duplicate
+def test_only_the_same_number_in_the_same_place_is_a_duplicate(con):
+    base = dict(unit="%", value=50.0, value_text="50", metric="recall", source_ref="Table 2")
+    insert(con, row(**base, model_raw="GPT-5"))                                                        # id 1: kept
+    insert(con, row(**{**base, "source_ref": "Table 3"}))                                              # id 2: another table, stays
+    insert(con, row(**{**base, "source_ref": "paragraph 4", "source_kind": "text"}))                   # id 3: text, stays
+    insert(con, row(**{**base, "setting": "5-shot"}))                                                  # id 4: another setting, stays
+    insert(con, row(**{**base, "value": 51.0, "value_text": "51"}))                                    # id 5: another value, stays
+    insert(con, row(**base, model_raw="gpt-5", verdict="uncertain"))                                   # id 6: same place, deleted
+    insert(con, row(**base, model_raw="GPT 5", verdict="fail"))                                        # id 7: not exported, not a duplicate
     con.commit()
-    assert batch3.duplicate_ids(con) == [(1, 2), (3, 2)]
+    # The model names differ in raw spelling only when consolidation links them; link ids 1 and 6 to one entity.
+    con.execute("INSERT INTO entities (id, kind, name) VALUES (1, 'model', 'GPT-5')")
+    con.execute("UPDATE results SET model_id = 1 WHERE id IN (1, 6)")
+    con.commit()
+    assert batch3.duplicate_ids(con) == [(6, 1)]
     batch3.apply(con, batch3.plan(con))
-    left = [r[0] for r in con.execute("SELECT id FROM results ORDER BY id")]
-    assert left == [2, 4, 5]
+    assert [r[0] for r in con.execute("SELECT id FROM results ORDER BY id")] == [1, 2, 3, 4, 5, 7]
     assert batch3.plan(con) == []
 
 
+def test_the_pass_row_stays_over_an_uncertain_row_and_three_copies_leave_one(con):
+    base = dict(unit="%", value=50.0, value_text="50", metric="recall")
+    insert(con, row(**base, model_raw="a", verdict="uncertain"))   # id 1
+    insert(con, row(**base, model_raw="b"))                         # id 2: pass, kept
+    insert(con, row(**base, model_raw="c"))                         # id 3
+    con.execute("INSERT INTO entities (id, kind, name) VALUES (1, 'model', 'M')")
+    con.execute("UPDATE results SET model_id = 1")
+    con.commit()
+    assert batch3.duplicate_ids(con) == [(1, 2), (3, 2)]
+
+
 def test_a_null_setting_and_an_empty_setting_are_the_same_key(con):
-    insert(con, row(unit="%", value_text="1", value=1.0, setting=None, source_ref="Table 1"))
-    insert(con, row(unit="%", value_text="1", value=1.0, setting="", source_ref="Table 2"))
+    insert(con, row(unit="%", value_text="1", value=1.0, setting=None))
+    insert(con, row(unit="%", value_text="1", value=1.0, setting="", model_raw="alias"))
+    con.execute("INSERT INTO entities (id, kind, name) VALUES (1, 'model', 'M')")
+    con.execute("UPDATE results SET model_id = 1")
     con.commit()
     assert len(batch3.duplicate_ids(con)) == 1
 
