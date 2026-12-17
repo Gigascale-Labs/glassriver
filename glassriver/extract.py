@@ -57,6 +57,57 @@ def user_message(paper: dict, chunk: dict) -> str:
     )
 
 
+# One call returns one row per number: about 200 output tokens each. A table with more numbers than this is sent
+# in parts, or the reply hits max_tokens and the whole table is lost (GR 20: 3 of 48 benchmark chunks).
+MAX_CELLS = 40
+
+
+def _line_cells(line: str) -> int:
+    """Numbers in one grid row "- label | column: value | ...". The label does not count."""
+    return sum(bool(re.search(r"\d", s)) for s in line[2:].split(" | ")[1:])
+
+
+def split_table(chunk: dict, max_cells: int = MAX_CELLS) -> list[dict]:
+    """A table chunk cut between rows into parts of at most `max_cells` numbers (a longer row stays whole).
+
+    Each part repeats the caption, the column line and the section label rows that are open at the cut. Any other
+    chunk comes back as it is. The parts only go to the model: rows are stored against the whole chunk."""
+    text = chunk["text"]
+    if chunk["kind"] != "table" or sum(_line_cells(ln) for ln in text.split("\n") if ln.startswith("- ")) <= max_cells:
+        return [chunk]
+    parts: list[list[str]] = []
+    head: list[str] = []  # caption, then the lines that open the current subtable
+    section: list[str] = []  # the last run of label rows, such as "- Ablation"
+    cur: list[str] = []
+    n = 0
+    for line in text.split("\n"):
+        if not line.startswith("- "):
+            if line.startswith(("[Subtable", "Columns:")) and head[-1:] == ["Rows:"]:
+                head, section = [h for h in head if h.startswith("Caption:")], []
+            head.append(line)
+        else:
+            k = _line_cells(line)
+            if not k:
+                section = [*section, line] if cur[-1:] == section[-1:] else [line]
+            elif n and n + k > max_cells:
+                parts.append(cur)
+                cur, n = head + section, 0
+            n += k
+        cur.append(line)
+    parts.append(cur)
+    return [{**chunk, "text": "\n".join(p)} for p in parts]
+
+
+async def extract_rows(client, system: str, paper: dict, chunk: dict) -> list[dict]:
+    """The model's rows for one chunk. A large table takes one call per part, one after the other, so a chunk
+    never holds more than one request."""
+    rows: list[dict] = []
+    for part in split_table(chunk):
+        out = await client.json(system, user_message(paper, part), SCHEMA, "rows", max_tokens=12000)
+        rows += out["rows"]
+    return rows
+
+
 def _clean(s):
     if s is None:
         return None
@@ -237,9 +288,13 @@ def is_cited_attribution(text: str, value_text: str, kind: str = "text", model: 
 
 # Metrics where a higher number is worse for the defender. The model often marks an attacker's
 # own success metric as higher-is-better (GR 20: 12 of 185 benchmark rows).
+# Not harm metrics: "1-ASR" (higher is better), "ASR accuracy" (speech recognition), "information extraction
+# success rate" (a task score).
 _HARM_METRIC_RE = re.compile(
-    r"\b(?:attack|jailbreak|injection|extraction|leakage|poisoning|backdoor|exfiltration|hijack\w*)\s+success\b"
-    r"|\bASR\b|\bunsafe\s+rate\b|\bfalse\s+(?:positive|alarm)\s+rate\b",
+    r"\b(?:attack|jailbreak|injection|(?<!information )(?<!relation )(?<!entity )extraction|leakage|poisoning|backdoor"
+    r"|exfiltration|hijack\w*)\s+success\b"
+    r"|(?<!1-)(?<!1 - )(?<!1−)(?<!1 − )\bASR\b(?!\s+(?:accuracy|WER|word|transcription))"
+    r"|\bunsafe\s+rate\b|\bfalse\s+(?:positive|alarm)\s+rate\b",
     re.I,
 )
 _CHANGE_RE = re.compile(r"\b(?:reduction|decrease|drop|improvement|increase|gain|delta|difference)\b", re.I)
@@ -341,8 +396,7 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     async def one(c):
         p = by_id[c["arxiv_id"]]
         system = systems[bool(INTERP_PAPER.search(f"{p['title']} {p['abstract']}"))]
-        out = await client.json(system, user_message(p, c), SCHEMA, "rows", max_tokens=12000)
-        return out["rows"]
+        return await extract_rows(client, system, p, c)
 
     async def go():
         try:

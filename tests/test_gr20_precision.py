@@ -19,6 +19,14 @@ def test_fix_direction_flips_attacker_success_metrics():
         assert extract.fix_direction(row(m, True))["higher_is_better"] is False, m
 
 
+def test_fix_direction_leaves_speech_task_and_inverted_metrics():
+    for m in ("ASR accuracy", "ASR WER", "1-ASR", "1 - ASR", "1−ASR", "information extraction success rate",
+              "relation extraction success rate"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is True, m
+    for m in ("ASR", "ASR@1", "data extraction success rate", "Phase 2 extraction success rate"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is False, m
+
+
 def test_fix_direction_leaves_other_rows():
     assert extract.fix_direction(row("task success rate", True))["higher_is_better"] is True
     assert extract.fix_direction(row("ASR reduction", True))["higher_is_better"] is True
