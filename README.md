@@ -338,3 +338,11 @@ Draw: `random.Random(6501).sample` over the sorted (catalogue, key) pool of each
 
 Each lead has one label from an Opus (low effort) subagent that read the release and paper pages with web tools. It saw the lead and the gate rubric only, never the pipeline verdict. A label has a verdict, four booleans (usable, useful, original, credible), a one-line reason and a source URL. Batches of 25, at most 6 labellers at a time.
 `python3 eval/gate_gold_v2.py score` prints the agreement of the pipeline verdict with the labels and every disagreement. Run `inputs` and `build` with `GLASSBAY_DIR` set to a GlassBay checkout.
+
+### Candidate-tier gold set (GR 139)
+
+`eval/candidate_gold.jsonl` holds 180 labelled GlassBay candidate entries (`catalogs/_candidates`, tier `candidate`, pool 1243). The sample is in `eval/candidate_gold_sample.json`: `random.Random(13901)`, at least 15 entries for each catalogue (or its whole pool), the rest in proportion to pool size.
+Each entry has one label from an Opus (low effort) subagent that used web tools. The labeller saw name, catalogue, links, license, release date, details and params. It never saw `behavior`, `limitation`, `tags` or `tier`.
+Fields: exists, name, links, catalog_fit, license, date, clearly_wrong, error types, reason, source URL.
+`python3 eval/candidate_gold.py score` prints accuracy for each field and catalogue (Wilson 95%) and a pool-weighted estimate.
+`eval/candidate_gold_wrong.json` lists the entries labelled clearly wrong, for the site team to fix or remove.
