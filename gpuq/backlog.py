@@ -98,7 +98,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def post(body, ep, open_url=None):
-    url = approved_url(ep.get("base_url"))
+    url = approved_url(ep.get("base_url")).rstrip("/")
     opener = open_url or urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect()).open
     request = urllib.request.Request(url + "/chat/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})

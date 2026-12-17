@@ -171,11 +171,12 @@ def test_body_has_the_model_priority_and_both_message_forms(tmp_path, monkeypatc
 
 
 class FakeOpen:
-    """Stands in for urlopen. Records the request bodies and answers like vLLM."""
+    """Stands in for urlopen. Records the request URLs and bodies and answers like vLLM."""
     def __init__(self, fail_first=0):
-        self.bodies, self.fail_first = [], fail_first
+        self.urls, self.bodies, self.fail_first = [], [], fail_first
 
     def __call__(self, request, timeout=None):
+        self.urls.append(request.full_url)
         body = json.loads(request.data)
         self.bodies.append(body)
         if self.fail_first:
@@ -257,11 +258,18 @@ def test_post_refuses_unapproved_or_non_local_endpoints(url):
     assert called == []
 
 
-def test_post_accepts_approved_local_endpoints():
-    for url in ("http://127.0.0.1:8311/v1", "http://localhost:8311/v1"):
-        fake = FakeOpen()
-        out = backlog.post({"messages": [{"role": "user", "content": "hi"}]}, {"model": MODEL, "base_url": url}, open_url=fake)
-        assert out["choices"][0]["message"]["content"] == "echo hi"
+@pytest.mark.parametrize("url,expected_url", [
+    ("http://127.0.0.1:8311/v1", "http://127.0.0.1:8311/v1/chat/completions"),
+    ("http://127.0.0.1:8311/v1/", "http://127.0.0.1:8311/v1/chat/completions"),
+    ("http://127.0.0.1:8311/v1///", "http://127.0.0.1:8311/v1/chat/completions"),
+    ("http://localhost:8311/v1/", "http://localhost:8311/v1/chat/completions"),
+    ("http://[::1]:8311/v1/", "http://[::1]:8311/v1/chat/completions"),
+])
+def test_post_accepts_approved_local_endpoints(url, expected_url):
+    fake = FakeOpen()
+    out = backlog.post({"messages": [{"role": "user", "content": "hi"}]}, {"model": MODEL, "base_url": url}, open_url=fake)
+    assert out["choices"][0]["message"]["content"] == "echo hi"
+    assert fake.urls == [expected_url]
 
 
 def test_post_refuses_http_redirect_with_zero_second_requests():
