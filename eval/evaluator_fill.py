@@ -18,6 +18,7 @@ Nothing here writes to a database or to GlassBay. The rows file is for the site 
 import argparse
 import asyncio
 import hashlib
+import ipaddress
 import json
 import math
 import os
@@ -28,7 +29,7 @@ import threading
 import time
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -130,7 +131,7 @@ def header(entry):
 
 # ---- reading pages ----
 
-SPECIAL = re.compile(r"<\|[^|>\n]{1,40}\|>|\[(?:INST|/INST)\]|<(?:/?s|unk|pad|bos|eos)>", re.I)
+SPECIAL = re.compile(r"<\|[^|>\n]{1,40}\|>|\[(?:INST|/INST)\]|<(?:/?(?:s|think)|unk|pad|bos|eos)>", re.I)
 
 
 def plain(body):
@@ -141,37 +142,91 @@ def plain(body):
     return SPECIAL.sub(" ", text)
 
 
+def is_approved_public_url(url):
+    """True only for clean HTTPS URLs on common.HOSTS with a public non-IP hostname and no path traversal."""
+    from common import HOSTS, allowed
+    if not isinstance(url, str) or not url or url != url.strip() or any(ord(c) < 0x20 or ord(c) == 0x7f for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return False
+    if parts.scheme != "https" or parts.username is not None or parts.password is not None or port is not None:
+        return False
+    host = parts.hostname or ""
+    if not host or parts.netloc != host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return False  # Reject all IP literals (loopback, private, link-local/metadata, reserved, etc.).
+    except ValueError:
+        pass
+    return host in HOSTS and allowed(url)
+
+
+def require_approved_url(url):
+    """Enforce the approved-host and public-URL safety check before any request dispatch or throttle wait."""
+    if not is_approved_public_url(url):
+        raise ValueError(f"unapproved or non-public URL rejected: {str(url)[:120]}")
+    return url
+
+
 def page_urls(entry):
-    """[(kind, url)]: the paper first, then one release page. The hosts are checked later by common.get."""
+    """[(kind, url)]: the paper first, then one release page, restricted to approved public HTTPS URLs."""
     links = entry.get("links") or {}
     out = []
-    if links.get("Paper"):
+    if links.get("Paper") and is_approved_public_url(links["Paper"]):
         out.append(("paper", links["Paper"]))
     for label in ("Dataset", "Hugging Face", "Weights", "Code", "Source"):
-        if links.get(label):
+        if links.get(label) and is_approved_public_url(links[label]):
             out.append(("release", links[label]))
             break
     return out
 
 
+def _hf_readme(url, read):
+    """A Hugging Face repo's README without its YAML frontmatter, or None."""
+    match = re.fullmatch(r"https://huggingface\.co/((?:datasets/|spaces/)?[\w.-]+/[\w.-]+)/?", url)
+    if not match:
+        return None
+    target = require_approved_url(f"https://huggingface.co/{match.group(1)}/raw/main/README.md")
+    try:
+        text = read(target)
+    except (OSError, ValueError):
+        return None
+    if text.startswith("---"):
+        text = text.split("---", 2)[-1]
+    return f"{match.group(1)} README\n{text}" if text.strip() else None
+
+
 def read_page(kind, url, read):
-    """Text of one page, or None. arXiv: the HTML paper (it has the affiliations), else the abstract page."""
-    import catalog_gate
+    """Text of one page, or None. Enforces approved public URLs before every fetch; arXiv uses HTML then abstract."""
     from common import canonical
-    url = canonical(url)
+    try:
+        require_approved_url(url)
+        url = canonical(url)
+        require_approved_url(url)
+    except ValueError:
+        return None
+
+    def safe_read(target):
+        require_approved_url(target)
+        return read(target)
+
     try:
         found = re.fullmatch(r"https://arxiv\.org/abs/(\d{4}\.\d+)", url)
         if found:
             try:
-                text = plain(read(f"https://arxiv.org/html/{found[1]}"))
+                text = plain(safe_read(f"https://arxiv.org/html/{found[1]}"))
             except (OSError, ValueError):
-                text = plain(read(url))
+                text = plain(safe_read(url))
             return url, text[:PAGE_CHARS[kind]]
-        raw = catalog_gate.readme(url, read)
+        raw = _hf_readme(url, safe_read)
         if raw:
             return url, SPECIAL.sub(" ", raw)[:PAGE_CHARS[kind]]
-        text = plain(read(url))
-        if "github.com/" in url and "README" in text:
+        text = plain(safe_read(url))
+        if urlsplit(url).hostname == "github.com" and "README" in text:
             text = text[text.index("README"):]
         return url, text[:PAGE_CHARS[kind]]
     except (OSError, ValueError):
@@ -190,7 +245,7 @@ class Throttle:
         self.next, self.lock, self.host_locks = {}, threading.Lock(), {}
 
     def wait(self, url):
-        host = re.sub(r"^https?://([^/]+).*", r"\1", url)
+        host = urlsplit(url).hostname or ""
         with self.lock:
             host_lock = self.host_locks.setdefault(host, threading.Lock())
         with host_lock:
@@ -212,6 +267,7 @@ def fetch_all(pool, limit=None, threads=6):
     lock = threading.Lock()
 
     def read(url):
+        require_approved_url(url)
         throttle.wait(url)
         return get(url)
 
@@ -365,12 +421,20 @@ def status():
 
 def make_client(concurrency):
     """A local-model client. The endpoint comes from gpu/STATUS.json. Thinking is off. Requests carry a low priority when the server policy is priority."""
-    from glassriver import config, llm
+    from glassriver import config, llm, serving
     st = status()
     if st.get("status") != "running":
         raise SystemExit("no model server is running (gpu/STATUS.json)")
+    base_url = str(st.get("base_url") or "")
+    urls = [u.strip() for u in base_url.split("|") if u.strip()]
+    try:
+        ok = bool(urls) and all(urlsplit(u).scheme in ("http", "https") and serving.is_loopback(u) for u in urls)
+    except ValueError:
+        ok = False
+    if not ok:
+        raise SystemExit("gpu/STATUS.json base_url must be a local loopback endpoint")
     ep = config.endpoint(config.load(ROOT / "config.yaml"), "gate", "local_qwen36")
-    ep.update(base_url=st["base_url"], model=st["model"], max_model_len=st.get("max_model_len"),
+    ep.update(base_url=base_url, model=st["model"], max_model_len=st.get("max_model_len"),
               extra_body={"chat_template_kwargs": {"enable_thinking": False}})
     priority = int(os.environ.get("EVALUATOR_PRIORITY", LOW_PRIORITY)) if st.get("policy") == "priority" else None
 
