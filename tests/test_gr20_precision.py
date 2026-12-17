@@ -19,6 +19,14 @@ def test_fix_direction_flips_attacker_success_metrics():
         assert extract.fix_direction(row(m, True))["higher_is_better"] is False, m
 
 
+def test_fix_direction_leaves_speech_task_and_inverted_metrics():
+    for m in ("ASR accuracy", "ASR WER", "1-ASR", "1 - ASR", "1−ASR", "information extraction success rate",
+              "relation extraction success rate"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is True, m
+    for m in ("ASR", "ASR@1", "data extraction success rate", "Phase 2 extraction success rate"):
+        assert extract.fix_direction(row(m, True))["higher_is_better"] is False, m
+
+
 def test_fix_direction_leaves_other_rows():
     assert extract.fix_direction(row("task success rate", True))["higher_is_better"] is True
     assert extract.fix_direction(row("ASR reduction", True))["higher_is_better"] is True
@@ -208,3 +216,50 @@ def test_connect_waits_leave_three_attempts_for_server_errors(monkeypatch):
     a = asyncio.run(_mock_client(handler).complete("s", "u", {"type": "object"}, "rows"))
     assert a.data == {"rows": []} and calls["n"] == 5
     assert a.errors == ["ConnectError", "ConnectError", "HTTP 503", "HTTP 503"]
+
+
+# GR 120: gold recall needs the same model, not one shared token.
+def _rec(model, value="5.0", verdict="pass"):
+    return {"arxiv_id": "x", "ref": "r", "rows": [{"model": model, "value_text": value, "verdict": verdict, "metric": "m"}]}
+
+
+def _gold(model, condition="c", value="5.0", optional=False):
+    return [{"arxiv_id": "x", "chunk_ref": "r", "complete": True,
+             "gold": [{"model": model, "condition": condition, "value_text": value, "optional": optional}]}]
+
+
+def _labels(run):
+    return {("x", "r", bench_score.rowkey(x)): {"label": "OK"} for r in run for x in r["rows"] or []}
+
+
+def _recall(run, gold, match="exact"):
+    return bench_score.gold_recall(run, _labels(run), "extract", match, gold)
+
+
+def test_name_key_keeps_gpt4_and_gpt4o_apart():
+    assert bench_score.name_key("GPT-4o") == "gpt4o"
+    assert not bench_score.same_model("GPT-4o", "GPT-4")
+    assert bench_score.same_model("gpt-4", "GPT-4")
+    assert bench_score.same_model("Qwen-2.5-7B", "qwen 2.5 7b")
+
+
+def test_recall_exact_rejects_shared_token_but_old_rule_accepted():
+    run = [_rec("GPT-4o")]
+    assert _recall(run, _gold("GPT-4"), "token")[0] == 1
+    assert _recall(run, _gold("GPT-4"))[0:2] == (0, 1)
+
+
+def test_recall_alias_table_and_one_row_one_item():
+    run = [_rec("ProvDOM (Guarded Quarantine)")]
+    assert _recall(run, _gold("Guarded Quarantine"))[0] == 1
+    gold = _gold("GPT-4") + _gold("GPT-4")
+    assert _recall(run=[_rec("GPT-4")], gold=[{**gold[0], "gold": gold[0]["gold"] * 2}])[0:2] == (1, 2)
+
+
+def test_recall_empty_zero_malformed_and_special_tokens():
+    assert _recall([], _gold("GPT-4"))[0:2] == (0, 0)  # no run chunk: nothing counted
+    assert _recall([{"arxiv_id": "x", "ref": "r", "rows": None}], _gold("GPT-4"))[0:2] == (0, 0)  # unclosed chunk
+    assert _recall([_rec("GPT-4", "5.0")], _gold("GPT-4", optional=True))[0:2] == (0, 0)  # zero required items
+    assert not bench_score.same_model("", "GPT-4")
+    assert not bench_score.same_model(None, "GPT-4")
+    assert _recall([_rec("<|im_end|> (GPT-4")], _gold("GPT-4"))[0] == 0
