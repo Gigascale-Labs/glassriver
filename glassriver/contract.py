@@ -39,7 +39,9 @@ def obj(properties: dict, required: list[str] | None = None) -> dict:
 # and the rows of the results tables. cards.record() writes it.
 RESULT = obj({
     "role": {"enum": list(ROLES)},
-    "model": obj({"name": TEXT, "provider": NULL_STR, "hf_id": NULL_STR}, ["name"]),
+    "model": obj({"name": TEXT, "provider": NULL_STR, "hf_id": NULL_STR,
+               "canonical": TEXT},  # optional: merged spelling of the model name; `name` keeps the original
+              ["name"]),
     "dataset": obj({"task_id": TEXT, "id": NULL_STR, "revision": NULL_STR}, ["task_id"]),
     "metric": TEXT,
     "value": {"type": "number"},
@@ -96,6 +98,8 @@ DEFS = {
     "result": RESULT,
     "results": {"type": "array", "minItems": 1, "items": ref("result")},
     "entry": obj({**ENTRY_REQUIRED, **ENTRY_OPTIONAL}, list(ENTRY_REQUIRED)),
+    # An auto-extracted entry that no person checked: an entry plus an optional `tier`.
+    "candidate": obj({**ENTRY_REQUIRED, **ENTRY_OPTIONAL, "tier": TEXT}, list(ENTRY_REQUIRED)),
     # _site/catalogs.json: the input of the site pages, the local server and the MCP server.
     "catalogs": obj({
         "spec": {"type": "object", "additionalProperties": {
@@ -105,7 +109,9 @@ DEFS = {
         "enums": {"type": "object"},
         "entries": {"type": "object", "additionalProperties": {"type": "array", "items": ref("entry")}},
         "results": {"type": "object", "additionalProperties": ref("results")},
-    }),
+        # optional: {catalogue: [candidate, ...]}, kept apart from `entries`
+        "candidates": {"type": "object", "additionalProperties": {"type": "array", "items": ref("candidate")}},
+    }, ["spec", "size_buckets", "enums", "entries", "results"]),
     # MCP tool outputs.
     "search_output": {"type": "array", "items": obj({
         "catalog": TEXT, "id": TEXT, "name": TEXT, "kind": TEXT, "tags": STRINGS, "behavior": TEXT,

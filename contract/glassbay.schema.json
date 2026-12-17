@@ -42,6 +42,10 @@
         "string",
         "null"
        ]
+      },
+      "canonical": {
+       "type": "string",
+       "minLength": 1
       }
      },
      "required": [
@@ -375,6 +379,174 @@
     "inference_base"
    ]
   },
+  "candidate": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "version": {
+     "const": "1.0"
+    },
+    "catalog": {
+     "type": "string",
+     "minLength": 1
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "kind": {
+     "type": "string",
+     "minLength": 1
+    },
+    "type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "added": {
+     "type": "string",
+     "minLength": 1
+    },
+    "params": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "base_model": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "base_model_url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "license": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "behavior": {
+     "type": "string",
+     "minLength": 1
+    },
+    "setup": {
+     "type": "string",
+     "minLength": 1
+    },
+    "evidence": {
+     "type": "string",
+     "minLength": 1
+    },
+    "limitation": {
+     "type": "string",
+     "minLength": 1
+    },
+    "links": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "details": {
+     "type": "object"
+    },
+    "inference": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "inference_base": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "subjects": {
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "swarm": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "source": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "checked": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "license_name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "license_link": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "new_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tier": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "version",
+    "catalog",
+    "id",
+    "name",
+    "kind",
+    "type",
+    "added",
+    "params",
+    "base_model",
+    "base_model_url",
+    "license",
+    "tags",
+    "behavior",
+    "setup",
+    "evidence",
+    "limitation",
+    "links",
+    "details",
+    "inference",
+    "inference_base"
+   ]
+  },
   "catalogs": {
    "type": "object",
    "additionalProperties": false,
@@ -428,6 +600,15 @@
      "type": "object",
      "additionalProperties": {
       "$ref": "#/$defs/results"
+     }
+    },
+    "candidates": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/candidate"
+      }
      }
     }
    },
