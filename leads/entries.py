@@ -94,7 +94,7 @@ def check_detail(name, rule, value):
     elif kind == "eval_links":
         # [{"id": <eval entry id>, "section": <card section>}] (glassbay GB 207). Same rule as glassbay scripts/entries.py.
         ok = (isinstance(value, list) and 1 <= len(value) <= rule.get("max_items", 40)
-              and all(isinstance(v, dict) and set(v) == {"id", "section"} and re.fullmatch(r"[a-z0-9][a-z0-9-]*", str(v["id"])) and text(v["section"]) for v in value)
+              and all(isinstance(v, dict) and set(v) == {"id", "section"} and isinstance(v["id"], str) and len(v["id"]) <= 100 and re.fullmatch(r"[a-z0-9][a-z0-9-]*", v["id"]) and text(v["section"]) for v in value)
               and len({v["id"] for v in value}) == len(value))
     else:
         raise ValueError(f"Unknown detail type {kind}")
