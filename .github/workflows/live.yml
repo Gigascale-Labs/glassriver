@@ -3,7 +3,8 @@ name: Live updates
 # runs the pipeline on the local model (USD 0, no OpenRouter), exports data/results.json,
 # and commits changes. DISABLED. User decision 2026-12-16: the daily run is a local timer
 # on the workstation (GA 50 scheduler), not this workflow. No schedule trigger: a hosted runner
-# cannot reach the local model. Kept for reference; run by hand only.
+# cannot reach the local model. The timer is deploy/gr1-live/ (run_live.py, install.sh).
+# Kept for reference; run by hand only.
 on:
   workflow_dispatch:
     inputs:
