@@ -58,6 +58,9 @@ Inferred: the 94 `fraction` rows above 1 are percent values with the wrong unit.
 scales them by 1 is wrong. `glassriver verify` notes "fraction outside [-1, 1]", but all 94 rows have
 verdict `pass` (measured).
 
+Update (batch 3, `bench/db_audit_batch3/`): 38 of the 94 rows now have unit `%` (the paper states a percentage), the other 56 have verdict
+`uncertain`, and the 44 extra copies are deleted. `glassriver verify` now fails a row with unit `fraction` and a value outside [-1, 1].
+
 ## Pilot: rerun noise on XSTest
 
 Setup:
