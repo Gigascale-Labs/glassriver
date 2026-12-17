@@ -10,6 +10,7 @@ Thinking cap on a local vLLM server: send `thinking_token_budget` (docs.vllm.ai/
 """
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
 import os
@@ -81,7 +82,7 @@ def metrics(base_url: str | None, opener=None) -> dict | None:
     try:
         with opener.open(base_url.split("|")[0].strip().rstrip("/").removesuffix("/v1") + "/metrics", timeout=3) as response:
             lines = response.read().decode().splitlines()
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         return None
 
     def total(name):
@@ -113,12 +114,14 @@ class RunLog:
                   "items_per_hour": round(items / seconds * 3600, 1) if seconds > 0 and items else None,
                   "cache_queries": None, "cache_hits": None, "cache_hit_rate": None, "generated_tokens": None}
         if self.before and after:
-            diff = {k: (after[k] - self.before[k]) if after[k] is not None and self.before[k] is not None else None for k in after}
+            # A counter that fell is a server restart during the run. Its difference means nothing, so it is None.
+            diff = {k: (after[k] - self.before[k]) if after[k] is not None and self.before[k] is not None and after[k] >= self.before[k] else None
+                    for k in after}
             record.update(cache_queries=diff["queries"], cache_hits=diff["hits"], generated_tokens=diff["generated"])
-            if diff["queries"]:
-                record["cache_hit_rate"] = round(diff["hits"] / diff["queries"], 3) if diff["hits"] is not None else None
+            if diff["queries"] and diff["queries"] > 0 and diff["hits"] is not None and diff["hits"] <= diff["queries"]:
+                record["cache_hit_rate"] = round(diff["hits"] / diff["queries"], 3)
         rate = f"{record['items_per_hour']:.0f}" if record["items_per_hour"] is not None else "unknown"
         hits = f"{record['cache_hit_rate'] * 100:.1f}% ({record['cache_hits']:.0f} of {record['cache_queries']:.0f} prompt tokens)" \
-            if record["cache_hit_rate"] is not None else "unknown (/metrics not readable or no queries)"
+            if record["cache_hit_rate"] is not None else "unknown (/metrics not readable, no queries, or the server restarted)"
         self.sink(f"[serve-stats] {self.label}: {items} items in {seconds:.0f} s = {rate} items/hour; prefix cache hit rate {hits}")
         return record

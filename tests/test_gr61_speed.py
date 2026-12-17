@@ -1,6 +1,7 @@
 """GR 61 speed fixes: thinking cap, JSON retry, concurrency sizing, run log, prompt layout. No server, no model call."""
 
 import asyncio
+import http.client
 import json
 import os
 import sys
@@ -377,3 +378,29 @@ def test_gate_ledger_stops_after_a_full_set_of_failures_in_a_row(gate):
     with pytest.raises(gate.StageStopped, match="every lead in a batch failed"):
         gate.gate_ledger("evals", ledger, "d", ["a"], 1.0, 9, known=set(), read=boom, send=lambda b: {}, workers=2)
     assert not any("gate" in r for r in ledger["candidates"].values())
+
+
+def test_gate_ledger_raises_when_every_lead_of_a_short_run_fails(gate):
+    # Fewer leads than workers: one batch, and all of it failed. This raised before the rolling pool, and it must still raise.
+    ledger = candidates(3)
+
+    def boom(url):
+        raise RuntimeError("HTTP 500")
+    with pytest.raises(gate.StageStopped, match="every lead in a batch failed"):
+        gate.gate_ledger("evals", ledger, "d", ["a"], 1.0, 3, known=set(), read=boom, send=lambda b: {}, workers=8)
+
+
+def test_a_server_restart_during_the_run_gives_no_cache_hit_rate():
+    lines = []
+    log = serving.RunLog("gate", "http://127.0.0.1:8311/v1", lines.append, Opener(metrics_text(5000, 4000, 900), metrics_text(300, 100, 40)))
+    record = log.finish(5)
+    assert record["cache_queries"] is None and record["cache_hit_rate"] is None and record["generated_tokens"] is None
+    assert "unknown" in lines[0]
+    # More hits than queries in the difference is not a rate either.
+    log = serving.RunLog("gate", "http://127.0.0.1:8311/v1", lines.append, Opener(metrics_text(10, 0), metrics_text(20, 50)))
+    assert log.finish(1)["cache_hit_rate"] is None
+
+
+def test_a_cut_metrics_reply_is_not_an_error():
+    assert serving.metrics("http://127.0.0.1:8311/v1", Opener(http.client.IncompleteRead(b"x"))) is None
+    assert serving.metrics("http://127.0.0.1:8311/v1", Opener(http.client.BadStatusLine("x"))) is None

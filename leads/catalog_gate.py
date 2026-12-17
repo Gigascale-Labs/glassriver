@@ -425,11 +425,12 @@ def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=ge
     step = max(serving.local_concurrency(1, url) if workers is None else workers, 1)
     log = serving.RunLog(f"gate {catalog} (workers {step})", url)
     judged, bad_run, last_error, since_checkpoint = 0, 0, "", 0
+    fail_limit = max(min(step, len(todo)), 1)  # As before: every lead of a batch failed, and a short batch counts as a batch.
     waiting, feed, cancelled = set(), iter(todo), False
     # A new lead starts as soon as one ends. The records change on this thread only. Spending can pass the budget by at most `step` leads.
     with ThreadPoolExecutor(max_workers=step) as pool:
         while True:
-            while len(waiting) < step and not (refused or short or spent >= budget or bad_run >= step or cancelled):
+            while len(waiting) < step and not (refused or short or spent >= budget or bad_run >= fail_limit or cancelled):
                 if STOP.is_set():
                     cancelled = True
                     break
@@ -466,7 +467,7 @@ def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=ge
     log.finish(judged)
     if cancelled:
         raise StageStopped("cancelled", spent)
-    if bad_run >= step:
+    if bad_run >= fail_limit:
         raise StageStopped(f"every lead in a batch failed: {last_error[:200]}", spent)
     if refused:
         # The key limit is spent. The verdicts so far stay on their records. The caller saves the ledger.
