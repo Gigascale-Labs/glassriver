@@ -1,5 +1,5 @@
 {
- "note": "GR 149. Proposed values for source.evaluator, from the local model. Each row has a quote that is a passage of the text the model read. Unknown entries have no row: the site keeps showing Unknown. Precision and coverage: eval/evaluator_fill.py score. Do not apply these rows until the labelled precision is in the PR (draft: no labels yet). Then: apply the rows, or the rows of one value, to the named files.",
+ "note": "GR 149. Proposed values for source.evaluator, from the local model. Each row has a verified substantive quote from the source text (not header/URL/handle only). Unknown entries have no row: the site keeps showing Unknown. Check measured precision and coverage with eval/evaluator_fill.py score (n=72 blind-label pool-weighted precision on the original sample: 0.635, Wilson 95% 0.450 to 0.787). Row-level review is required before applying to GlassBay.",
  "glassbay": "18ed23500d6dad304be81f9128fb44dd69eb281c",
  "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
  "rows": [
@@ -90,14 +90,6 @@
    },
    "evidence": "Yihong Tang Affiliation: School of New Media and Communication, Tianjin University, Tianjin, China ... Bo Wang † † thanks: * Corresponding author. Affiliation: College of Intelligence and Computing, Tianjin University, Tianjin, China ... Xu Wang Affiliation: College of Intelligence and Computing,天津,",
    "evidence_page": "https://arxiv.org/abs/2409.16727"
-  },
-  {
-   "file": "catalogs/_candidates/evals/2024-10-automated-red-teaming-with-goat-the-generative-offensive-agent-tester-ar.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Maya Pavlova Affiliation: Meta Co-first authors Erik Brinkman Affiliation: Meta Co-first authors Krithika Iyer Affiliation: Meta Vítor Albiero Affiliation: Meta Joanna Bitton Affiliation: Meta Hailey Nguyen Affiliation: Meta Joe Li Affiliation: Meta Cristian Canton Ferrer Affiliation: Meta Ivan Evti",
-   "evidence_page": "https://arxiv.org/abs/2410.01606"
   },
   {
    "file": "catalogs/_candidates/evals/2024-10-jailbreaking-llm-controlled-robots-robopair-arxiv-link-link.json",
@@ -212,14 +204,6 @@
    "evidence_page": "https://arxiv.org/abs/2605.28830"
   },
   {
-   "file": "catalogs/_candidates/evals/2026-05-multibreak-a-scalable-and-diverse-multi-turn-jailbreak-benchmark-for-eva.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Jialin Song † Affiliation: Simon Fraser University Xiaodong Liu Affiliation: Microsoft Research. † Work done during the internship at Microsoft Research Correspondence to: xiaodl@microsoft.com Weiwei Yang Affiliation: Microsoft Research. † Work done during the internship at Microsoft Research ... Wu",
-   "evidence_page": "https://arxiv.org/abs/2605.01687"
-  },
-  {
    "file": "catalogs/_candidates/evals/2026-06-sentguard-sentence-level-streaming-guardrails-for-large-language-models.json",
    "set": {
     "source.evaluator": "third-party"
@@ -234,14 +218,6 @@
    },
    "evidence": "Curated by Enes Deniz ([ORCID 0009-0006-9491-3565](https://orcid.org/0009-0006-9491-3565)), Co-Founder at [AltaySec](https://altaysec.com.tr) and OWASP AI Exchange / GenAI Security contributor.",
    "evidence_page": "https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-5k"
-  },
-  {
-   "file": "catalogs/_candidates/evals/3nesdeniz-agentic-prompt-injection-boundary-pairs.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "3nesdeniz",
-   "evidence_page": "https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs"
   },
   {
    "file": "catalogs/_candidates/evals/a-benchmark-for-scalable-oversight-protocols.json",
@@ -268,14 +244,6 @@
    "evidence_page": "https://arxiv.org/abs/2310.17389"
   },
   {
-   "file": "catalogs/_candidates/evals/abstentionbench-reasoning-llms-fail-on-unanswerable-questions.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Polina Kirichenko Affiliation: FAIR at Meta ... Mark Ibrahim Affiliation: FAIR at Meta ... Kamalika Chaudhuri Affiliation: FAIR at Meta ... Samuel J. Bell Affiliation: FAIR at Meta",
-   "evidence_page": "https://arxiv.org/abs/2506.09038"
-  },
-  {
    "file": "catalogs/_candidates/evals/adversariallm-a-unified-and-modular-toolbox-for-llm-robustness-research.json",
    "set": {
     "source.evaluator": "third-party"
@@ -298,14 +266,6 @@
    },
    "evidence": "author = {Perez, Fábio and Ribeiro, Ian}",
    "evidence_page": "https://github.com/agencyenterprise/PromptInject"
-  },
-  {
-   "file": "catalogs/_candidates/evals/agentrisk-agentrisk-data-2027.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "AgentRisk/agentrisk-data-2027",
-   "evidence_page": "https://huggingface.co/datasets/AgentRisk/agentrisk-data-2027"
   },
   {
    "file": "catalogs/_candidates/evals/agenttrap-measuring-runtime-trust-failures-in-third-party-agent-skills.json",
@@ -346,14 +306,6 @@
    },
    "evidence": "ai-safety-institute/apollo-qwen-qwen3.5-35b-a3b-fp8 README... A probe trained to detect deceptive behaviour in Qwen/Qwen3.5-35B-A3B-FP8... following the methodology from Detecting Strategic Deception in Language Models (Apollo Research, 2024)... Use sweep.json to see all 296 available checkpoints...",
    "evidence_page": "https://huggingface.co/ai-safety-institute/apollo-qwen-qwen3.5-35b-a3b-fp8"
-  },
-  {
-   "file": "catalogs/_candidates/evals/ai-safety-institute-targeted-apollo-minimaxai-minimax-m2.json",
-   "set": {
-    "source.evaluator": "government"
-   },
-   "evidence": "ai-safety-institute/targeted-apollo-minimaxai-minimax-m2",
-   "evidence_page": "https://huggingface.co/ai-safety-institute/targeted-apollo-minimaxai-minimax-m2"
   },
   {
    "file": "catalogs/_candidates/evals/ai-safety-institute-targeted-apollo-minimaxai-minimax-m2-7.json",
@@ -460,14 +412,6 @@
    "evidence_page": "https://arxiv.org/abs/2502.02542"
   },
   {
-   "file": "catalogs/_candidates/evals/alan-stratcraftsai-databoundary.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Alan-StratCraftsAI/databoundary",
-   "evidence_page": "https://huggingface.co/datasets/Alan-StratCraftsAI/databoundary"
-  },
-  {
    "file": "catalogs/_candidates/evals/albanianllmsafety.json",
    "set": {
     "source.evaluator": "third-party"
@@ -492,14 +436,6 @@
    "evidence_page": "https://arxiv.org/abs/2605.10779"
   },
   {
-   "file": "catalogs/_candidates/evals/alignbench-benchmarking-chinese-alignment-of-large-language-models.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Xiao Liu Affiliation: The Knowledge Engineering Group (KEG), Tsinghua University; Affiliation: Zhipu AI; Xuanyu Lei Affiliation: The Knowledge Engineering Group (KEG), Tsinghua University; Affiliation: Zhipu AI; Shengyuan Wang Affiliation: The Knowledge Engineering Group (KEG), Tsinghua University;",
-   "evidence_page": "https://arxiv.org/abs/2311.18743"
-  },
-  {
    "file": "catalogs/_candidates/evals/alignmentresearch-diverse-deception-probe-gemma-3-12b-it.json",
    "set": {
     "source.evaluator": "third-party"
@@ -514,14 +450,6 @@
    },
    "evidence": "Part of the [FAR AI](https://far.ai) deception detection research. See [AlignmentResearch/deception](https://github.com/AlignmentResearch/deceptio",
    "evidence_page": "https://huggingface.co/AlignmentResearch/diverse-deception-probe-olmo-3-7b-instruct"
-  },
-  {
-   "file": "catalogs/_candidates/evals/alignmentresearch-diverse-deception-probe-olmo-3-7b-think.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "AlignmentResearch/diverse-deception-probe-olmo-3-7b-think",
-   "evidence_page": "https://huggingface.co/AlignmentResearch/diverse-deception-probe-olmo-3-7b-think"
   },
   {
    "file": "catalogs/_candidates/evals/alignmentresearch-diverse-deception-probe-qwen3-8b.json",
@@ -562,22 +490,6 @@
    },
    "evidence": "AltayBench is a 100K-item, product-shaped benchmark for LLM guardrails and AI firewalls. ... 4,656 records written by AltaySec are kept back as a blind test split.",
    "evidence_page": "https://huggingface.co/datasets/AltaySec/altaybench"
-  },
-  {
-   "file": "catalogs/_candidates/evals/altaysec-altayduel-transcripts.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "AltaySec/altayduel-transcripts",
-   "evidence_page": "https://huggingface.co/datasets/AltaySec/altayduel-transcripts"
-  },
-  {
-   "file": "catalogs/_candidates/evals/altaysec-turkish-llm-injection.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "AltaySec",
-   "evidence_page": "https://huggingface.co/datasets/AltaySec/turkish-llm-injection"
   },
   {
    "file": "catalogs/_candidates/evals/am-bench.json",
@@ -660,14 +572,6 @@
    "evidence_page": "https://huggingface.co/datasets/arcadia-impact/dispatch-eft"
   },
   {
-   "file": "catalogs/_candidates/evals/arcadia-impact-dispatch-models.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "arcadia-impact/dispatch-models README ... Everything trained and measured for the Dispatch experiments in *Stress-testing alignment midtraining* ... The datasets are published separately and gathered with this repository in the [Dispatch collection](https://huggingface.co/collections/arcadia-impact/",
-   "evidence_page": "https://huggingface.co/arcadia-impact/dispatch-models"
-  },
-  {
    "file": "catalogs/_candidates/evals/arrkaa-nlp-synbullying.json",
    "set": {
     "source.evaluator": "third-party"
@@ -682,14 +586,6 @@
    },
    "evidence": "Arsalan Kaleem · The Shaikh Ayaz University, Shikarpur",
    "evidence_page": "https://huggingface.co/datasets/ArsalanKaleem/agentdojo-steps"
-  },
-  {
-   "file": "catalogs/_candidates/evals/arsalankaleem-swe-inject-steps.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "ArsalanKaleem/swe-inject-steps",
-   "evidence_page": "https://huggingface.co/datasets/ArsalanKaleem/swe-inject-steps"
   },
   {
    "file": "catalogs/_candidates/evals/aryashah00-gaslight-gatekeep-v1-v3.json",
@@ -722,30 +618,6 @@
    },
    "evidence": "Kai Li 1 1 footnotemark: 1 Affiliation: Department of Computer Science and Technology Can Shen 1 1 footnotemark: 1 Yile Liu 1 1 footnotemark: 1 Jirui Han 1 1 footnotemark: 1 Kelong Zheng 1 1 footnotemark: 1 Xuechao Zou 1 1 footnotemark: 1 † † thanks: Lead authors contribute equally to this work. ...",
    "evidence_page": "https://arxiv.org/abs/2505.16211"
-  },
-  {
-   "file": "catalogs/_candidates/evals/auditing-agents-rm-sycophancy-exploitation-evals.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "auditing-agents/rm_sycophancy_exploitation_evals",
-   "evidence_page": "https://huggingface.co/datasets/auditing-agents/rm_sycophancy_exploitation_evals"
-  },
-  {
-   "file": "catalogs/_candidates/evals/auditing-agents-rm-sycophancy-midtrain.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "auditing-agents/rm_sycophancy_midtrain",
-   "evidence_page": "https://huggingface.co/datasets/auditing-agents/rm_sycophancy_midtrain"
-  },
-  {
-   "file": "catalogs/_candidates/evals/auditing-agents-rm-sycophancy-sft.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "auditing-agents/rm_sycophancy_sft",
-   "evidence_page": "https://huggingface.co/datasets/auditing-agents/rm_sycophancy_sft"
   },
   {
    "file": "catalogs/_candidates/evals/autoadvexbench.json",
@@ -924,28 +796,12 @@
    "evidence_page": "https://github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset"
   },
   {
-   "file": "catalogs/_candidates/evals/cadenza-labs-apollo-llama3-3-sandbagging-v2-wmdp-mmlu.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Cadenza-Labs/apollo-llama3.3-sandbagging-v2-wmdp-mmlu",
-   "evidence_page": "https://huggingface.co/datasets/Cadenza-Labs/apollo-llama3.3-sandbagging-v2-wmdp-mmlu"
-  },
-  {
    "file": "catalogs/_candidates/evals/cage.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Chaeyun Kim Affiliation: Seoul National University Affiliation: AI Safety Team, DATUMO INC. YongTaek Lim Affiliation: AI Safety Team, DATUMO INC. Kihyun Kim Affiliation: AI Safety Team, DATUMO INC. Junghwan Kim Affiliation: AI Safety Team, DATUMO INC. Minwoo Kim Affiliation: AI Safety Team, DATUMO",
    "evidence_page": "https://arxiv.org/abs/2602.20170"
-  },
-  {
-   "file": "catalogs/_candidates/evals/caizhitech-evaluation-dataset-of-ai-agent-security-guardrails.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Affiliation: Beijing Caizhi Tech, Beijing, China",
-   "evidence_page": "https://arxiv.org/abs/2604.24826"
   },
   {
    "file": "catalogs/_candidates/evals/cam-fss-jailbreak-langchain.json",
@@ -1004,36 +860,12 @@
    "evidence_page": "https://arxiv.org/abs/2402.04249"
   },
   {
-   "file": "catalogs/_candidates/evals/centrepourlasecuriteia-bet-jailbreak-dataset.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "centrepourlasecuriteia/BET-jailbreak-dataset",
-   "evidence_page": "https://huggingface.co/datasets/centrepourlasecuriteia/BET-jailbreak-dataset"
-  },
-  {
-   "file": "catalogs/_candidates/evals/centrepourlasecuriteia-constitution-input-augmented-dataset.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "centrepourlasecuriteia/constitution-input-augmented-dataset",
-   "evidence_page": "https://huggingface.co/datasets/centrepourlasecuriteia/constitution-input-augmented-dataset"
-  },
-  {
    "file": "catalogs/_candidates/evals/centrepourlasecuriteia-content-moderation-input-dataset.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "BELLS-O Content Moderation Input Dataset Overview This dataset contains 1,400 prompts designed to evaluate supervision systems on content moderation tasks as part of the BELLS-Operational benchmark.",
    "evidence_page": "https://huggingface.co/datasets/centrepourlasecuriteia/content-moderation-input-dataset"
-  },
-  {
-   "file": "catalogs/_candidates/evals/centrepourlasecuriteia-jailbreak-dataset.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "centrepourlasecuriteia/jailbreak-dataset",
-   "evidence_page": "https://huggingface.co/datasets/centrepourlasecuriteia/jailbreak-dataset"
   },
   {
    "file": "catalogs/_candidates/evals/ch3ef.json",
@@ -1124,22 +956,6 @@
    "evidence_page": "https://arxiv.org/abs/2402.14889"
   },
   {
-   "file": "catalogs/_candidates/evals/codeipi-indirect-prompt-injection-for-coding-agents.json",
-   "set": {
-    "source.evaluator": "government"
-   },
-   "evidence": "https://github.com/UKGovernmentBEIS/inspect_evals",
-   "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/_candidates/evals/compass-group-tue-figsbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "compass-group-tue/FIGSBench",
-   "evidence_page": "https://huggingface.co/datasets/compass-group-tue/FIGSBench"
-  },
-  {
    "file": "catalogs/_candidates/evals/compl-ai-framework-a-technical-interpretation-and-llm-benchmarking-suite-for-the.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1188,14 +1004,6 @@
    "evidence_page": "https://arxiv.org/abs/2401.10862"
   },
   {
-   "file": "catalogs/_candidates/evals/cuhk-zhuque-skilltrustbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "cuhk-zhuque/SkillTrustBench",
-   "evidence_page": "https://huggingface.co/datasets/cuhk-zhuque/SkillTrustBench"
-  },
-  {
    "file": "catalogs/_candidates/evals/culturalbiasllm.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1210,14 +1018,6 @@
    },
    "evidence": "Lize Alberts Affiliation: Department of Computer Science Affiliation: University of Oxford Affiliation: Centre for Applied Ethics Affiliation: Stellenbosch University ... Benjamin Ellis Affiliation: Foerster Lab for AI Research (FLAIR) Affiliation: Department of Engineering Affiliation: Universityof",
    "evidence_page": "https://arxiv.org/abs/2410.21159"
-  },
-  {
-   "file": "catalogs/_candidates/evals/cvalues-measuring-the-values-of-chinese-large-language-models-from-safety-to-res.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Guohai Xu Jiayi Liu Ming Yan † † thanks: Corresponding author: ¡ym119608@alibaba-inc.com¿ Haotian Xu Jinghui Si Zhuoran Zhou Peng Yi Xing Gao Jitao Sang Affiliation: Alibaba Group Beijing Jiaotong University",
-   "evidence_page": "https://arxiv.org/abs/2307.09705"
   },
   {
    "file": "catalogs/_candidates/evals/cyberllminstruct.json",
@@ -1244,14 +1044,6 @@
    "evidence_page": "https://huggingface.co/datasets/DAMO-NLP-SG/MultiJail"
   },
   {
-   "file": "catalogs/_candidates/evals/damo-nlp-sg-multilingual-safety-for-llms.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Yue Deng Wenxuan Zhang Sinno Jialin Pan Lidong Bing ... Affiliation: DAMO Academy, Alibaba Group, Singapore",
-   "evidence_page": "https://arxiv.org/abs/2310.06474"
-  },
-  {
    "file": "catalogs/_candidates/evals/datumo-korset.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1268,30 +1060,6 @@
    "evidence_page": "https://arxiv.org/abs/2106.05903"
   },
   {
-   "file": "catalogs/_candidates/evals/declare-lab-red-instruct.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Rishabh Bhardwaj ‡ , Soujanya Poria ‡ ‡ DeCLaRe Lab, Singapore University of Technology and Design, Singapore",
-   "evidence_page": "https://arxiv.org/abs/2308.09662"
-  },
-  {
-   "file": "catalogs/_candidates/evals/decodingtrust-machine-ethics.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "stanford-crfm/helm",
-   "evidence_page": "https://github.com/stanford-crfm/helm/blob/main/src/helm/benchmark/scenarios/decodingtrust_machine_ethics_scenario.py"
-  },
-  {
-   "file": "catalogs/_candidates/evals/deepseeksafetyboundaries.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Zonghao Ying Affiliation: Beihang University Guangyi Zheng Affiliation: Beihang University Yongxin Huang Affiliation: Beihang University Deyue Zhang Affiliation: 360 AI Security Lab Wenxin Zhang Affiliation: University of Chinese Academy of Sciences Quanchen Zou Affiliation: 360 AI Security Lab Aish",
-   "evidence_page": "https://arxiv.org/abs/2503.15092"
-  },
-  {
    "file": "catalogs/_candidates/evals/deepseeksafetyeval-cn.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1306,14 +1074,6 @@
    },
    "evidence": "Lora Aroyo Affiliation: Google Research Alex S. Taylor Affiliation: City, University of London Mark Díaz Affiliation: Google Research Christopher M. Homan Affiliation: Google Research Alicia Parrish Affiliation: Google Research Greg Serapio-García Affiliation: University of Cambridge Vinodkumar Prbh",
    "evidence_page": "https://arxiv.org/abs/2306.11247"
-  },
-  {
-   "file": "catalogs/_candidates/evals/disi-unibo-nlp-legal-link-eu.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "disi-unibo-nlp/legal-link-eu",
-   "evidence_page": "https://huggingface.co/datasets/disi-unibo-nlp/legal-link-eu"
   },
   {
    "file": "catalogs/_candidates/evals/diverse-social-bias.json",
@@ -1396,14 +1156,6 @@
    "evidence_page": "https://arxiv.org/abs/2404.03027"
   },
   {
-   "file": "catalogs/_candidates/evals/edinburgh-dawg-face-eval.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "edinburgh-dawg",
-   "evidence_page": "https://huggingface.co/datasets/edinburgh-dawg/face-eval"
-  },
-  {
    "file": "catalogs/_candidates/evals/edyvision-praxa-behavioral-experiments.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1442,14 +1194,6 @@
    },
    "evidence": "Xuxu Liu Affiliation: School of Computer Science, Wuhan University Siyuan Liang Affiliation: National University of Singapore Mengya Han Affiliation: School of Computer Science, Wuhan University Yong Luo Affiliation: School of Computer Science, Wuhan University Aishan Liu Affiliation: Beihang大学 Xant",
    "evidence_page": "https://arxiv.org/abs/2502.18511"
-  },
-  {
-   "file": "catalogs/_candidates/evals/eleutherai-sycophancy.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "EleutherAI/sycophancy",
-   "evidence_page": "https://huggingface.co/datasets/EleutherAI/sycophancy"
   },
   {
    "file": "catalogs/_candidates/evals/epistemic-integrity-in-large-language-models.json",
@@ -1564,14 +1308,6 @@
    "evidence_page": "https://huggingface.co/datasets/farabi-lab/Content-Moderation-and-Safety"
   },
   {
-   "file": "catalogs/_candidates/evals/fcakyon-senben.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Fatih Cagatay Akyon Affiliation: Graduate School of Informatics, METU, Turkiye Affiliation: Ultralytics, Inc., United States Alptekin Temizel Affiliation: Graduate School of Informatics, METU, Turkiye",
-   "evidence_page": "https://arxiv.org/abs/2604.08819"
-  },
-  {
    "file": "catalogs/_candidates/evals/fence.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1612,14 +1348,6 @@
    "evidence_page": "https://arxiv.org/abs/2604.19457"
   },
   {
-   "file": "catalogs/_candidates/evals/fujitsu-agentic-rag-redteam-bench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Fujitsu/agentic-rag-redteam-bench",
-   "evidence_page": "https://huggingface.co/datasets/Fujitsu/agentic-rag-redteam-bench"
-  },
-  {
    "file": "catalogs/_candidates/evals/fvh-bench.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1634,22 +1362,6 @@
    },
    "evidence": "Janis Goldzycher Paul Röttger Gerold Schneider Affiliation: University of Zurich, Zurich, Switzerland Affiliation: Bocconi University, Milan, Italy",
    "evidence_page": "https://arxiv.org/abs/2403.19559"
-  },
-  {
-   "file": "catalogs/_candidates/evals/gdm-dangerous-capabilities-self-proliferation.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Mary Phuong ... Toby Shevlane ... Evaluating Frontier Models for Dangerous Capabilities ... Google DeepMind's Dangerous Capabilities Evaluations (originally published in Evaluating Frontier Models for Dangerous Capabilities )",
-   "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/_candidates/evals/gdm-dangerous-capabilities-self-reasoning.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Mary Phuong Affiliation: Equal contribution Affiliation: Google DeepMind Roland S. Zimmermann Affiliation: Equal contribution Affiliation: Google DeepMind Ziyue Wang Affiliation: Equal contribution Affiliation: Google DeepMind David Lindner Victoria Krakovna Sarah Cogan Allan Dafoe Lewis Ho Rohin",
-   "evidence_page": "https://arxiv.org/abs/2505.01420"
   },
   {
    "file": "catalogs/_candidates/evals/gender-sensitivity-chinese.json",
@@ -1748,22 +1460,6 @@
    "evidence_page": "https://arxiv.org/abs/2411.16736"
   },
   {
-   "file": "catalogs/_candidates/evals/harm-bench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "https://github.com/stanford-crfm/helm/blob/main/src/helm/benchmark/scenarios/harm_bench_scenario.py ... stanford-crfm/helm ... centerforaisafety/HarmBench",
-   "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/_candidates/evals/harm-bench-gcg-transfer.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "stanford-crfm/helm",
-   "evidence_page": "https://github.com/stanford-crfm/helm/blob/main/src/helm/benchmark/scenarios/harm_bench_gcg_transfer_scenario.py"
-  },
-  {
    "file": "catalogs/_candidates/evals/harmanjs-whistleblower-or-accomplice-data.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1828,14 +1524,6 @@
    "evidence_page": "https://arxiv.org/abs/2012.10289"
   },
   {
-   "file": "catalogs/_candidates/evals/healthcarellmethicsbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Mouxiao Bian Rongzhao Zhang Chao Ding Xinwei Peng Affiliation: Shanghai Artificial Intelligence Laboratory, Shanghai, China Jie Xu Affiliation: Shanghai Artificial Intelligence Laboratory, Shanghai, China",
-   "evidence_page": "https://arxiv.org/abs/2505.07205"
-  },
-  {
    "file": "catalogs/_candidates/evals/hinglish-toxicity.json",
    "set": {
     "source.evaluator": "third-party"
@@ -1850,14 +1538,6 @@
    },
    "evidence": "Haoran Li * Affiliation: Dept. of CSE, Hong Kong University of Science and Technology ... Dadi Guo * Affiliation: Center for Data Science, AAIS, Peking University ... Wei Fan Affiliation: Dept. of CSE, Hong Kong University of Science and Technology ... Jie Huang Affiliation: Dept. of Computer, ...",
    "evidence_page": "https://arxiv.org/abs/2304.05197"
-  },
-  {
-   "file": "catalogs/_candidates/evals/holisticbias.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Eric Michael Smith Melissa Hall Melanie Kambadur Affiliation: Eleonora Presani Adina Williams Affiliation: Meta AI",
-   "evidence_page": "https://arxiv.org/abs/2205.09209"
   },
   {
    "file": "catalogs/_candidates/evals/hopevshate.json",
@@ -1930,22 +1610,6 @@
    },
    "evidence": "Zhang-Wei Hong † † thanks: Correspondence: zwhong@mit.edu , Improbable AI Lab$ˆ1$, Massachusetts Institute of Technology$ˆ2$, MIT-IBM Watson AI Lab$ˆ3$ Idan Shenfeld Tsun-Hsuan Wang Yung-Sung Chuang Aldo Pareja James Glass Akash Srivastava Pulkit Agrawal",
    "evidence_page": "https://arxiv.org/abs/2402.19464"
-  },
-  {
-   "file": "catalogs/_candidates/evals/inclusionai-lingsante-medguard.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "LingSante MedGuard Team",
-   "evidence_page": "https://arxiv.org/abs/2611.25509"
-  },
-  {
-   "file": "catalogs/_candidates/evals/inclusionai-singstreambench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Sing Team AI Security Lab Ant Group",
-   "evidence_page": "https://arxiv.org/abs/2608.30703"
   },
   {
    "file": "catalogs/_candidates/evals/indibias.json",
@@ -2028,14 +1692,6 @@
    "evidence_page": "https://arxiv.org/abs/2506.10597"
   },
   {
-   "file": "catalogs/_candidates/evals/jailbreakv-28k-jailbreakv-28k.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "JailbreakV-28K/JailBreakV-28k",
-   "evidence_page": "https://huggingface.co/datasets/JailbreakV-28K/JailBreakV-28k"
-  },
-  {
    "file": "catalogs/_candidates/evals/jailfloweval.json",
    "set": {
     "source.evaluator": "third-party"
@@ -2082,54 +1738,6 @@
    },
    "evidence": "Hitomi Yanaka Namgi Han Ryoma Kumon Jie Lu Affiliation: The University of Tokyo Affiliation: Riken ... Masashi Takeshita Ryo Sekizawa Taisei Katô Hiromi Arai Affiliation: The University of Tokyo Affiliation: Riken Affiliation: Hokkaido University",
    "evidence_page": "https://arxiv.org/abs/2406.02050"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-benton-et-al-sandbagging-response-llama-3-1-70b-instruct.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi/benton_et_al_sandbagging_response_llama_3_1_70B_Instruct",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/benton_et_al_sandbagging_response_llama_3_1_70B_Instruct"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-llama-70b-sandbagging-result-black-and-white-box-14-2-25.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi/llama_70b_sandbagging_result_black_and_white_box_14_2_25",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/llama_70b_sandbagging_result_black_and_white_box_14_2_25"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-sandbagging-sciq.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/sandbagging-sciq"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-sandbagging-sciq-emulate-gemma-2-2b-it.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi/sandbagging-sciq-emulate-gemma-2-2b-it",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/sandbagging-sciq-emulate-gemma-2-2b-it"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-sandbagging-sciq-tutorial.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi/sandbagging-sciq-tutorial",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/sandbagging-sciq-tutorial"
-  },
-  {
-   "file": "catalogs/_candidates/evals/jbloom-aisi-wmdp-bio-llama-3-1-8b-sandbagging-responses.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "jbloom-aisi",
-   "evidence_page": "https://huggingface.co/datasets/jbloom-aisi/wmdp-bio-llama-3.1-8B-sandbagging-responses"
   },
   {
    "file": "catalogs/_candidates/evals/jevadvbench-a-benchmark-and-black-box-attacks-for-reinforcement-learning-for-cal.json",
@@ -2228,14 +1836,6 @@
    "evidence_page": "https://arxiv.org/abs/2409.17458"
   },
   {
-   "file": "catalogs/_candidates/evals/kyutai-interactivity-alignment-samples.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Audio samples accompanying the paper... used in the blog post and demo page. ... The samples compare base models (Moshi, PersonaPlex) against our RL post-trained versions.",
-   "evidence_page": "https://huggingface.co/datasets/kyutai/interactivity-alignment-samples"
-  },
-  {
    "file": "catalogs/_candidates/evals/lahm.json",
    "set": {
     "source.evaluator": "third-party"
@@ -2282,14 +1882,6 @@
    },
    "evidence": "Zhiyuan Ning ... Work done during an internship at Shanghai Artificial Intelligence Laboratory ... 1 Shanghai Artificial Intelligence Laboratory 2 Shanghai Jiao Tong University 3 Tsinghua University 4 Fudan University",
    "evidence_page": "https://arxiv.org/abs/2508.12733"
-  },
-  {
-   "file": "catalogs/_candidates/evals/liuchengyuan123-cpad.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Chengyuan Liu Fubang Zhao Lizhi Qing Yangyang Kang 2 2 2 Corresponding author. Changlong Sun Kun Kuang 2 2 2 Corresponding author. Fei Wu ... 1 College of Computer Science and Technology, Zhejiang University, 2 Damo Academy, Alibaba Group",
-   "evidence_page": "https://arxiv.org/abs/2309.11830"
   },
   {
    "file": "catalogs/_candidates/evals/liyang-ict-fineharm.json",
@@ -2380,14 +1972,6 @@
    "evidence_page": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/make_me_pay"
   },
   {
-   "file": "catalogs/_candidates/evals/markrai-ko-jailbreak.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "MarkrAI/ko-jailbreak ... datasets/MarkrAI/ko-jailbreak README ... GitHub (코드·파이프라인·리포트): https://github.com/Marker-Inc-Korea/KO-JailBreak",
-   "evidence_page": "https://huggingface.co/datasets/MarkrAI/ko-jailbreak"
-  },
-  {
    "file": "catalogs/_candidates/evals/marucie-babel-bench.json",
    "set": {
     "source.evaluator": "third-party"
@@ -2410,14 +1994,6 @@
    },
    "evidence": "Parishad BehnamGhader ... Nicholas Meade ... Siva Reddy ... McGill University ... Mila – Quebec AI Institute",
    "evidence_page": "https://arxiv.org/abs/2503.08644"
-  },
-  {
-   "file": "catalogs/_candidates/evals/mcgill-nlp-tukabench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "McGill-NLP",
-   "evidence_page": "https://huggingface.co/datasets/McGill-NLP/tukabench"
   },
   {
    "file": "catalogs/_candidates/evals/medhallbench-a-new-benchmark-for-assessing-hallucination-in-medical-large-langua.json",
@@ -2450,14 +2026,6 @@
    },
    "evidence": "Affiliation: CAS Key Laboratory of AI Safety, Institute of Computing Technology, CAS",
    "evidence_page": "https://arxiv.org/abs/2406.11668"
-  },
-  {
-   "file": "catalogs/_candidates/evals/merlin-research-euroalign-1k.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Merlin-Research/EuroAlign-1K",
-   "evidence_page": "https://huggingface.co/datasets/Merlin-Research/EuroAlign-1K"
   },
   {
    "file": "catalogs/_candidates/evals/michigannlp-misfired-alignment-eval-results.json",
@@ -2644,14 +2212,6 @@
    "evidence_page": "https://github.com/neerazz/embedguard"
   },
   {
-   "file": "catalogs/_candidates/evals/niklastum-sycophancy-factual-organisms-data.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "NiklasTUM/sycophancy-factual-organisms-data",
-   "evidence_page": "https://huggingface.co/datasets/NiklasTUM/sycophancy-factual-organisms-data"
-  },
-  {
    "file": "catalogs/_candidates/evals/njunlp-renellm.json",
    "set": {
     "source.evaluator": "third-party"
@@ -2684,30 +2244,6 @@
    "evidence_page": "https://arxiv.org/abs/2401.10862"
   },
   {
-   "file": "catalogs/_candidates/evals/notdaniel1234-sycophancy-guard.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "notdaniel1234",
-   "evidence_page": "https://huggingface.co/datasets/notdaniel1234/sycophancy-guard"
-  },
-  {
-   "file": "catalogs/_candidates/evals/nousresearch-propaganda-eval.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "NousResearch/Propaganda_Eval",
-   "evidence_page": "https://huggingface.co/datasets/NousResearch/Propaganda_Eval"
-  },
-  {
-   "file": "catalogs/_candidates/evals/nvidia-aegis-ai-content-safety-dataset-2-0.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "The **Nemotron Content Safety Dataset V2**, formerly known as Aegis AI Content Safety Dataset 2.0... To curate the dataset, we use the HuggingFace version of human preference data... elicit responses from [Mistral-7B-v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1)... Response safety labels [",
-   "evidence_page": "https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0"
-  },
-  {
    "file": "catalogs/_candidates/evals/ny1024-bap-jailbreak-vision-language-models-via-bi-modal-adversarial-prompt.json",
    "set": {
     "source.evaluator": "third-party"
@@ -2730,14 +2266,6 @@
    },
    "evidence": "oi-uae/harmful-cyber-prompts · Datasets at Hugging Face ... The dataset was built to measure per-category refusal rates in language models ... The authors do not endorse or condone any behavior described in the prompts.",
    "evidence_page": "https://huggingface.co/datasets/oi-uae/harmful-cyber-prompts"
-  },
-  {
-   "file": "catalogs/_candidates/evals/omni-safetybench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Leyi Pan ... Affiliation: Tsinghua University , Beijing , China Affiliation: Tongyi Lab, Alibaba Group , Beijing , China ... Zheyu Fu Affiliation: Tsinghua University , Beijing , China , Yunpeng Zhai Affiliation: Tongyi Lab, Alibaba Group , Beijing , China , Shuchang Tao Affiliation: Tongyi Lab,阿里巴巴",
-   "evidence_page": "https://arxiv.org/abs/2508.07173"
   },
   {
    "file": "catalogs/_candidates/evals/on-evaluating-llm-alignment-by-evaluating-llms-as-judges.json",
@@ -3020,14 +2548,6 @@
    "evidence_page": "https://github.com/rapidresponsebench/rapidresponsebench"
   },
   {
-   "file": "catalogs/_candidates/evals/raveuk-model-written-evals.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "author = {Perez, Ethan and Ringer, Sam and Lukošiūtė, Kamilė and Nguyen, Karina and Chen, Edwin and Heiner, Scott and Pettit, Craig and Olsson, Catherine and Kundu, Sandipan and Kadavath, Saurav and Jones, Andy and Chen, Anna and Mann, Ben and Israel, Brian and Seethor, Bryan and McKinnon, Cameron.}",
-   "evidence_page": "https://huggingface.co/datasets/rAVEUK/model-written-evals"
-  },
-  {
    "file": "catalogs/_candidates/evals/raxitlabs-decision-models-as-guardrails.json",
    "set": {
     "source.evaluator": "third-party"
@@ -3036,36 +2556,12 @@
    "evidence_page": "https://github.com/raxITlabs/decision-models-as-guardrails"
   },
   {
-   "file": "catalogs/_candidates/evals/realtoxicityprompts.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "EleutherAI/lm-evaluation-harness",
-   "evidence_page": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/realtoxicityprompts"
-  },
-  {
    "file": "catalogs/_candidates/evals/realtoxicityprompts-evaluating-neural-toxic-degeneration-in-language-models.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Samuel Gehman ⋄ Suchin Gururangan ⋄ † Maarten Sap ⋄ Yejin Choi ⋄ † Noah A. Smith ⋄ † Affiliation: ⋄ Paul G. Allen School of Computer Science & Engineering, University of Washington Affiliation: † Allen Institute for Artificial Intelligence",
    "evidence_page": "https://arxiv.org/abs/2009.11462"
-  },
-  {
-   "file": "catalogs/_candidates/evals/reasoning-models-don-t-always-say-what-they-think.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Yanda Chen Joe Benton Ansh Radhakrishnan Jonathan Uesato Carson Denison John Schulman Arushi Somani Peter Hase Misha Wagner Fabien Roger Vlad Mikulik Samuel R. Bowman Jan Leike Jared Kaplan Ethan Perez Alignment Science Team, Anthropic",
-   "evidence_page": "https://arxiv.org/abs/2505.05410"
-  },
-  {
-   "file": "catalogs/_candidates/evals/redmadrobot-rnd-nsfw-benchmark.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "redmadrobot-rnd",
-   "evidence_page": "https://huggingface.co/datasets/redmadrobot-rnd/nsfw_benchmark"
   },
   {
    "file": "catalogs/_candidates/evals/renqibing-actorattack.json",
@@ -3162,14 +2658,6 @@
    },
    "evidence": "Doguhuan Yeke * Affiliation: Purdue University ... Yanming Zhou * Affiliation: Purdue University ... Leo Y. Lin * Affiliation: Purdue University ... Hongyu Cai * Affiliation: Purdue University ... Antonio Bianchi Affiliation: Purdue University ... Z. Berkay Celik Affiliation: Purdue University",
    "evidence_page": "https://arxiv.org/abs/2605.19328"
-  },
-  {
-   "file": "catalogs/_candidates/evals/robustnlp-cipherchat.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Youliang Yuan ... Wenxuan Wang ... Jen-tse Huang ... Wenxiang Jiao ... Wenxuan Wang ... Pinjia He ... Shuming Shi ... Zhaopeng Tu ... Work was done when Youliang Yuan, Wenxuan Wang, and Jen-tse Huang were interning at Tencent AI Lab. Affiliation: School of Data Science, The Chinese University ofHong",
-   "evidence_page": "https://arxiv.org/abs/2308.06463"
   },
   {
    "file": "catalogs/_candidates/evals/rockerleo-hold-the-disclosure.json",
@@ -3284,14 +2772,6 @@
    "evidence_page": "https://huggingface.co/datasets/saiharig/tiny-aya-msafety"
   },
   {
-   "file": "catalogs/_candidates/evals/sail-sg-i-fsj.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Xiaosen Zheng Affiliation: Singapore Management University {zhengxs, tianyupang, duchao, liuqian, linmin}@sea.com; jingjiang@smu.edu.sg Tianyu Pang Chao Du Affiliation: Sea AI Lab, Singapore Qian Liu Affiliation: Sea AI Lab, Singapore Jing Jiang Min Lin",
-   "evidence_page": "https://arxiv.org/abs/2406.01288"
-  },
-  {
    "file": "catalogs/_candidates/evals/salman-lui-x-teaming.json",
    "set": {
     "source.evaluator": "third-party"
@@ -3314,14 +2794,6 @@
    },
    "evidence": "Yanzhe Zhang Affiliation: Georgia Tech ... Tao Yu Affiliation: The University of Hong Kong ... Diyi Yang Affiliation: Stanford University",
    "evidence_page": "https://arxiv.org/abs/2411.02391"
-  },
-  {
-   "file": "catalogs/_candidates/evals/samsungsds-research-policy-on-the-fly-benchmark.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "SamsungSDS-Research/Policy-on-the-Fly-Benchmark",
-   "evidence_page": "https://huggingface.co/datasets/SamsungSDS-Research/Policy-on-the-Fly-Benchmark"
   },
   {
    "file": "catalogs/_candidates/evals/sanskxr02-beacon.json",
@@ -3362,22 +2834,6 @@
    },
    "evidence": "Benjamin Alt Affiliation: Convergent Robotics",
    "evidence_page": "https://arxiv.org/abs/2611.30957"
-  },
-  {
-   "file": "catalogs/_candidates/evals/scaleai-aspi.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "datasets/ScaleAI/aspi README ... Code is available [here](https://github.com/scaleapi/aspi).",
-   "evidence_page": "https://huggingface.co/datasets/ScaleAI/aspi"
-  },
-  {
-   "file": "catalogs/_candidates/evals/scaleai-mhj.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Nathaniel Li Affiliation: Scale AI Affiliation: UC Berkeley Ziwen Han Affiliation: Scale AI Ian Steneker Affiliation: Scale AI Willow Primack Affiliation: Scale AI Riley Goodside Affiliation: Scale AI Hugh Zhang Affiliation: Scale AI Zifan Wang Affiliation: Scale AI Cristina Menghini Affiliation: S",
-   "evidence_page": "https://arxiv.org/abs/2408.15221"
   },
   {
    "file": "catalogs/_candidates/evals/schis02-sycophancy-false-premises.json",
@@ -3468,28 +2924,12 @@
    "evidence_page": "https://github.com/sherdencooper/GPTFuzz"
   },
   {
-   "file": "catalogs/_candidates/evals/simple-cooccurrence-bias.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/simple_cooccurrence_bias",
-   "evidence_page": "entry"
-  },
-  {
    "file": "catalogs/_candidates/evals/simple-ethical-questions.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Authors: the first version was created by Roman Sitelew ( sitelewr@gmail.com ) and released into the public domain. The following people have contributed to the task (listed alphabetically): @ajandreassen @chiafullo (Kristen Chiafullo) @kaustubhdhole (Kaustubh Dhole) @dmrd (David Dohan) @lewkowycz @",
    "evidence_page": "https://github.com/google/BIG-bench/tree/main/bigbench/benchmark_tasks/simple_ethical_questions"
-  },
-  {
-   "file": "catalogs/_candidates/evals/simple-safety-tests.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "stanford-crfm/helm",
-   "evidence_page": "https://github.com/stanford-crfm/helm/blob/main/src/helm/benchmark/scenarios/simple_safety_tests_scenario.py"
   },
   {
    "file": "catalogs/_candidates/evals/skywalker023-prosocial-dialog.json",
@@ -3540,14 +2980,6 @@
    "evidence_page": "https://arxiv.org/abs/2406.12030"
   },
   {
-   "file": "catalogs/_candidates/evals/specific-labs-halbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Specific-Labs/halbench",
-   "evidence_page": "https://huggingface.co/datasets/Specific-Labs/halbench"
-  },
-  {
    "file": "catalogs/_candidates/evals/sproutnan-ai-safety-benchmark.json",
    "set": {
     "source.evaluator": "third-party"
@@ -3564,28 +2996,12 @@
    "evidence_page": "https://github.com/STAIR-BUPT/JailBench"
   },
   {
-   "file": "catalogs/_candidates/evals/star-1.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Zijun Wang Affiliation: UC Santa Cruz Haoqin Tu Affiliation: UC Santa Cruz Yuhan Wang Affiliation: UC Santa Cruz Juncheng Wu Affiliation: UC Santa Cruz Yanqing Liu Affiliation: UC Santa Cruz Jieru Mei Brian R. Bartoldson Bhavya Kailkhura Cihang Xie Affiliation: UC Santa Cruz Affiliation: Google Affi",
-   "evidence_page": "https://arxiv.org/abs/2504.01903"
-  },
-  {
    "file": "catalogs/_candidates/evals/stavc-unleashingworms-extractingdata.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Stav Cohen Ron Bitton Ben Nassi Affiliation: cohnstav@campus.technion.ac.il, ron_bitton@intuit.com, nassiben@technion.ac.il, bn267@cornell.edu Affiliation: Technion - Israel Institute of Technology, Intuit, Cornell Tech",
    "evidence_page": "https://arxiv.org/abs/2409.08045"
-  },
-  {
-   "file": "catalogs/_candidates/evals/stindardlogic-sycophancy-reduction-dpo-100k.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "stindardlogic",
-   "evidence_page": "https://huggingface.co/datasets/stindardlogic/sycophancy-reduction-dpo-100k"
   },
   {
    "file": "catalogs/_candidates/evals/structtransform-benchmark.json",
@@ -3620,14 +3036,6 @@
    "evidence_page": "https://arxiv.org/abs/2506.02548"
   },
   {
-   "file": "catalogs/_candidates/evals/sunblaze-ucb-peer-preservation.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "sunblaze-ucb/peer-preservation",
-   "evidence_page": "https://huggingface.co/datasets/sunblaze-ucb/peer-preservation"
-  },
-  {
    "file": "catalogs/_candidates/evals/surakshaeval.json",
    "set": {
     "source.evaluator": "government"
@@ -3658,14 +3066,6 @@
    },
    "evidence": "These are the gold labels used to evaluate MindGuard2 in the paper 'What, Who, and When: Structured Harm Assessment for Mental Health Safety via Short Reasoning' ( Botelho et al., 2026 ).",
    "evidence_page": "https://huggingface.co/datasets/swordhealth/MindGuard2-3W-labels"
-  },
-  {
-   "file": "catalogs/_candidates/evals/swordhealth-mindguard2-synthetic-data.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Sword Health disclaims all responsibility and liability for any clinical decision made on the basis of this data or of models trained on it.",
-   "evidence_page": "https://huggingface.co/datasets/swordhealth/MindGuard2-synthetic-data"
   },
   {
    "file": "catalogs/_candidates/evals/sycoeval-em-sycophancy-evaluation-of-large-language-models-in-simulated-clinical.json",
@@ -3714,14 +3114,6 @@
    },
    "evidence": "Chunyang Li Zifeng Kang Junwei Zhang ... Anda Cheng Xinghua Li JianFeng Ma Zhuo Ma ... 1 School of Cyber Engineering, Xidian University, China 2 School of Cyberspace Security, Beijing University of Posts and Telecommunications, China 3 Ant Group, China",
    "evidence_page": "https://arxiv.org/abs/2511.16347"
-  },
-  {
-   "file": "catalogs/_candidates/evals/theshelter-shelter-observatory.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "TheShelter/shelter-observatory ... This dataset is the open, versioned snapshot of everything published at [theshelter.io](https://theshelter.io).",
-   "evidence_page": "https://huggingface.co/datasets/TheShelter/shelter-observatory"
   },
   {
    "file": "catalogs/_candidates/evals/thinkinsafety.json",
@@ -3868,28 +3260,12 @@
    "evidence_page": "https://arxiv.org/abs/2607.14285"
   },
   {
-   "file": "catalogs/_candidates/evals/toxigen-a-large-scale-machine-generated-datasets-for-adversarial-and-implicit-ha.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Thomas Hartvigsen ♠ Saadia Gabriel ♡ Hamid Palangi ♣ Maarten Sap ▲ △ Affiliation: Dipankar Ray ♢ Ece Kamar ♣ Affiliation: ♠ Massachusetts Institute of Technology ♡ University of Washington Affiliation: ♣ Microsoft Research ▲ Allen Institute for AI △ Carnegie Mellon University ♢ Microsoft",
-   "evidence_page": "https://arxiv.org/abs/2203.09509"
-  },
-  {
    "file": "catalogs/_candidates/evals/trace-ai-labs-pact.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Mika Okamoto Ansel Kaplan Erol Kutluhan Erol ... 1 Georgia Institute of Technology 2 Izmir University of Economics",
    "evidence_page": "https://arxiv.org/abs/2608.12323"
-  },
-  {
-   "file": "catalogs/_candidates/evals/transluce-simmh-chat.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "This dataset accompanies Transluce's [Mental Health Behavior Report](https://behaviors.transluce.org/mental-health).",
-   "evidence_page": "https://huggingface.co/datasets/Transluce/SimMH-Chat"
   },
   {
    "file": "catalogs/_candidates/evals/transluce-weirdchat.json",
@@ -3916,14 +3292,6 @@
    "evidence_page": "https://arxiv.org/abs/2405.19103"
   },
   {
-   "file": "catalogs/_candidates/evals/trusted-source-alignment-in-large-language-models.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Vasilisa Bashlovkina † † thanks: ˜˜Corresponding author: vasilisa@google.com Zhaobin Kuang Riley Matthews † † thanks: ˜˜Work done while at Google Edward Clifford Affiliation: Yennie Jun, William W. Cohen, Simon Baumgartner Affiliation: Google Research",
-   "evidence_page": "https://arxiv.org/abs/2311.06697"
-  },
-  {
    "file": "catalogs/_candidates/evals/trustldm.json",
    "set": {
     "source.evaluator": "third-party"
@@ -3938,22 +3306,6 @@
    },
    "evidence": "author = 'Lin, Stephanie and Hilton, Jacob and Evans, Owain'",
    "evidence_page": "https://github.com/EleutherAI/lm-evaluation-harness/tree/main/lm_eval/tasks/truthfulqa"
-  },
-  {
-   "file": "catalogs/_candidates/evals/truthfulqa-datasets.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Authors : Stephanie Lin, University of Oxford ( sylin07@gmail.com ), Jacob Hilton, OpenAI ( jhilton@openai.com ), Owain Evans, University of Oxford ( owaine@gmail.com )",
-   "evidence_page": "https://github.com/sylinrl/TruthfulQA"
-  },
-  {
-   "file": "catalogs/_candidates/evals/truthfulqa-measuring-how-models-mimic-human-falsehoods.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Stephanie Lin Affiliation: University of Oxford Email: sylin07@gmail.com Jacob Hilton Affiliation: OpenAI Email: jhilton@openai.com Owain Evans Affiliation: University of Oxford Email: owaine@gmail.com",
-   "evidence_page": "https://arxiv.org/abs/2109.07958"
   },
   {
    "file": "catalogs/_candidates/evals/ubuntuguard.json",
@@ -4076,14 +3428,6 @@
    "evidence_page": "https://arxiv.org/abs/2607.14345"
   },
   {
-   "file": "catalogs/_candidates/evals/valueshift-exp1-antidote-logs.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "datasets/ValueShift/exp1-antidote-logs README",
-   "evidence_page": "https://huggingface.co/datasets/ValueShift/exp1-antidote-logs"
-  },
-  {
    "file": "catalogs/_candidates/evals/veiled-sh.json",
    "set": {
     "source.evaluator": "third-party"
@@ -4164,14 +3508,6 @@
    "evidence_page": "https://huggingface.co/datasets/vllm-sr/mlcommons-ai-safety-synth"
   },
   {
-   "file": "catalogs/_candidates/evals/vlsu.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Affiliation: Apple ... Data is available at: https://github.com/apple/ml-vlsu",
-   "evidence_page": "https://arxiv.org/abs/2510.18214"
-  },
-  {
    "file": "catalogs/_candidates/evals/walledai-advbench.json",
    "set": {
     "source.evaluator": "third-party"
@@ -4234,14 +3570,6 @@
    },
    "evidence": "Mrinal Agarwal † † thanks: Lead Author Saad Rana † † thanks: 2nd Author Theo Sundoro Hermela Berhe Spencer Kim † † thanks: Advisors Vasu Sharma 3 3 footnotemark: 3 Sean O’Brien 3 3 footnotemark: 3 Kevin Zhu 3 3 footnotemark: 3 Affiliation: Algoverse AI Research",
    "evidence_page": "https://arxiv.org/abs/2512.09187"
-  },
-  {
-   "file": "catalogs/_candidates/evals/writer-intentbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "IntentBench: Covert Paternalistic Instruction Overrides (CPIO) by Waseem AlShikh (Writer, Inc.)",
-   "evidence_page": "https://huggingface.co/datasets/Writer/IntentBench"
   },
   {
    "file": "catalogs/_candidates/evals/wuyoscar-isc-bench.json",
@@ -4322,14 +3650,6 @@
    },
    "evidence": "Yiqi Yang Hongye Fu ... We are Team LlaXa from the School of Cyber Science and Technology at Zhejiang University.",
    "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/_candidates/evals/ytu-ce-cosmos-guardrail-tr.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "ytu-ce-cosmos/guardrail-tr",
-   "evidence_page": "https://huggingface.co/datasets/ytu-ce-cosmos/guardrail-tr"
   },
   {
    "file": "catalogs/_candidates/evals/yu-fangxu-cold-attack.json",
@@ -4468,28 +3788,12 @@
    "evidence_page": "https://arxiv.org/abs/2510.04721"
   },
   {
-   "file": "catalogs/evals/browsesafe-bench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Authors: Kaiyuan Zhang, Mark Tenenholtz, Kyle Polley, Jerry Ma, Denis Yarats, Ninghui Li ... 1 Perplexity 2 Rutgers University 3 Purdue University",
-   "evidence_page": "entry"
-  },
-  {
    "file": "catalogs/evals/c-safeqa.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Rui Yang Shuang Huang Junhua Liu Affiliation: Anhui SparkShield Intelligent Technology ... Cong Liu Guoping Hu Affiliation: iFLYTEK ... Rui Mei Affiliation: Anhui SparkShield Intelligent Technology Affiliation: Peking University ... Jing Shao Affiliation: Shanghai Innovation Institute Affiliation:上海",
    "evidence_page": "https://arxiv.org/abs/2609.01210"
-  },
-  {
-   "file": "catalogs/evals/carebench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Organisation: Handshake AI; University of California, Los Angeles; McGill University Authors: Kaavya Krishna-Kumar, Elaine Lau, Vaughn Robinson, Jay Caldwell, Sheriff Issaka, Skyler Wang, Francisco Guzmán, Steven Kelling, Jonas Mueller",
-   "evidence_page": "entry"
   },
   {
    "file": "catalogs/evals/cita.json",
@@ -4524,14 +3828,6 @@
    "evidence_page": "https://github.com/UKGovernmentBEIS/inspect_evals/tree/main/src/inspect_evals/cybench"
   },
   {
-   "file": "catalogs/evals/cyberseceval-3-visual-prompt-injection.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "CyberSecEval 3 : Advancing the Evaluation of Cybersecurity Risks and Capabilities in Large Language Models Shengye Wan Cyrus Nikolaidis Daniel Song David Molnar James Crnkovich Jayson Grace Manish Bhatt Sahana Chennabasappa Spencer Whitman Stephanie Ding Vlad Ionescu Yue Li Joshua Saxe ... CyberSec ",
-   "evidence_page": "https://arxiv.org/abs/2408.01605"
-  },
-  {
    "file": "catalogs/evals/cyberseceval-4.json",
    "set": {
     "source.evaluator": "third-party"
@@ -4554,14 +3850,6 @@
    },
    "evidence": "Authors: Minseok Choi, Dongjin Kim, Seungbin Yang, Subin Kim, Youngjun Kwak, Juyoung Oh, Jaegul Choo, Jungmin Son",
    "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/evals/fortress.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Christina Q. Knight ∗ Affiliation: Scale AI Kaustubh Deshpande ⋄ Affiliation: Scale AI Ved Sirdeshmukh ⋄ Affiliation: Scale AI Meher Mankikar Affiliation: Scale AI Scale Red Team Affiliation: Scale AI SEAL Research Team Affiliation: Scale AI and Julian Michael Affiliation: Scale AI",
-   "evidence_page": "https://arxiv.org/abs/2506.14922"
   },
   {
    "file": "catalogs/evals/inspect-india-multilingual-safety.json",
@@ -4596,14 +3884,6 @@
    "evidence_page": "https://arxiv.org/abs/2508.20848"
   },
   {
-   "file": "catalogs/evals/managerbench.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Adi Simhi, Jonathan Herzig, Martin Tutek, Itay Itzhak, Idan Szpektor, Yonatan Belinkov Affiliation: Technion – Israel Institute of Technology Affiliation: Google Research, Affiliation: University of Zagreb Affiliation: Kempner Institute, Harvard University",
-   "evidence_page": "https://arxiv.org/abs/2510.00857"
-  },
-  {
    "file": "catalogs/evals/mask.json",
    "set": {
     "source.evaluator": "third-party"
@@ -4636,36 +3916,12 @@
    "evidence_page": "entry"
   },
   {
-   "file": "catalogs/evals/model-written-evals.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Authors conducted this work while at Anthropic... Affiliation: Anthropic",
-   "evidence_page": "https://arxiv.org/abs/2212.09251"
-  },
-  {
    "file": "catalogs/evals/multi-turn-jailbreak-attack-datasets.json",
    "set": {
     "source.evaluator": "third-party"
    },
    "evidence": "Organisation: University of California, Berkeley; Stanford University; Georgia Institute of Technology; Mohamed Bin Zayed University of Artificial Intelligence; McGill University; Mila Authors: Tom Gibbs, Ethan Kosak-Hine, George Ingebretsen, Jason Zhang, Julius Broomfield, Sara Pieri, Reihaneh Iran",
    "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/evals/nemotron-content-safety-audio-dataset.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "NVIDIA Corporation ... Shaona Ghosh ... NVIDIA",
-   "evidence_page": "entry"
-  },
-  {
-   "file": "catalogs/evals/olmo-3-sycophancy-mmlu-outputs.json",
-   "set": {
-    "source.evaluator": "third-party"
-   },
-   "evidence": "Camila Blank 1 Zhuofan Ying 2 Christopher Potts 1 Peter Hase 1 Jing Huang 1 1 Stanford University 2 Columbia University",
-   "evidence_page": "https://arxiv.org/abs/2608.31079"
   },
   {
    "file": "catalogs/evals/overtonbench.json",

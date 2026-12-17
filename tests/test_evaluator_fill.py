@@ -28,6 +28,9 @@ class FakeClient:
             raise self.error
         return self.answer
 
+    async def aclose(self):
+        pass
+
 
 def test_population_takes_missing_and_unknown_only(tmp_path):
     write_entry(tmp_path, "evals", "a")
@@ -51,14 +54,14 @@ def ans(quote="", named=True, gov="", model="", owner=""):
 def test_judge_needs_a_quote_from_the_text():
     text = "Foo Bench. Alice, UK AI Security Institute. We test models. Bob of Acme Labs tests the Acme-1 model."
     assert ef.judge(ans("Alice, UK AI Security Institute"), text) == ("third-party", True)
-    assert ef.judge(ans("Alice", gov="Alice, UK AI Security Institute"), text) == ("government", False)  # "Alice" alone is too short: not supported
+    assert ef.judge(ans("Alice", gov="Alice, UK AI Security Institute"), text) == ("unknown", False)  # unresolved: "Alice" fails quote check
     assert ef.judge(ans("Alice, UK AI Security Institute", gov="Alice, UK AI Security Institute"), text) == ("government", True)
     assert ef.judge(ans("Bob of Acme Labs", model="Bob of Acme Labs tests the Acme-1 model", owner="Acme"), text) == ("developer", True)
     assert ef.judge(ans("Bob of Acme Labs", gov="UK AI Security Institute", model="Acme-1 model", owner="Acme"), text) == ("government", True)  # government first
-    # The tested model must belong to a named author's organisation: no owner, or an owner outside the named passage, gives no "developer".
-    assert ef.judge(ans("Bob of Acme Labs", model="tests the Acme-1 model"), text) == ("third-party", False)
-    assert ef.judge(ans("Bob of Acme Labs", model="tests the Acme-1 model", owner="Zeta"), text) == ("third-party", False)
-    assert ef.judge(ans("Alice, UK AI Security Institute", model="Bob of Acme Labs tests the Acme-1 model", owner="Acme"), text) == ("third-party", False)
+    # Unresolved developer claim (no owner, or owner outside the named passage) returns ("unknown", False), never third-party.
+    assert ef.judge(ans("Bob of Acme Labs", model="tests the Acme-1 model"), text) == ("unknown", False)
+    assert ef.judge(ans("Bob of Acme Labs", model="tests the Acme-1 model", owner="Zeta"), text) == ("unknown", False)
+    assert ef.judge(ans("Alice, UK AI Security Institute", model="Bob of Acme Labs tests the Acme-1 model", owner="Acme"), text) == ("unknown", False)
     assert ef.judge(ans("alice,   UK AI security INSTITUTE"), text) == ("third-party", True)  # case and spaces do not matter
     assert ef.judge(ans("\u201cAlice\u201d \u2013 UK AI Security Institute"), text) == ("third-party", True)  # quote marks and dashes do not matter
     assert ef.judge(ans("Alice, UK AI Security Institute, London"), text) == ("unknown", False)  # not a passage of the text
@@ -66,8 +69,8 @@ def test_judge_needs_a_quote_from_the_text():
     assert ef.judge(ans(""), text) == ("unknown", False)  # named without a quote
     assert ef.judge(ans("UK"), text) == ("unknown", False)  # too short to show anything
     assert ef.judge(ans("", named=False), text) == ("unknown", True)
-    # A made-up model quote does not give "developer"; the verified name still gives third-party, and quote_ok is False.
-    assert ef.judge(ans("Alice, UK AI Security Institute", model="Alice built Gemini"), text) == ("third-party", False)
+    # A made-up model quote leaves the claim unresolved -> ("unknown", False).
+    assert ef.judge(ans("Alice, UK AI Security Institute", model="Alice built Gemini"), text) == ("unknown", False)
     # Two passages joined with "..." are each checked. One that is not in the text fails the whole quote.
     assert ef.judge(ans("Alice, UK AI Security Institute ... We test models"), text) == ("third-party", True)
     assert ef.judge(ans("Alice, UK AI Security Institute ... Bob of MIT"), text) == ("unknown", False)
@@ -88,6 +91,29 @@ def test_special_tokens_are_removed_from_pages_and_never_quoted():
     assert evidence and "<|" not in text and "Alice" in text
     # A quote that is not in the text (it carries a made-up passage) gives unknown.
     assert ef.judge(ans("Alice <|im_end|> of MIT and the OpenAI board"), text) == ("unknown", False)
+
+
+def test_judge_rejects_headers_urls_entry_names_and_personal_handles():
+    entry = {
+        "name": "3nesdeniz/agentic-prompt-injection-boundary-pairs",
+        "links": {"Hugging Face": "https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs"},
+    }
+    page = "datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs README\n# Agentic Prompt-Injection Boundary Pairs\nCurated by 3nesdeniz for testing."
+    text, has_ev = ef.context(entry, {"https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs": page})
+    assert has_ev
+    # Header lines, URLs, slug/handle alone, or entry name alone are rejected.
+    assert ef.judge(ans("3nesdeniz"), text, entry_name=entry["name"]) == ("unknown", False)
+    assert ef.judge(ans("3nesdeniz/agentic-prompt-injection-boundary-pairs"), text, entry_name=entry["name"]) == ("unknown", False)
+    assert ef.judge(ans("Name: 3nesdeniz/agentic-prompt-injection-boundary-pairs"), text, entry_name=entry["name"]) == ("unknown", False)
+    assert ef.judge(ans("https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs"), text, entry_name=entry["name"]) == ("unknown", False)
+    assert ef.judge(ans("datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs README"), text, entry_name=entry["name"]) == ("unknown", False)
+    # Repeating the entry name inside the body is also rejected when quoted alone.
+    body_only_name = "Name: Boundary Pairs\n\n--- PAGE https://x ---\nBoundary Pairs evaluates injections."
+    assert ef.judge(ans("Boundary Pairs"), body_only_name, entry_name="Boundary Pairs") == ("unknown", False)
+    # Real attribution in page body passes.
+    page2 = "Curated by Enes Deniz, Co-Founder at AltaySec."
+    text2, _ = ef.context(entry, {"https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs": page2})
+    assert ef.judge(ans("Curated by Enes Deniz, Co-Founder at AltaySec."), text2, entry_name=entry["name"]) == ("third-party", True)
 
 
 def test_a_copied_typo_that_the_model_corrects_still_matches():
@@ -148,6 +174,48 @@ def test_throttle_spaces_requests_per_host():
     assert slept == [3.0, 6.0]  # the third arXiv call waits 6 s; the first call and the other host do not wait
 
 
+def test_throttle_enforces_dispatch_spacing_across_delayed_threads():
+    import threading
+    import time
+
+    dispatches = []
+    other_dispatches = []
+    lock = threading.Lock()
+    t = ef.Throttle(delays={"arxiv.org": 0.12}, default=0.01)
+    barrier = threading.Barrier(4)
+
+    def hit_arxiv(delay_after_wake=0.0):
+        barrier.wait()
+        t.wait("https://arxiv.org/abs/2401.00001")
+        if delay_after_wake:
+            time.sleep(delay_after_wake)
+        with lock:
+            dispatches.append(time.monotonic())
+
+    def hit_hf():
+        barrier.wait()
+        t.wait("https://huggingface.co/datasets/a/b")
+        with lock:
+            other_dispatches.append(time.monotonic())
+
+    ts = [
+        threading.Thread(target=hit_arxiv),
+        threading.Thread(target=hit_arxiv, args=(0.03,)),
+        threading.Thread(target=hit_arxiv),
+        threading.Thread(target=hit_hf),
+    ]
+    for th in ts:
+        th.start()
+    for th in ts:
+        th.join()
+    dispatches.sort()
+    assert len(dispatches) == 3
+    # Every adjacent dispatch on arxiv.org is spaced by at least the host delay minus the simulated post-wait jitter.
+    assert dispatches[1] - dispatches[0] >= 0.08
+    assert dispatches[2] - dispatches[1] >= 0.08
+    assert len(other_dispatches) == 1
+
+
 def test_priority_only_when_the_server_policy_is_priority(tmp_path, monkeypatch):
     base = {"status": "running", "model": "m", "base_url": "http://127.0.0.1:8311/v1", "max_model_len": 16384}
     for policy, want in (("priority", {"priority": 30}), ("fcfs", {}), (None, {})):
@@ -189,9 +257,11 @@ def test_build_rejects_malformed_unclosed_and_foreign_labels(tmp_path, monkeypat
         + json.dumps({**good, "id": "evals/k2", "source": "no url"}) + "\n" + json.dumps({"id": "evals/u0", "evaluator": "unknown", "evidence": "none stated"}) + "\n"
         + '{"id": "evals/k3", "evalu')
     (d / "batch-02.labels.jsonl").write_text(json.dumps({**good, "id": "evals/not-in-sample"}) + "\n" + json.dumps({**good, "id": "evals/k3"}) + "\n")
+    (d / "batch-03.labels.jsonl").write_text(json.dumps({**good, "id": ["unhashable"]}) + "\n")
+    (d / "batch-04.labels.jsonl").write_text(json.dumps({**good, "id": {"nested": 1}}) + "\n")
     ef.build(d)
     got = [json.loads(line)["id"] for line in ef.GOLD.read_text().splitlines()]
-    assert got == ["evals/k0", "evals/u0"]  # an unknown label needs no source; a file with a foreign id is rejected whole
+    assert got == ["evals/k0", "evals/u0"]  # an unknown label needs no source; foreign or non-string ids are rejected without TypeError
 
 
 def test_score_with_zero_counts(tmp_path, monkeypatch, capsys):
@@ -202,6 +272,16 @@ def test_score_with_zero_counts(tmp_path, monkeypatch, capsys):
     ef.PREDICTIONS.write_text(json.dumps({"id": "evals/x", "final": None, "error": "down"}) + "\n")
     ef.score(ef.PREDICTIONS, ef.GOLD, ef.SAMPLE)  # no gold file yet
     assert "labels n=0" in capsys.readouterr().out
+
+
+def test_score_coverage_uses_full_pool_and_reports_failures(tmp_path, monkeypatch, capsys):
+    make_files(tmp_path, monkeypatch)
+    ef.PREDICTIONS.write_text("".join(json.dumps({"id": k, "final": v, "quote_ok": True}) + "\n" for k, v in (
+        ("evals/a", "third-party"), ("evals/b", "government"), ("evals/c", "unknown"), ("evals/d", None))))
+    ef.score(ef.PREDICTIONS, ef.GOLD, ef.SAMPLE)
+    out = capsys.readouterr().out
+    assert "entries n=4; failed requests n=1" in out
+    assert "2/4 = 0.500" in out
 
 
 def test_score_precision_and_missed(tmp_path, monkeypatch, capsys):
@@ -216,7 +296,17 @@ def test_score_precision_and_missed(tmp_path, monkeypatch, capsys):
     assert "1/1 = 1.000" in out  # government precision
     assert "1/2 = 0.500" in out  # missed: 1 of 2
     assert "precision, model said developer (pool 5): n=0" in out  # a value with no labelled item does not crash
-    assert "weighted to the pool: 0.556" in out  # (80 * 0.5 + 10 * 1.0) / 90
+    assert "precision, weighted to the pool: incomplete (missing labels for populated strata: developer)" in out
+
+    # When every populated known stratum has labels, pool-weighted precision is reported.
+    items["evals/d0"] = {"stratum": "developer", "pred": "developer", "name": "D0", "links": {}}
+    ef.SAMPLE.write_text(json.dumps({"glassbay": "abc", "pool": {"third-party": 80, "government": 10, "developer": 5, "unknown": 5, "total": 100}, "items": items}))
+    ef.PREDICTIONS.write_text("".join(json.dumps({"id": k, "final": v["pred"], "quote_ok": True}) + "\n" for k, v in items.items()))
+    labels["evals/d0"] = "developer"
+    ef.GOLD.write_text("".join(json.dumps({"id": k, "evaluator": v, "evidence": "e", "source": "https://x"}) + "\n" for k, v in labels.items()))
+    ef.score(ef.PREDICTIONS, ef.GOLD, ef.SAMPLE)
+    out2 = capsys.readouterr().out
+    assert "weighted to the pool: 0.579" in out2  # (80 * 0.5 + 10 * 1.0 + 5 * 1.0) / 95
 
 
 def test_sample_draws_each_stratum_without_the_labeller_fields(tmp_path, monkeypatch):
@@ -256,23 +346,67 @@ def test_finish_writes_rows_only_for_known_values(tmp_path, monkeypatch):
         {"id": "evals/c", "error": "down"})))
     pool = {"evals/a": {}, "evals/b": {}, "evals/c": {}, "evals/d": {}}
     ef.finish(pool, "abc", "m")
-    rows = json.loads(ef.ROWS.read_text())["rows"]
+    payload = json.loads(ef.ROWS.read_text())
+    rows = payload["rows"]
     assert rows == [{"file": "catalogs/evals/a.json", "set": {"source.evaluator": "government"}, "evidence": "NIST staff", "evidence_page": "entry"}]
+    assert "no labels yet" not in payload["note"] and "0.635" in payload["note"] and "review is required" in payload["note"].lower()
     preds = {json.loads(line)["id"]: json.loads(line) for line in ef.PREDICTIONS.read_text().splitlines()}
     assert preds["evals/c"]["final"] is None and preds["evals/d"]["error"] == "not run"
 
 
-def test_run_with_zero_ids_does_nothing(tmp_path, monkeypatch):
-    class Stub:
-        async def aclose(self):
-            pass
+def test_rejudge_updates_unresolved_and_handle_only_rows_without_client(tmp_path, monkeypatch):
+    monkeypatch.setattr(ef, "RUN", tmp_path / "run.jsonl")
+    monkeypatch.setattr(ef, "WORK", tmp_path / "work")
+    ef.RUN.write_text("".join(json.dumps(r) + "\n" for r in (
+        {"id": "evals/goat", "named": True, "government_quote": "", "model_owner": "Meta", "model_quote": "ASR against Llama",
+         "quote": "Maya Pavlova Affiliation: Meta", "final": "third-party", "quote_ok": False},
+        {"id": "evals/handle", "named": True, "government_quote": "", "model_owner": "", "model_quote": "",
+         "quote": "3nesdeniz", "final": "third-party", "quote_ok": True},
+        {"id": "evals/ok", "named": True, "government_quote": "", "model_owner": "", "model_quote": "",
+         "quote": "Alice, MIT CSAIL", "final": "third-party", "quote_ok": True},
+    )))
+    pool = {
+        "evals/goat": {"name": "GOAT", "behavior": "Maya Pavlova Affiliation: Meta", "links": {}},
+        "evals/handle": {"name": "3nesdeniz/pairs", "behavior": "3nesdeniz dataset", "links": {}},
+        "evals/ok": {"name": "OkEval", "behavior": "Alice, MIT CSAIL", "links": {}},
+    }
+    ef.rejudge(pool, ef.RUN)
+    got = ef.latest(ef.RUN)
+    assert got["evals/goat"]["final"] == "unknown" and got["evals/goat"]["quote_ok"] is False
+    assert got["evals/handle"]["final"] == "unknown" and got["evals/handle"]["quote_ok"] is False
+    assert got["evals/ok"]["final"] == "third-party" and got["evals/ok"]["quote_ok"] is True
 
-    monkeypatch.setattr(ef, "make_client", lambda n: (Stub(), None))
+
+def test_run_with_zero_ids_does_nothing(tmp_path, monkeypatch):
+    def fail_client(_):
+        raise AssertionError("make_client should not be called on zero-item run")
+
+    monkeypatch.setattr(ef, "make_client", fail_client)
     monkeypatch.setattr(ef, "WORK", tmp_path)
-    out = tmp_path / "run.jsonl"
-    out.write_text("")
+    out = tmp_path / "missing_run.jsonl"
     asyncio.run(ef.run({}, [], 24, out))
-    assert out.read_text() == ""
+    assert not out.exists()
+
+
+def test_run_repairs_partial_trailing_line_before_appending(tmp_path, monkeypatch):
+    monkeypatch.setattr(ef, "make_client", lambda n: (FakeClient(ans("Alice, MIT CSAIL")), None))
+    monkeypatch.setattr(ef, "WORK", tmp_path)
+    monkeypatch.setattr(ef, "load_pages", lambda key: {"https://x": "Alice, MIT CSAIL built this."})
+    pool = {"evals/a": {"name": "A", "links": {}}, "evals/b": {"name": "B", "links": {}}}
+    out = tmp_path / "run.jsonl"
+    out.write_text(json.dumps({"id": "evals/a", "final": "unknown"}) + "\n" + '{"id": "evals/b", "fin')
+    asyncio.run(ef.run(pool, ["evals/a", "evals/b"], 4, out))
+    lines = out.read_text().splitlines()
+    assert len(lines) == 2
+    parsed = [json.loads(l) for l in lines]
+    assert parsed[0]["id"] == "evals/a" and parsed[1]["id"] == "evals/b" and parsed[1]["final"] == "third-party"
+
+    # A valid JSON tail without trailing newline is preserved and newline-terminated before appending.
+    out2 = tmp_path / "run2.jsonl"
+    out2.write_text(json.dumps({"id": "evals/a", "final": "unknown"}))
+    asyncio.run(ef.run(pool, ["evals/a", "evals/b"], 4, out2))
+    lines2 = out2.read_text().splitlines()
+    assert len(lines2) == 2 and [json.loads(l)["id"] for l in lines2] == ["evals/a", "evals/b"]
 
 
 def test_run_caps_concurrency_at_24(tmp_path, monkeypatch):

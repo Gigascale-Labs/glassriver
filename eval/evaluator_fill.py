@@ -186,16 +186,20 @@ class Throttle:
 
     def __init__(self, delays=HOST_DELAY, default=0.5, clock=time.monotonic, sleep=time.sleep):
         self.delays, self.default, self.clock, self.sleep = delays, default, clock, sleep
-        self.next, self.lock = {}, threading.Lock()
+        self.next, self.lock, self.host_locks = {}, threading.Lock(), {}
 
     def wait(self, url):
         host = re.sub(r"^https?://([^/]+).*", r"\1", url)
         with self.lock:
+            host_lock = self.host_locks.setdefault(host, threading.Lock())
+        with host_lock:
             now = self.clock()
-            slot = max(now, self.next.get(host, 0.0))
-            self.next[host] = slot + self.delays.get(host, self.default)
-        if slot > now:
-            self.sleep(slot - now)
+            next_at = self.next.get(host)
+            if next_at is not None and next_at > now:
+                wait_for = next_at - now
+                self.sleep(wait_for)
+                now = max(now + wait_for, self.clock())
+            self.next[host] = now + self.delays.get(host, self.default)
 
 
 def fetch_all(pool, limit=None, threads=6):
@@ -289,24 +293,56 @@ def squash(text):
     return re.sub(r"[\W_]+", "", str(text).casefold())
 
 
-def judge(answer, text):
-    """(final, quote_ok) from the model's answer. A claim counts only when its quote is a passage of `text`.
+HEADER_LINE = re.compile(
+    r"^(?:Name:.*|Link [^:]+:.*|--- PAGE .+ ---|(?:(?:datasets|spaces)/)?[\w.-]+/[\w.-]+\s+README)\s*$"
+)
+URL_RE = re.compile(r"https?://\S+", re.I)
+
+
+def body_for_judge(text):
+    """Evidence body only: drop entry header, link lines, page delimiters, and synthetic README headers."""
+    return "\n".join(line for line in str(text).splitlines() if not HEADER_LINE.match(line.strip()))
+
+
+def substantive_quote(quote, entry_name=""):
+    """True when `quote` holds non-URL attribution text rather than just an entry name, URL, or bare handle/slug."""
+    if not isinstance(quote, str):
+        return False
+    q = quote.strip()
+    if not q or (entry_name and norm(q) == norm(entry_name)):
+        return False
+    text_only = URL_RE.sub(" ", re.sub(r"\.{3}|…", " ", q))
+    words = [w for w in text_only.split() if re.search(r"[\w]", w)]
+    if len(norm(text_only)) < 8 or len(words) < 2:
+        return False
+    if all("/" in w or (entry_name and squash(w) == squash(entry_name)) for w in words):
+        return False
+    return True
+
+
+def judge(answer, text, entry_name=""):
+    """(final, quote_ok) from the model's answer. A claim counts only when its quote is a substantive passage of the evidence body.
     government: a verified government_quote. developer: a verified model_quote. third-party: named with a verified quote. Else unknown.
-    quote_ok is False when the model made a claim (named, or a quote) that the text does not support."""
+    quote_ok is False when the model made a claim (named, or a quote) that the text does not support; unresolved claims return unknown."""
     if not isinstance(answer, dict):
         return "unknown", False
-    body = norm(text)
+    body = norm(body_for_judge(text))
     named, gov, model = answer.get("named") is True, answer.get("government_quote", ""), answer.get("model_quote", "")
-    ok_named, ok_gov, ok_model = named and found(answer.get("quote", ""), body), found(gov, body), found(model, body)
+    q = answer.get("quote", "")
+    ok_named = named and substantive_quote(q, entry_name) and found(q, body)
+    ok_gov = substantive_quote(gov, entry_name) and found(gov, body)
+    ok_model = substantive_quote(model, entry_name) and found(model, body)
     # The builder of the tested model must be one of the people named: its name is in the named passage and in the model passage.
     owner = squash(answer.get("model_owner", ""))
-    ok_model = ok_model and ok_named and len(owner) >= 3 and owner in squash(answer.get("quote", "")) and owner in squash(model)
+    ok_model = ok_model and ok_named and len(owner) >= 3 and owner in squash(q) and owner in squash(model)
     quote_ok = (not named or ok_named) and (not passages(gov) or ok_gov) and (not passages(model) or ok_model)
+    if not quote_ok:
+        return "unknown", False
     if ok_gov:
-        return "government", quote_ok
+        return "government", True
     if ok_model:
-        return "developer", quote_ok
-    return ("third-party" if ok_named else "unknown"), quote_ok
+        return "developer", True
+    return ("third-party" if ok_named else "unknown"), True
 
 
 def quote_of(answer, final):
@@ -353,7 +389,7 @@ async def classify(client, entry, pages, name="evaluator"):
         answer = await client.json(SYSTEM, text, SCHEMA, name, max_tokens=ANSWER_TOKENS)
     except Exception as e:  # noqa: BLE001 - one bad entry must not stop the run
         return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
-    final, ok = judge(answer, text)
+    final, ok = judge(answer, text, entry_name=entry.get("name", ""))
     ans = answer if isinstance(answer, dict) else {}
     return {"named": ans.get("named"), "government_quote": ans.get("government_quote", ""), "model_owner": ans.get("model_owner", ""), "model_quote": ans.get("model_quote", ""),
             "quote": quote_of(answer, final) if final != "unknown" else ans.get("quote", ""), "final": final, "quote_ok": ok}
@@ -374,14 +410,36 @@ def done_ids(path=None):
     return out
 
 
+def _repair_trailing_partial(path):
+    """Truncate any invalid partial tail, or append a newline to a valid JSON tail, before appending."""
+    p = Path(path)
+    if not p.exists():
+        return
+    data = p.read_bytes()
+    if data and not data.endswith(b"\n"):
+        nl = data.rfind(b"\n")
+        tail = data[nl + 1:]
+        try:
+            json.loads(tail.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            p.write_bytes(data[:nl + 1] if nl >= 0 else b"")
+        else:
+            p.write_bytes(data + b"\n")
+
+
 async def run(pool, ids, concurrency, out=None):
     from glassriver import llm
     out = out or RUN
     concurrency = max(1, min(concurrency, MAX_CONCURRENCY))
-    client, priority = make_client(concurrency)
-    WORK.mkdir(parents=True, exist_ok=True)
     seen = done_ids(out)
     todo = [k for k in ids if k in pool and k not in seen]
+    if not todo:
+        print(f"0 to run, {len(seen)} done", flush=True)
+        return
+    client, priority = make_client(concurrency)
+    WORK.mkdir(parents=True, exist_ok=True)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    _repair_trailing_partial(out)
     print(f"{len(todo)} to run, {len(seen)} done, concurrency {concurrency}, priority {priority}", flush=True)
     start, count, lock = time.monotonic(), [0], asyncio.Lock()
 
@@ -415,6 +473,34 @@ def latest(path=None):
     return rows
 
 
+def rejudge(pool, path=None):
+    """Re-apply judge() to every non-error row in run.jsonl against the cached pages without dropping entries."""
+    path = Path(path or RUN)
+    rows = latest(path)
+    out = []
+    changed = 0
+    for key in sorted(pool):
+        r = rows.get(key)
+        if r is None:
+            continue
+        if "error" in r:
+            out.append(r)
+            continue
+        entry = pool[key]
+        text, has_ev = context(entry, load_pages(key))
+        if not has_ev or r.get("note") == "no-text":
+            new_r = {**r, "final": "unknown", "quote_ok": True}
+        else:
+            final, ok = judge(r, text, entry_name=entry.get("name", ""))
+            q = quote_of(r, final) if final != "unknown" else r.get("quote", "")
+            new_r = {**r, "quote": q, "final": final, "quote_ok": ok}
+        if new_r.get("final") != r.get("final"):
+            changed += 1
+        out.append(new_r)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out))
+    print(f"rejudged {len(out)} rows; final changed for {changed}")
+
+
 def finish(pool, sha, model):
     rows = latest()
     preds = []
@@ -431,9 +517,9 @@ def finish(pool, sha, model):
             out.append({"file": f"catalogs/{p['id']}.json", "set": {"source.evaluator": p["final"]}, "evidence": p["quote"],
                         "evidence_page": source_of(p["quote"], load_pages(p["id"]))})
     ROWS.write_text(json.dumps({
-        "note": "GR 149. Proposed values for source.evaluator, from the local model. Each row has a quote that is a passage of the text the model read. "
-                "Unknown entries have no row: the site keeps showing Unknown. Precision and coverage: eval/evaluator_fill.py score. "
-                "Do not apply these rows until the labelled precision is in the PR (draft: no labels yet). Then: apply the rows, or the rows of one value, to the named files.",
+        "note": "GR 149. Proposed values for source.evaluator, from the local model. Each row has a verified substantive quote from the source text (not header/URL/handle only). "
+                "Unknown entries have no row: the site keeps showing Unknown. Check measured precision and coverage with eval/evaluator_fill.py score "
+                "(n=72 blind-label pool-weighted precision on the original sample: 0.635, Wilson 95% 0.450 to 0.787). Row-level review is required before applying to GlassBay.",
         "glassbay": sha, "model": model, "rows": out}, indent=1, ensure_ascii=False) + "\n")
     c = Counter(p.get("final") or "error" for p in preds)
     print(len(preds), "predictions;", dict(c), "; rows:", len(out))
@@ -504,8 +590,8 @@ def inputs(out):
 
 
 def valid(r, ids):
-    return (isinstance(r, dict) and r.get("id") in ids and r.get("evaluator") in ENUM and bool(r.get("evidence"))
-            and (r["evaluator"] == "unknown" or str(r.get("source", "")).startswith("http")))
+    return (isinstance(r, dict) and isinstance(r.get("id"), str) and r.get("id") in ids and r.get("evaluator") in ENUM
+            and bool(r.get("evidence")) and (r["evaluator"] == "unknown" or str(r.get("source", "")).startswith("http")))
 
 
 def build(labels_dir):
@@ -520,7 +606,7 @@ def build(labels_dir):
                 parsed.append(json.loads(line))
             except ValueError:  # A cut-off or unclosed line is rejected, not fatal.
                 bad.append(line[:40])
-        if any(isinstance(r, dict) and r.get("id") not in ids for r in parsed):
+        if any(isinstance(r, dict) and (not isinstance(r.get("id"), str) or r.get("id") not in ids) for r in parsed):
             bad.append(f"{path.name}: whole file, id outside the sample")
             continue
         for r in parsed:
@@ -539,7 +625,7 @@ def score(preds_path=None, gold_path=None, sample_path=None):
     known = [p for p in preds if p.get("final") in KNOWN]
     failed = [p for p in preds if p.get("final") is None]
     print(f"entries n={n}; failed requests n={len(failed)}")
-    print("coverage (model answered a value, quote found in the text; whole pool, no sampling): " + fmt(len(known), n - len(failed)))
+    print("coverage (model answered a value, quote found in the text; whole pool, no sampling): " + fmt(len(known), n))
     print("  by value:", dict(Counter(p["final"] for p in known)), "; model made a claim that its quote did not support:",
           sum(1 for p in preds if p.get("quote_ok") is False))
     try:
@@ -549,6 +635,11 @@ def score(preds_path=None, gold_path=None, sample_path=None):
         print("labels n=0")
         return
     items = data["items"]
+    pred_by_id = {p["id"]: p.get("final") for p in preds if "id" in p}
+    changed = [(k, items[k]["pred"], pred_by_id[k]) for k in items if k in pred_by_id and pred_by_id[k] != items[k]["pred"]]
+    if changed:
+        print(f"  note: {len(changed)} sampled entries changed final vs original sample (scored at original sample stratum):",
+              dict(Counter((old, new) for _, old, new in changed)))
     rows = [(items[k], gold[k]) for k in items if k in gold]
     if not rows:
         print("labels n=0")
@@ -564,14 +655,18 @@ def score(preds_path=None, gold_path=None, sample_path=None):
         print(f"precision, model said {v} (pool {pool.get(v)}): " + fmt(*per[v]))
     hit = sum(k for k, n_ in per.values())
     print("precision, all labelled values, unweighted: " + fmt(hit, len(kk)))
-    weights = {v: pool[v] for v in KNOWN if per[v][1]}
-    total = sum(weights.values())
-    if total:
-        est = sum(weights[v] / total * per[v][0] / per[v][1] for v in weights)
-        n_eff = total ** 2 / sum(weights[v] ** 2 / per[v][1] for v in weights)  # Kish effective n for the weighted estimate
-        lo, hi = wilson(est * n_eff, n_eff)
-        print(f"precision, weighted to the pool: {est:.3f} (Wilson 95% at effective n {n_eff:.0f}: {lo:.3f} to {hi:.3f})")
-        print(f"  expected correct values: about {est * total:.0f} of the {total} answers ({est * total / n:.3f} of {n} entries); inferred from the precision")
+    missing_strata = [v for v in KNOWN if pool.get(v, 0) > 0 and per[v][1] == 0]
+    if missing_strata:
+        print(f"precision, weighted to the pool: incomplete (missing labels for populated strata: {', '.join(missing_strata)})")
+    else:
+        weights = {v: pool[v] for v in KNOWN if per[v][1]}
+        total = sum(weights.values())
+        if total:
+            est = sum(weights[v] / total * per[v][0] / per[v][1] for v in weights)
+            n_eff = total ** 2 / sum(weights[v] ** 2 / per[v][1] for v in weights)  # Kish effective n for the weighted estimate
+            lo, hi = wilson(est * n_eff, n_eff)
+            print(f"precision, weighted to the pool: {est:.3f} (Wilson 95% at effective n {n_eff:.0f}: {lo:.3f} to {hi:.3f})")
+            print(f"  expected correct values: about {est * total:.0f} of the {total} answers ({est * total / n:.3f} of {n} entries); inferred from the precision")
     miss = [(i, g) for i, g in kk if i["pred"] != g["evaluator"]]
     print("  labeller found no evaluator stated, among the wrong values: " + fmt(sum(g["evaluator"] == "unknown" for i, g in miss), len(miss)))
     print("  confusion (model -> labeller), wrong values:", dict(Counter((i["pred"], g["evaluator"]) for i, g in miss)))
@@ -585,7 +680,7 @@ def score(preds_path=None, gold_path=None, sample_path=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pages", "run", "finish", "sample", "inputs", "build", "score"])
+    ap.add_argument("cmd", choices=["pages", "run", "rejudge", "finish", "sample", "inputs", "build", "score"])
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids")
@@ -606,6 +701,8 @@ def main(argv=None):
         return fetch_all({k: pool[k] for k in ids if k in pool}, a.limit)
     if a.cmd == "run":
         return asyncio.run(run(pool, ids[:a.limit], a.concurrency, Path(a.out) if a.out else RUN))
+    if a.cmd == "rejudge":
+        return rejudge(pool)
     if a.cmd == "finish":
         return finish(pool, sha, status().get("model"))
     if a.cmd == "sample":
