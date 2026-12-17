@@ -82,9 +82,16 @@ def is_generic(name: str) -> bool:
     return not toks or all(t in GENERIC_NAMES for t in toks)
 
 
-def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]]:
-    """Returns (hard failure or None, notes for the judge)."""
+def norm_name(name: str | None) -> str:
+    return "".join(re.findall(r"[a-z0-9]+", (name or "").lower()))
+
+
+def checks(row: dict, excerpt: str, context: str, datasets: frozenset[str] = frozenset()) -> tuple[str | None, list[str]]:
+    """Returns (hard failure or None, notes for the judge). `datasets`: normalised eval names of the
+    rows from the same excerpt; a model name equal to one is a dataset name in the model column."""
     notes: list[str] = []
+    if row.get("model_raw") and norm_name(row["model_raw"]) in datasets:
+        return f"model name is a dataset name from the same table: {row['model_raw']!r}", notes
     n = parse_number(row["value_text"])
     if n is None:
         return "value_text holds no number", notes
@@ -243,13 +250,14 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             counts["no_excerpt"] += len(rs)
             continue
         keep, notes = [], []
+        datasets = frozenset(norm_name(r["eval_raw"]) for r in rs if r["eval_raw"])
         for r in rs:
             fixed = percent_as_fraction(r)
             if fixed is not None:  # the model wrote 86.7% as 0.867: restore the printed number
                 pub.execute("UPDATE results SET value = ? WHERE id = ?", (fixed, r["id"]))
                 r = {**r, "value": fixed}
                 counts["percent_fixed"] += 1
-            hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
+            hard, n = checks(r, ex["text"], ctx[0] if ctx else "", datasets)
             if hard:
                 pub.execute(
                     "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks' WHERE id = ?",

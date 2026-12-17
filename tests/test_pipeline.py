@@ -240,3 +240,13 @@ def test_pair_audit_summary_counts_false_and_true_merges():
     assert s["failed_per_run"] == [0, 1]
     assert s["false_merges_per_run"] == [1, 0]
     assert s["true_merges_per_run"] == [1, 1]
+
+
+def test_model_name_equal_to_dataset_name_is_a_hard_fail():
+    ds = frozenset({verify.norm_name("HarmBench"), verify.norm_name("AdvBench")})
+    got, _ = verify.checks(row(model_raw="Harm-Bench"), TABLE, "", ds)
+    assert got and got.startswith("model name is a dataset name")
+    assert verify.checks(row(model_raw="GPT-4o"), TABLE, "", ds)[0] is None
+    assert verify.checks(row(model_raw=""), TABLE, "", ds)[0] is None  # empty model
+    assert verify.checks(row(model_raw="HarmBench"), TABLE, "")[0] is None  # no dataset set: unchanged
+    assert verify.norm_name(None) == "" and "" not in ds  # empty eval names never enter the set
