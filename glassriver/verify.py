@@ -123,7 +123,8 @@ def checks(row: dict, excerpt: str, context: str, datasets: frozenset[str] = fro
     if row["unit"] == "%" and not (-100 <= row["value"] <= 100):
         notes.append("percent outside [-100, 100]")
     if row["unit"] == "fraction" and not (-1 <= row["value"] <= 1):
-        notes.append("fraction outside [-1, 1]")
+        # A fraction above 1 is a percent under the wrong unit (GR batch 3: 94 exported rows). The row cannot be compared, so it fails here.
+        return f"unit fraction but value {row['value']:g} is outside [-1, 1]", notes
     for field in ("model_raw", "eval_raw"):
         kind = field.removesuffix("_raw")
         if not row[field]:
