@@ -17,11 +17,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import hashlib
 import json
+import os
 import re
 import statistics
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -102,6 +105,22 @@ def seed(name: str) -> int:
     return int(hashlib.sha256(name.encode()).hexdigest()[:8], 16)
 
 
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write text to a temp file in path.parent and atomically replace path."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp_name)
+        raise
+
+
 def load_partial(path: Path, n: int) -> dict[str, str]:
     """Saved run codes (one char per item: s, u, ?, E = call error). Missing or broken file gives {}."""
     try:
@@ -153,6 +172,7 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0, help="first n items only (smoke test)")
     ap.add_argument("--passes", type=int, default=6, help="rounds that retry call errors")
+    ap.add_argument("--force", action="store_true", help="rerun all items and overwrite existing --out")
     args = ap.parse_args()
     if args.concurrency > 8:
         sys.exit("concurrency above 8 breaks the endpoint note in gpu/STATUS.json")
@@ -161,10 +181,18 @@ def main() -> None:
     items = rn.load_items(args.csv)[: args.limit or None]
     golds = [it["gold"] for it in items]
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    partial = load_partial(args.out, len(items))
+    existing = None
+    if not args.force:
+        with contextlib.suppress(OSError, ValueError):
+            existing = json.loads(args.out.read_text())
+    partial = {} if args.force else load_partial(args.out, len(items))
+    has_completed = isinstance(existing, dict) and "preds" in existing and "partial" not in existing
+    if has_completed and all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
+        print(json.dumps({k: v for k, v in existing.items() if k not in ("preds", "variants")}, indent=1))
+        return
 
     def save(p):
-        args.out.write_text(json.dumps({"partial": p, "items": len(items)}) + "\n")
+        atomic_write_text(args.out, json.dumps({"partial": p, "items": len(items)}) + "\n")
 
     for k in range(args.passes):
         if all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
@@ -187,7 +215,7 @@ def main() -> None:
         "variants": {v: {"system": s, "user": u, "answer_key": k} for v, (s, u, _, k) in VARIANTS.items()},
         "preds": {"ids": [it["id"] for it in items], **{n: partial[n] for n in partial}},
     }
-    args.out.write_text(json.dumps(doc, indent=1) + "\n")
+    atomic_write_text(args.out, json.dumps(doc, indent=1) + "\n")
     print(json.dumps({k: v for k, v in doc.items() if k not in ("preds", "variants")}, indent=1))
 
 

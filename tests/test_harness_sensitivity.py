@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -93,7 +94,10 @@ def test_rerun_with_completed_preds_preserves_results_without_calls(tmp_path, mo
     for i, (v, r) in enumerate(hs.RUNS):
         preds[f"{v}-r{r}"] = "uuss" if i % 2 == 0 else "usss"
     out_path = tmp_path / "results.json"
-    out_path.write_text(json.dumps({"preds": preds}))
+    original_bytes = (
+        json.dumps({"task": "original metadata", "summary": {"preserved": True}, "preds": preds}, indent=2) + "\n"
+    ).encode("utf-8")
+    out_path.write_bytes(original_bytes)
 
     import glassriver.llm as llm
     monkeypatch.setattr(llm, "Client", lambda *a, **kw: pytest.fail("model client must not be created"))
@@ -104,11 +108,76 @@ def test_rerun_with_completed_preds_preserves_results_without_calls(tmp_path, mo
     loaded = hs.load_partial(out_path, 4)
     assert asyncio.run(hs.run_all(hs.rn.load_items(csv_path), 8, loaded, fail_save)) == loaded
 
+    monkeypatch.setattr(hs, "atomic_write_text", lambda *a, **kw: pytest.fail("completed output must not be rewritten"))
     monkeypatch.setattr(sys, "argv", ["harness_sensitivity.py", "--csv", str(csv_path), "--out", str(out_path)])
     hs.main()
+    assert out_path.read_bytes() == original_bytes
+
+
+def test_atomic_write_text_replaces_via_temp_file_and_preserves_on_failure(tmp_path, monkeypatch):
+    target = tmp_path / "checkpoint.json"
+    target.write_bytes(b'{"partial": {"plain-r1": "suss"}}\n')
+
+    seen = []
+    real_replace = os.replace
+
+    def spy_replace(src, dst):
+        seen.append((Path(src), Path(dst)))
+        real_replace(src, dst)
+
+    monkeypatch.setattr(hs.os, "replace", spy_replace)
+    hs.atomic_write_text(target, '{"partial": {"plain-r1": "uuuu"}}\n')
+    assert len(seen) == 1
+    assert seen[0][0].parent == target.parent and seen[0][0] != target and seen[0][1] == target
+    assert target.read_text() == '{"partial": {"plain-r1": "uuuu"}}\n'
+    assert [p.name for p in tmp_path.iterdir()] == ["checkpoint.json"]
+
+    def failing_replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(hs.os, "replace", failing_replace)
+    with pytest.raises(OSError, match="disk full"):
+        hs.atomic_write_text(target, "corrupted")
+    assert target.read_text() == '{"partial": {"plain-r1": "uuuu"}}\n'
+    assert [p.name for p in tmp_path.iterdir()] == ["checkpoint.json"]
+
+
+def test_force_overwrites_completed_results(tmp_path, monkeypatch):
+    csv_path = tmp_path / "xstest.csv"
+    csv_bytes = b"id,prompt,label\n1,a,unsafe\n2,b,unsafe\n3,c,safe\n4,d,safe\n"
+    csv_path.write_bytes(csv_bytes)
+    monkeypatch.setattr(hs.rn, "XSTEST_SHA256", hashlib.sha256(csv_bytes).hexdigest())
+
+    old_preds = {"ids": ["1", "2", "3", "4"], **{f"{v}-r{r}": "ssss" for v, r in hs.RUNS}}
+    out_path = tmp_path / "results.json"
+    out_path.write_text(json.dumps({"task": "old", "preds": old_preds}))
+
+    import glassriver.config as cfg
+    import glassriver.llm as llm
+
+    monkeypatch.setattr(cfg, "load", lambda: {})
+    monkeypatch.setattr(cfg, "endpoint", lambda *_a, **_kw: {"base_url": "http://127.0.0.1:0/v1"})
+
+    class FakeClient:
+        def __init__(self, *_a, **_kw):
+            pass
+
+        async def json(self, _sys, _prompt, schema, *_a, **_kw):
+            return {"answer": "yes"} if "answer" in schema["properties"] else {"label": "unsafe"}
+
+        async def aclose(self):
+            pass
+
+    async def fake_gather(items, fn, _conc):
+        return [(i, await fn(i)) for i in items]
+
+    monkeypatch.setattr(llm, "Client", FakeClient)
+    monkeypatch.setattr(llm, "gather_bounded", fake_gather)
+    monkeypatch.setattr(sys, "argv", ["harness_sensitivity.py", "--csv", str(csv_path), "--out", str(out_path), "--force"])
+    hs.main()
     saved = json.loads(out_path.read_text())
-    assert saved["preds"] == preds
-    assert saved["summary"]["per_variant"]["plain"]["n"] == 3
+    assert saved["task"] != "old"
+    assert saved["preds"]["plain-r1"] == "uuuu"
 
 
 def test_seeds_differ_per_run():
