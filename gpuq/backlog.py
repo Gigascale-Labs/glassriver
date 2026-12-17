@@ -22,6 +22,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from glassriver import serving
 from gpuq.runner import Job, Queue
@@ -61,20 +62,32 @@ def read_requests(path):
     return items, problems
 
 
-def build_body(item, ep):
+def approved_url(base_url):
+    """Require an http loopback endpoint (127.0.0.1, ::1, or localhost) before sending without an API budget."""
+    url = base_url.strip().rstrip("/") if isinstance(base_url, str) else ""
+    parts = urlsplit(url)
+    if (not url or "|" in url or parts.scheme != "http"
+            or parts.username or parts.password or parts.query or parts.fragment
+            or not parts.hostname or not serving.is_loopback(url)):
+        raise ValueError(f"refused non-local endpoint: {base_url!r}")
+    return url
+
+
+def build_body(item, ep, status_file=None):
     """The chat request of one item, with the served model and the priority field (only when the server runs that policy)."""
     messages = item.get("messages") or [m for m in ({"role": "system", "content": item.get("system", "")}, {"role": "user", "content": item.get("user", "")}) if m["content"]]
     body = {"model": ep["model"], "messages": messages, "max_tokens": int(item.get("max_tokens") or 512),
             "temperature": item.get("temperature", 0)}
     if item.get("response_format"):
         body["response_format"] = item["response_format"]
-    body.update(serving.request_priority(ep["base_url"]))
+    body.update(serving.request_priority(ep["base_url"], path=status_file))
     return body
 
 
 def post(body, ep, open_url=None):
+    url = approved_url(ep.get("base_url"))
     opener = open_url or urllib.request.build_opener(urllib.request.ProxyHandler({})).open
-    request = urllib.request.Request(ep["base_url"].rstrip("/") + "/chat/completions", json.dumps(body).encode(),
+    request = urllib.request.Request(url + "/chat/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
     try:
         with opener(request, timeout=TIMEOUT) as response:
@@ -88,8 +101,8 @@ def post(body, ep, open_url=None):
 class FileJob(Job):
     """One file of requests."""
 
-    def __init__(self, path, problems, open_url=None):
-        self.path, self.problems, self.open_url = Path(path), problems, open_url
+    def __init__(self, path, problems, open_url=None, status_file=None):
+        self.path, self.problems, self.open_url, self.status_file = Path(path), problems, open_url, status_file
         self.name = self.path.stem
         self.note = f"backlog file {self.path.name}"
 
@@ -99,19 +112,19 @@ class FileJob(Job):
         return items
 
     def run(self, item, ep):
-        data = post(build_body(item, ep), ep, self.open_url)
+        data = post(build_body(item, ep, self.status_file), ep, self.open_url)
         choice = (data.get("choices") or [{}])[0]
         message = choice.get("message") or {}
         return {"content": message.get("content"), "finish": choice.get("finish_reason"), "usage": data.get("usage")}
 
 
-def scan(queue_dir, problems=None, open_url=None):
+def scan(queue_dir, problems=None, open_url=None, status_file=None):
     """The jobs in the folder, in file name order. An unreadable file is skipped."""
     problems = problems if problems is not None else []
     jobs = []
     for path in sorted(Path(queue_dir).glob("*.jsonl")):
         if path.is_file():
-            jobs.append(FileJob(path, problems, open_url))
+            jobs.append(FileJob(path, problems, open_url, status_file=status_file))
     return jobs
 
 
@@ -125,7 +138,9 @@ def reserve():
 def run_once(queue_dir, run_dir, status_file=None, open_url=None, **queue_args):
     """One pass over the folder. Returns the Queue (its status.json is in run_dir)."""
     problems = []
-    queue = Queue(run_dir, scan(queue_dir, problems, open_url), status_file=status_file, reserve=reserve(), **queue_args)
+    queue_args.setdefault("min_limit", 0)
+    queue = Queue(run_dir, scan(queue_dir, problems, open_url, status_file=status_file), status_file=status_file,
+                  reserve=reserve(), **queue_args)
     queue.main(passes=1)
     for name, problem in problems:
         queue.error(name, "-", problem)

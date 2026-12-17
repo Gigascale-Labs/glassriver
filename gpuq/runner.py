@@ -128,12 +128,13 @@ class Job:
 
 
 class Queue:
-    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load, reserve=0):
+    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load, reserve=0, min_limit=None):
         self.folder = Path(folder)
         for name in ("results", "items"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
         self.jobs, self.status_file, self.sleep, self.check = jobs, status_file, sleep, check
         self.reserve = reserve  # Slots this queue leaves free for other clients (the backlog keeps some for people).
+        self.min_limit = max(0, (0 if reserve else 1) if min_limit is None else min_limit)
         self.lock = threading.Lock()
         self.state, self.current, self.started = "starting", None, now()
         self.table = {j.name: {"state": "pending", "note": j.note} for j in jobs}
@@ -158,9 +159,9 @@ class Queue:
             if self.others is not None and self.others > 1:
                 self.others_seen = time.monotonic()
         if self.reserve:
-            allowed = min(allowed, max(1, (server_slots(self.status_file) or allowed) - self.reserve))
+            allowed = min(allowed, max(self.min_limit, (server_slots(self.status_file) or allowed) - self.reserve))
         if self.others is not None:  # Fill the slots that the other clients leave.
-            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others - self.reserve)))
+            allowed = min(allowed, max(self.min_limit, int((server_slots(self.status_file) or allowed) - self.others - self.reserve)))
         elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
             allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed

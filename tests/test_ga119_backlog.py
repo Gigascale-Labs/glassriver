@@ -1,6 +1,7 @@
 """GA 119: no per-agent cap, the vLLM `priority` field, and the low-priority backlog runner."""
 import io
 import json
+import threading
 
 import pytest
 
@@ -144,7 +145,6 @@ class FakeOpen:
 
 
 def test_run_once_answers_every_request_and_a_restart_skips_them(tmp_path, monkeypatch):
-    monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path))
     monkeypatch.setenv("GPU_PRIORITY", backlog.BACKLOG_PRIORITY)
     queue_dir = tmp_path / "q"
     queue_dir.mkdir()
@@ -164,8 +164,7 @@ def test_run_once_answers_every_request_and_a_restart_skips_them(tmp_path, monke
     assert again.bodies == []
 
 
-def test_a_server_that_does_not_answer_is_retried(tmp_path, monkeypatch):
-    monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path))
+def test_a_server_that_does_not_answer_is_retried(tmp_path):
     queue_dir = tmp_path / "q"
     queue_dir.mkdir()
     write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "q"}))
@@ -174,6 +173,53 @@ def test_a_server_that_does_not_answer_is_retried(tmp_path, monkeypatch):
                      check=lambda ep: True, load=lambda ep: None)
     assert len(fake.bodies) == 3
     assert len((tmp_path / "run/results/a.jsonl").read_text().splitlines()) == 1
+
+
+def test_run_once_reads_priority_from_supplied_status_file_when_default_absent(tmp_path, monkeypatch):
+    missing = tmp_path / "absent.json"
+    monkeypatch.setattr(serving, "STATUS_FILE", missing)
+    monkeypatch.setattr(runner, "STATUS_FILE", missing)
+    monkeypatch.setenv("GPU_PRIORITY", backlog.BACKLOG_PRIORITY)
+    queue_dir = tmp_path / "q"
+    queue_dir.mkdir()
+    write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "hello"}))
+
+    fake = FakeOpen()
+    backlog.run_once(queue_dir, tmp_path / "run_prio", open_url=fake, status_file=status(tmp_path),
+                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: None)
+    assert fake.bodies[0]["priority"] == 30
+
+    fcfs_dir = tmp_path / "fcfs"
+    fcfs_dir.mkdir()
+    fcfs_status = status(fcfs_dir, policy="fcfs")
+    fake_fcfs = FakeOpen()
+    backlog.run_once(queue_dir, tmp_path / "run_fcfs", open_url=fake_fcfs, status_file=fcfs_status,
+                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: None)
+    assert "priority" not in fake_fcfs.bodies[0]
+
+
+@pytest.mark.parametrize("url", [
+    "https://openrouter.ai/api/v1",
+    "http://10.0.0.5:8000/v1",
+    "https://127.0.0.1:8311/v1",
+    "http://127.0.0.1:8311/v1|https://openrouter.ai/api/v1",
+    "http://user@127.0.0.1:8311/v1",
+    "http://127.0.0.1:8311/v1?x=1",
+    "",
+    None,
+])
+def test_post_refuses_unapproved_or_non_local_endpoints(url):
+    called = []
+    with pytest.raises(ValueError, match="refused non-local endpoint"):
+        backlog.post({"messages": []}, {"model": MODEL, "base_url": url}, open_url=lambda req, timeout=None: called.append(req))
+    assert called == []
+
+
+def test_post_accepts_approved_local_endpoints():
+    for url in ("http://127.0.0.1:8311/v1", "http://localhost:8311/v1"):
+        fake = FakeOpen()
+        out = backlog.post({"messages": [{"role": "user", "content": "hi"}]}, {"model": MODEL, "base_url": url}, open_url=fake)
+        assert out["choices"][0]["message"]["content"] == "echo hi"
 
 
 # the reserve and the fill
@@ -187,9 +233,46 @@ def test_the_backlog_fills_free_slots_and_keeps_a_reserve(tmp_path):
     busy = runner.Queue(tmp_path / "r3", [], load=lambda ep: 20.0, reserve=4, **kw)
     assert busy.limit() == 6
     full = runner.Queue(tmp_path / "r4", [], load=lambda ep: 45.0, reserve=4, **kw)  # 30 running, 15 waiting
-    assert full.limit() == 1  # never zero: one request keeps the job alive
+    assert full.limit() == 0  # zero free slots: wait for capacity
+    at_reserve = runner.Queue(tmp_path / "r4b", [], load=lambda ep: 26.0, reserve=4, **kw)
+    assert at_reserve.limit() == 0
+    zero_reserve_full = runner.Queue(tmp_path / "r4c", [], load=lambda ep: 30.0, reserve=0, min_limit=0, **kw)
+    assert zero_reserve_full.limit() == 0
     unreadable = runner.Queue(tmp_path / "r5", [], load=lambda ep: None, reserve=4, **kw)
     assert unreadable.limit() == 26
+
+
+def test_backlog_waits_for_capacity_when_zero_free_slots(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0)
+    monkeypatch.setenv("GPU_PRIORITY", backlog.BACKLOG_PRIORITY)
+    queue_dir = tmp_path / "q"
+    queue_dir.mkdir()
+    write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "wait for free slot"}))
+    fake = FakeOpen()
+    lock = threading.Lock()
+    state = {"sleeps": 0, "bodies_while_full": []}
+
+    def load(ep):
+        with lock:
+            return 30.0 if state["sleeps"] < 3 else 20.0
+
+    def sleep(secs):
+        with lock:
+            if state["sleeps"] < 2:
+                state["bodies_while_full"].append(len(fake.bodies))
+            state["sleeps"] += 1
+
+    backlog.run_once(queue_dir, tmp_path / "run", open_url=fake, status_file=status(tmp_path),
+                     sleep=sleep, check=lambda ep: True, load=load)
+    assert state["sleeps"] >= 3
+    assert state["bodies_while_full"] == [0, 0]
+    assert len(fake.bodies) == 1
+
+
+def test_conftest_isolates_both_serving_and_runner_status_file():
+    assert serving.STATUS_FILE != runner.Path("/home/stephen/glassland/gpu/STATUS.json")
+    assert runner.STATUS_FILE != runner.Path("/home/stephen/glassland/gpu/STATUS.json")
+    assert serving.STATUS_FILE == runner.STATUS_FILE
 
 
 def test_reserve_comes_from_the_environment(monkeypatch):
