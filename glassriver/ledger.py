@@ -101,11 +101,11 @@ def _locked(ledger: Path):
     with open(ledger.with_name(ledger.name + ".lock"), "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         saved = json.loads(ledger.read_text()) if ledger.exists() else {}
-        state = {"spent_usd": float(saved.get("spent_usd", 0.0)),
+        state = {"spent_usd": float(saved.get("spent_usd", 0.0)), "estimated_usd": float(saved.get("estimated_usd", 0.0)),
                  "reserved": dict(saved.get("reserved", {})), "adopted": dict(saved.get("adopted", {}))}
         _refresh(state, ledger)
         yield state
-        out = {k: v for k, v in state.items() if k == "spent_usd" or v}
+        out = {k: v for k, v in state.items() if k == "spent_usd" or v}  # estimated_usd is not written while 0
         if out != saved:
             tmp = ledger.with_name(f"{ledger.name}.{os.getpid()}.tmp")
             tmp.write_text(json.dumps(out))
@@ -173,15 +173,19 @@ class Budget:
                 self.parent.settle(worst, 0.0)
             raise
 
-    def settle(self, worst: float, actual: float) -> None:
+    def settle(self, worst: float, actual: float, estimated: float = 0.0) -> None:
+        """Release a reservation of `worst` and book `actual`. `estimated` is the part of `actual` that is a guess, not a
+        measured or reported cost (a call that timed out may still be billed). The ledger keeps it in `estimated_usd`,
+        a part of `spent_usd`, so the cap counts it and a reader can tell it from a reported cost."""
         with _locked(self.ledger) as state:
             left = state["reserved"].pop(self.owner, 0.0) - worst
             if left > 1e-12:
                 state["reserved"][self.owner] = left
             state["spent_usd"] = round(state["spent_usd"] + actual, 9)
+            state["estimated_usd"] = round(state["estimated_usd"] + estimated, 9)
             _booked[str(self.ledger)] = booked(self.ledger) + actual
         if self.parent:
-            self.parent.settle(worst, actual)
+            self.parent.settle(worst, actual, estimated)
 
 
 _budgets: dict[str, Budget] = {}

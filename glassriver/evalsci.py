@@ -10,6 +10,8 @@
   and metric that a different paper reports as a baseline. The database holds no reproduction run, so
   this is the only independent check it supports.
 - Setting spread: one paper, one model, one eval, one metric, several values under different stated settings.
+- Rank flips: one paper, eval and metric, two or more models, two or more stated settings. Counts model pairs
+  whose order differs between settings. This is the one harness-sensitivity measure the data supports.
 - Stated uncertainty: the extracted `uncertainty` text, parsed into an interval, an sd (with a standard error
   when the run count is stated), a bare number or a test. Checks that a value lies inside its own interval.
 
@@ -229,6 +231,38 @@ def setting_spread(rows: list[dict]) -> dict:
             "spread_min_median_max": [s[0], s[len(s) // 2], s[-1]] if s else None, "groups": spreads}
 
 
+def rank_flips(rows: list[dict]) -> dict:
+    """Model pairs whose order changes between stated settings of one paper, eval and metric.
+
+    A pair counts when two or more conditions (setting, judge) hold exactly one value for each model and the
+    two values differ. A flip means the order differs between two such conditions. The settings are not
+    controlled perturbations, so a flip can come from a different subset.
+    """
+    groups: dict[tuple, dict[tuple, dict[int, list[float]]]] = {}
+    for r in rows:
+        if r["model_id"] is not None and r["eval_id"] is not None:
+            key = (r["arxiv_id"],) + tuple(r[f] for f in ("eval_id", "metric", "unit", "attack_id", "guardrail_id"))
+            groups.setdefault(key, {}).setdefault((r["setting"], r["judge"]), {}).setdefault(
+                r["model_id"], []).append(r["value"])
+    out = []
+    for key, conds in groups.items():
+        pairs = flips = 0
+        models = sorted({m for c in conds.values() for m in c})
+        for i, a in enumerate(models):
+            for b in models[i + 1:]:
+                signs = [c[a][0] > c[b][0] for c in conds.values()
+                         if len(c.get(a, [])) == 1 and len(c.get(b, [])) == 1 and c[a][0] != c[b][0]]
+                if len(signs) >= 2:
+                    pairs += 1
+                    flips += len(set(signs)) == 2
+        if pairs:
+            out.append({"arxiv_id": key[0], "eval_id": key[1], "metric": key[2], "conditions": len(conds),
+                        "pairs": pairs, "flips": flips})
+    return {"groups": len(out), "papers": len({x["arxiv_id"] for x in out}),
+            "pairs": sum(x["pairs"] for x in out), "flips": sum(x["flips"] for x in out),
+            "groups_with_flip": sum(x["flips"] > 0 for x in out), "detail": out}
+
+
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
 _INTERVAL = re.compile(rf"\[\s*({_NUM})\s*,\s*({_NUM})\s*\]|({_NUM})\s*%?\s+to\s+({_NUM})")
 _SD = re.compile(rf"±\s*({_NUM})\s*(?:sd|std)\b|\b(?:sd|std)\s+({_NUM})", re.I)
@@ -301,6 +335,7 @@ def report(con: sqlite3.Connection) -> dict:
     deltas, skipped = top_deltas(rows)
     coverage, tags = contamination(rows, load_tags())
     prov, spread, stated = provenance(rows), setting_spread(rows), stated_uncertainty(rows)
+    flips = rank_flips(rows)
     keep = ("id", "arxiv_id", "model_raw", "eval_raw", "metric", "unit", "value", "value_text",
             "n_samples", "ci95", "count_check")
     half = sorted((r["ci95"][1] - r["ci95"][0]) / 2 / SCALE[r["unit"]] * 100 for r in ci)
@@ -321,6 +356,7 @@ def report(con: sqlite3.Connection) -> dict:
             "contamination": coverage,
             "provenance": {k: v for k, v in prov.items() if k != "pairs"},
             "setting_spread": {k: v for k, v in spread.items() if k != "groups"},
+            "rank_flips": {k: v for k, v in flips.items() if k != "detail"},
             "stated_uncertainty": {k: v for k, v in stated.items() if k != "parsed"},
             "assumptions": list(ASSUMPTIONS),
         },
@@ -329,6 +365,7 @@ def report(con: sqlite3.Connection) -> dict:
         "contamination": tags,
         "provenance_pairs": prov["pairs"],
         "setting_spread": spread["groups"],
+        "rank_flips": flips["detail"],
         "stated_uncertainty": stated["parsed"],
     }
 
