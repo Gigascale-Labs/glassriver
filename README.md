@@ -146,6 +146,12 @@ uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptos
 uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptoss --rubric consolidate.md --runs 3 --out eval/runs/merge_audit_gptoss_a.jsonl
 ```
 
+### Merge-decision gold set (GR 139)
+
+`eval/merge_gold.jsonl` holds 106 labelled merge decisions from `merge_decisions` (LLM judge only; 46 "same", 60 "different"). The sample is in `eval/merge_gold_sample.json`: `random.Random(13902)`, all 48 "same" and 60 of 261 "different". 2 items are left out because one name has no result rows.
+Each item has one label from an Opus (low effort) subagent. The labeller saw both names, their spellings and up to 3 result rows with paper links. It never saw the judge verdict, its reason or entity ids. Low-confidence items were labelled again from the papers (`research`); that label replaces the first. Then a strict-rubric adjudication pass (`adjudicate`) labelled all first-pass disagreements with the judge, mixed with as many random agreements and without the verdict; its label is final. 20 items have a second label for agreement.
+`python3 eval/merge_gold.py score` prints the precision of merges, the agreement for each stratum and kind (Wilson 95%), a pool-weighted agreement and every disagreement.
+
 ### Judge agreement
 
 `eval/judge_gold.jsonl` holds hand-labelled rows. `uv run glassriver
@@ -334,3 +340,11 @@ Draw: `random.Random(6501).sample` over the sorted (catalogue, key) pool of each
 
 Each lead has one label from an Opus (low effort) subagent that read the release and paper pages with web tools. It saw the lead and the gate rubric only, never the pipeline verdict. A label has a verdict, four booleans (usable, useful, original, credible), a one-line reason and a source URL. Batches of 25, at most 6 labellers at a time.
 `python3 eval/gate_gold_v2.py score` prints the agreement of the pipeline verdict with the labels and every disagreement. Run `inputs` and `build` with `GLASSBAY_DIR` set to a GlassBay checkout.
+
+### Candidate-tier gold set (GR 139)
+
+`eval/candidate_gold.jsonl` holds 180 labelled GlassBay candidate entries (`catalogs/_candidates`, tier `candidate`, pool 1243). The sample is in `eval/candidate_gold_sample.json`: `random.Random(13901)`, at least 15 entries for each catalogue (or its whole pool), the rest in proportion to pool size.
+Each entry has one label from an Opus (low effort) subagent that used web tools. The labeller saw name, catalogue, links, license, release date, details and params. It never saw `behavior`, `limitation`, `tags` or `tier`.
+Fields: exists, name, links, catalog_fit, license, date, clearly_wrong, error types, reason, source URL.
+`python3 eval/candidate_gold.py score` prints accuracy for each field and catalogue (Wilson 95%) and a pool-weighted estimate.
+`eval/candidate_gold_wrong.json` lists the entries labelled clearly wrong, for the site team to fix or remove.
