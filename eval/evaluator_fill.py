@@ -614,8 +614,12 @@ def build(labels_dir):
                 rows[r["id"]] = {k: r.get(k) for k in ("id", "evaluator", "evidence", "source")}
             else:
                 bad.append(r.get("id") if isinstance(r, dict) else str(r)[:40])
+    missing = sorted(ids - set(rows))
+    if not ids or bad or missing:
+        print(f"refused to write {GOLD.name}: {len(rows)}/{len(ids)} valid; rejected={bad}; missing={len(missing)}")
+        raise SystemExit(1)
     GOLD.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()))
-    print(len(rows), "labels written; rejected:", bad)
+    print(f"{len(rows)}/{len(ids)} labels written; rejected: {bad}")
 
 
 def score(preds_path=None, gold_path=None, sample_path=None):
@@ -643,6 +647,10 @@ def score(preds_path=None, gold_path=None, sample_path=None):
     rows = [(items[k], gold[k]) for k in items if k in gold]
     if not rows:
         print("labels n=0")
+        return
+    missing_ids = [k for k in items if k not in gold]
+    if missing_ids:
+        print(f"labels incomplete: {len(rows)}/{len(items)} present ({len(missing_ids)} missing)")
         return
     kk = [(i, g) for i, g in rows if i["pred"] in KNOWN]
     uu = [(i, g) for i, g in rows if i["pred"] == "unknown"]

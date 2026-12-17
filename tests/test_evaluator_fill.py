@@ -248,7 +248,9 @@ def make_files(tmp_path, monkeypatch):
 
 
 def test_build_rejects_malformed_unclosed_and_foreign_labels(tmp_path, monkeypatch, capsys):
-    make_files(tmp_path, monkeypatch)
+    items = make_files(tmp_path, monkeypatch)
+    sentinel = json.dumps({"id": "evals/existing", "evaluator": "unknown", "evidence": "keep"}) + "\n"
+    ef.GOLD.write_text(sentinel)
     d = tmp_path / "labels"
     d.mkdir()
     good = {"id": "evals/k0", "evaluator": "third-party", "evidence": "MIT authors", "source": "https://arxiv.org/abs/1"}
@@ -259,9 +261,46 @@ def test_build_rejects_malformed_unclosed_and_foreign_labels(tmp_path, monkeypat
     (d / "batch-02.labels.jsonl").write_text(json.dumps({**good, "id": "evals/not-in-sample"}) + "\n" + json.dumps({**good, "id": "evals/k3"}) + "\n")
     (d / "batch-03.labels.jsonl").write_text(json.dumps({**good, "id": ["unhashable"]}) + "\n")
     (d / "batch-04.labels.jsonl").write_text(json.dumps({**good, "id": {"nested": 1}}) + "\n")
-    ef.build(d)
+    with pytest.raises(SystemExit) as exc:
+        ef.build(d)
+    assert exc.value.code != 0
+    assert ef.GOLD.read_text() == sentinel  # rejected or incomplete batches must not overwrite GOLD
+
+    # Valid labels with a missing sample ID also refuse to overwrite GOLD (even with 0 rejected lines).
+    d_missing = tmp_path / "labels_missing"
+    d_missing.mkdir()
+    (d_missing / "batch-01.labels.jsonl").write_text("".join(
+        json.dumps({**good, "id": k}) + "\n" for k in sorted(items)[:-1]
+    ))
+    with pytest.raises(SystemExit) as exc2:
+        ef.build(d_missing)
+    assert exc2.value.code != 0
+    assert ef.GOLD.read_text() == sentinel
+
+    # Complete valid labels for all expected sample IDs succeed and write GOLD.
+    d_ok = tmp_path / "labels_ok"
+    d_ok.mkdir()
+    (d_ok / "batch-01.labels.jsonl").write_text("".join(
+        json.dumps({"id": k, "evaluator": "unknown", "evidence": "none stated"} if k.startswith("evals/u")
+                   else {**good, "id": k}) + "\n"
+        for k in sorted(items)
+    ))
+    ef.build(d_ok)
     got = [json.loads(line)["id"] for line in ef.GOLD.read_text().splitlines()]
-    assert got == ["evals/k0", "evals/u0"]  # an unknown label needs no source; foreign or non-string ids are rejected without TypeError
+    assert got == sorted(items)
+
+
+def test_score_refuses_partial_gold_labels(tmp_path, monkeypatch, capsys):
+    items = make_files(tmp_path, monkeypatch)
+    ef.PREDICTIONS.write_text("".join(json.dumps({"id": k, "final": v["pred"], "quote_ok": True}) + "\n" for k, v in items.items()))
+    ef.GOLD.write_text("".join(
+        json.dumps({"id": k, "evaluator": v["pred"], "evidence": "e", "source": "https://x"}) + "\n"
+        for k, v in list(items.items())[:-1]
+    ))
+    ef.score(ef.PREDICTIONS, ef.GOLD, ef.SAMPLE)
+    out = capsys.readouterr().out
+    assert "labels incomplete: 6/7 present (1 missing)" in out
+    assert "precision," not in out
 
 
 def test_score_with_zero_counts(tmp_path, monkeypatch, capsys):
