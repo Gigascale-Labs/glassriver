@@ -240,3 +240,17 @@ def test_pair_audit_summary_counts_false_and_true_merges():
     assert s["failed_per_run"] == [0, 1]
     assert s["false_merges_per_run"] == [1, 0]
     assert s["true_merges_per_run"] == [1, 1]
+
+
+def test_model_name_equal_to_dataset_name():
+    own = verify.checks(row(model_raw="Harm-Bench", eval_raw="HarmBench"), TABLE, "")[0]
+    assert own and own.startswith("model name equals the row's own eval name")
+    # a name that is also a model elsewhere is not a hard fail
+    assert verify.checks(row(model_raw="WildGuard", eval_raw="WildGuard"), TABLE, "", known_models=frozenset({"wildguard"}))[0] is None
+    assert verify.checks(row(model_raw="GPT-4o", eval_raw="HarmBench"), TABLE, "")[0] is None
+    assert verify.checks(row(model_raw="", eval_raw=""), TABLE, "")[0] is None  # empty names
+    assert verify.checks(row(model_raw="x", eval_raw=None), TABLE, "")[0] is None
+    ds = frozenset({"Dolly Info Extraction"})
+    hard, notes = verify.checks(row(model_raw="Dolly", eval_raw="Dolly Info Extraction"), TABLE, "", ds)
+    assert hard is None and any("matches a dataset name" in n for n in notes)
+    assert not any("matches a dataset" in n for n in verify.checks(row(model_raw="Doll", eval_raw="x"), TABLE, "", ds)[1])
