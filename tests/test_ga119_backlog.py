@@ -415,3 +415,132 @@ def test_reserve_comes_from_the_environment(monkeypatch):
     assert backlog.reserve() == backlog.RESERVE
     monkeypatch.setenv("BACKLOG_RESERVE", "-3")
     assert backlog.reserve() == 0
+
+
+def test_backlog_limit_drops_to_zero_after_earlier_readable_metrics(tmp_path):
+    status_path = status(tmp_path)
+    readings = [0.0]
+
+    def load(ep):
+        val = readings[0]
+        if isinstance(val, Exception):
+            raise val
+        return val
+
+    q = runner.Queue(tmp_path / "run", [], status_file=status_path, sleep=lambda s: None,
+                     check=lambda ep: True, load=load, reserve=4)
+    assert q.limit() == 26
+    assert q.metrics_ok is True
+
+    # Populate others_seen (> 1 other request) before metrics become unreadable.
+    readings[0], q.sampled = 5.0, None
+    assert q.limit() == 21
+    assert q.others == 5.0 and q.others_seen is not None
+
+    # Unreadable /metrics after prior readable scrapes must clear stale load and return 0 (not fallback to others or SHARED_CONCURRENCY).
+    readings[0], q.sampled = None, None
+    assert q.limit() == 0
+    assert q.metrics_ok is False and q.others is None
+    assert q.limit() == 0  # Stays 0 on cached unreadable state within SAMPLE_SECONDS.
+
+    # Fresh readable reading admits work again; raising load() clears metrics and returns 0.
+    readings[0], q.sampled = 10.0, None
+    assert q.limit() == 16
+    readings[0], q.sampled = OSError("metrics down"), None
+    assert q.limit() == 0
+    assert q.metrics_ok is False and q.others is None
+
+    # Unavailable STATUS.json after readable metrics also returns 0.
+    readings[0], q.sampled = 0.0, None
+    assert q.limit() == 26
+    status(tmp_path, status="stopped")
+    q.sampled = None
+    assert q.limit() == 0
+    assert q.metrics_ok is False and q.others is None
+
+
+def test_backlog_limit_does_not_use_stale_others_during_concurrent_unreadable_refresh(tmp_path):
+    status_path = status(tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+    phase = {"step": 0, "calls": 0}
+
+    def load(ep):
+        phase["calls"] += 1
+        if phase["step"] == 0:
+            return 0.0
+        entered.set()
+        assert release.wait(timeout=5)
+        return None
+
+    q = runner.Queue(tmp_path / "run", [], status_file=status_path, sleep=lambda s: None,
+                     check=lambda ep: True, load=load, reserve=4)
+    assert q.limit() == 26
+    assert q.others == 0.0 and q.metrics_ok is True
+
+    phase["step"] = 1
+    q.sampled = None
+    results = []
+    t1 = threading.Thread(target=lambda: results.append(q.limit()))
+    t2 = threading.Thread(target=lambda: results.append(q.limit()))
+    t1.start()
+    assert entered.wait(timeout=5)
+    t2.start()
+    threading.Event().wait(0.05)  # Give t2 a moment to contend on limit() while t1 is mid-scrape.
+    release.set()
+    t1.join(timeout=5)
+    t2.join(timeout=5)
+    assert results == [0, 0]
+    assert phase["calls"] == 2  # One initial scrape + one coalesced refresh.
+    assert q.others is None and q.metrics_ok is False
+
+
+def test_server_load_rejects_empty_and_malformed_metrics():
+    payload = {"status": 200, "body": b""}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(payload["status"])
+            self.end_headers()
+            self.wfile.write(payload["body"])
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    ep = {"base_url": f"http://127.0.0.1:{port}/v1"}
+    try:
+        payload["body"] = (
+            b'vllm:num_requests_running{engine="0",model_name="m"} 2.0\n'
+            b'vllm:num_requests_waiting{engine="0",model_name="m"} 3.0\n'
+        )
+        assert runner.server_load(ep) == 5.0
+
+        payload["body"] = (
+            b'vllm:num_requests_running{engine="0",model_name="m"} 0.0\n'
+            b'vllm:num_requests_waiting{engine="0",model_name="m"} 0.0\n'
+        )
+        assert runner.server_load(ep) == 0.0
+
+        for bad in (
+            b"",
+            b"<html>502 Bad Gateway</html>\n",
+            b'vllm:num_requests_running{engine="0"}\n',
+            b'vllm:num_requests_running{engine="0" 1.0\n',
+            b'vllm:num_requests_running{engine="0"} NaN\n',
+            b'vllm:num_requests_running{engine="0"} inf\n',
+        ):
+            payload["body"] = bad
+            assert runner.server_load(ep) is None
+
+        payload["status"] = 503
+        payload["body"] = b'vllm:num_requests_running{engine="0"} 1.0\n'
+        assert runner.server_load(ep) is None
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    assert runner.server_load({"base_url": f"http://127.0.0.1:{port}/v1"}) is None
