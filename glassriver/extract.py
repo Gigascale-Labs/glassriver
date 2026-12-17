@@ -400,7 +400,7 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
 
     async def go():
         try:
-            return await gather_bounded(chunks, one, cfg["concurrency"])
+            return await gather_bounded(chunks, one, config.concurrency(cfg, ep))
         finally:
             await client.aclose()
 

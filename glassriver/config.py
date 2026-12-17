@@ -69,3 +69,11 @@ def endpoint(cfg: dict, stage: str, name: str | None = None) -> dict:
             b._floor_applied = True
         ep["budget"] = b
     return ep
+
+
+def concurrency(cfg: dict, ep: dict) -> int:
+    """Requests in flight for one stage. A local endpoint uses the per-agent cap of the gpu/STATUS.json note (8 when the note
+    names none), at most the server's slots; any other endpoint uses cfg["concurrency"]. See serving.local_concurrency."""
+    from . import serving
+
+    return serving.local_concurrency(cfg["concurrency"], ep.get("base_url"))

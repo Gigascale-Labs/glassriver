@@ -7,7 +7,10 @@ measures each one on a model before an endpoint turns it on.
 
   prompt_cache: marker   put an Anthropic-style cache_control marker on the fixed system text
   answer_cache: <dir>    store answers and reuse them for identical requests at temperature 0
-  think_tokens: <n>      local vLLM thinking model: think for at most n tokens, then answer
+  think_tokens: <n>      local vLLM thinking model: think for at most n tokens, then answer (client side, two calls when cut)
+  thinking_budget: <n>   local vLLM thinking model: send `thinking_token_budget` n (server side, one call). The server needs
+                         --reasoning-parser and/or --reasoning-config (docs.vllm.ai/en/latest/features/reasoning_outputs.html,
+                         "Thinking Budget Control"). If it answers HTTP 400, the client switches to think_tokens (n when unset).
   strict_json: false     send no response_format (default: the JSON schema is sent)
   extra_body: {...}      merged into each request (reasoning cap, provider pin, chat_template_kwargs)
 """
@@ -27,6 +30,7 @@ from typing import Any, Awaitable, Callable, Iterable, TypeVar
 
 import httpx
 
+from . import serving
 from .ledger import Budget, BudgetExceeded, get_budget, spend  # noqa: F401 - callers import them from here
 
 T = TypeVar("T")
@@ -56,6 +60,8 @@ def fill(name: str, **values: str) -> str:
 CONTEXT_MARGIN = 512
 CHARS_PER_TOKEN = 2.5
 MIN_OUT_TOKENS = 256
+PARSE_RETRIES = 1  # An answer that does not parse is asked again at most once: a retry repeats the whole generation.
+PARSE_RETRY_TEMPERATURE = 0.6  # Temperature 0 gives the same text again. A retry samples. (Assumed value, not measured.)
 CONNECT_RETRIES = 8  # waits of 5, 10, 20, 40, 60, 60, 60, 60 s (about 5 min) while the server restarts
 
 
@@ -65,6 +71,10 @@ SENT_FAILURES = (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)
 THINK_END = "</think>"
 THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
+
+
+class BadAnswer(Exception):
+    """The reply text is not the JSON the schema asks for."""
 
 
 @dataclass
@@ -121,6 +131,9 @@ class Client:
         self.prompt_cache = ep.get("prompt_cache")
         self.answer_cache = ep.get("answer_cache")
         self.think_tokens = ep.get("think_tokens")
+        self.thinking_budget = ep.get("thinking_budget")  # server-side cap; None once the server refuses it
+        self.answers, self.run_log = 0, None  # one log line per client: see aclose()
+        self.stats_file = Path(ep["call_log"]).parent / "serve_stats.jsonl" if ep.get("call_log") else None
         self.strict_json = ep.get("strict_json", True)
         self.base_url = ep["base_url"]
         # base_url may name several servers of one model, separated by "|". Requests go round-robin.
@@ -152,7 +165,11 @@ class Client:
         Put the fixed text in `system`: servers cache a shared prompt prefix, not a shared suffix."""
         # The cap comes before the body, the cache key and the worst-case cost. With think_tokens, the
         # second call carries the thinking in its prompt, so that room is kept free too.
-        max_tokens = self.cap_tokens(system, user, max_tokens, self.think_tokens or 0)
+        if self.run_log is None:
+            self.run_log = serving.RunLog(f"llm {self.model}", self.base_url)  # The clock and the cache counters start at the first call.
+        answer_max = max_tokens
+        # With thinking_budget the one call holds the thinking and the answer, so max_tokens covers both.
+        max_tokens = self.cap_tokens(system, user, max_tokens + (self.thinking_budget or 0), self.think_tokens or 0)
         # An empty system text is sent as before. With prompt_cache set it is left out, and then there is no
         # marker: a marker marks the fixed text only, never the per-item user text.
         messages = [{"role": "system", "content": system}] if system or not self.prompt_cache else []
@@ -169,6 +186,8 @@ class Client:
             **self.extra,
             **self._body_extra(),
         }
+        if self.thinking_budget:
+            body["thinking_token_budget"] = self.thinking_budget
         if self.prompt_cache:
             body.setdefault("usage", {"include": True})  # the response then carries cached tokens and the billed cost
         if self.strict_json:
@@ -193,6 +212,7 @@ class Client:
         last: Exception | None = None
         down = 0  # connect failures: the server is restarting. Wait; this is not a model error.
         attempt = -1
+        unparsed = 0  # replies that were not the JSON asked for
         while attempt < 2:
             attempt += 1
             wait = 0
@@ -209,23 +229,43 @@ class Client:
             try:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
-                if self.think_tokens:
+                if self.think_tokens and "thinking_token_budget" not in body:
                     choice = await self._bounded(http, body, name, answer, worst)
                 else:
                     choice = await self._post(http, body, name, answer, worst)
                 if choice.get("finish_reason") == "length":
                     # Runaway output. A retry would bill the same again.
                     raise RuntimeError(f"{name}: output hit max_tokens={body['max_tokens']}")
-                text = choice["message"]["content"]
-                answer.data = json.loads(_strip_fence(text)) if self.strict_json else _find_json(text, schema)
+                try:
+                    text = choice["message"]["content"]
+                    answer.data = json.loads(_strip_fence(text)) if self.strict_json else _find_json(text, schema)
+                except (ValueError, KeyError, TypeError, AttributeError) as e:
+                    raise BadAnswer(f"{type(e).__name__}: {str(e)[:150]}") from None
                 answer.seconds = time.monotonic() - start
+                self.answers += 1
                 if stored:
                     self._store(stored, answer.data)
                 return answer
+            except BadAnswer as e:
+                last = e
+                unparsed += 1
+                answer.errors.append("BadAnswer")
+                self._log(name, None, None, f"BadAnswer: {e}")
+                if unparsed > PARSE_RETRIES:
+                    break  # Each retry bills the whole generation again.
+                body = {**body, "temperature": PARSE_RETRY_TEMPERATURE}  # Temperature 0 repeats the same text.
             except httpx.HTTPStatusError as e:
                 last = e
                 answer.errors.append(f"HTTP {e.response.status_code}")
                 self._log(name, None, None, f"HTTP {e.response.status_code}: {e.response.text[:300]}")
+                if "thinking_token_budget" in body and serving.budget_unsupported(e.response.status_code, e.response.text):
+                    # The server runs without a reasoning parser. Bound the thinking on the client instead.
+                    self.think_tokens = self.think_tokens or self.thinking_budget
+                    self.thinking_budget = None
+                    body = {k: v for k, v in body.items() if k != "thinking_token_budget"}
+                    body["max_tokens"] = max_tokens = self.cap_tokens(system, user, answer_max, self.think_tokens or 0)
+                    attempt -= 1  # the refusal does not use one of the 3 model attempts
+                    continue
                 if e.response.status_code not in (408, 429) and e.response.status_code < 500:
                     break  # 4xx (402 no credit, 400 bad request): retrying cannot help
                 await asyncio.sleep(2**attempt)
@@ -380,6 +420,18 @@ class Client:
     async def aclose(self) -> None:
         for http in self.pool:
             await http.aclose()
+        if self.run_log is not None and self.answers:
+            # One line per client (GR 61): answers per hour and the prefix cache hit rate, so a later run shows what a change gained.
+            record = self.run_log.finish(self.answers)
+            if self.stats_file:
+                try:
+                    self.stats_file.parent.mkdir(parents=True, exist_ok=True)
+                    with open(self.stats_file, "a") as f:
+                        f.write(json.dumps({**record, "model": self.model, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}) + "\n")
+                except OSError:
+                    pass
+            self.run_log = None
+            self.answers = 0
 
 
 def _strip_fence(text: str) -> str:

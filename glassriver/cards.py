@@ -164,7 +164,7 @@ def link(cfg: dict, pub, todo: list[tuple[dict, list[tuple[str, str]]]], counts)
         nonlocal client
         client = Client(ep)
         try:
-            return await gather_bounded(todo, one, cfg["concurrency"])
+            return await gather_bounded(todo, one, config.concurrency(cfg, ep))
         finally:
             await client.aclose()
 
