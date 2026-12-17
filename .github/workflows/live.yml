@@ -2,11 +2,10 @@ name: Live updates
 # Reads new papers from las-new-papers data/raw (sparse clone kept current by git fetch),
 # runs the pipeline on the local model (USD 0, no OpenRouter), exports data/results.json,
 # and commits changes. DISABLED. User decision 2026-12-16: the daily run is a local timer
-# on the workstation (GA 50 scheduler), not this workflow. Kept for reference.
+# on the workstation (GA 50 scheduler), not this workflow. No schedule trigger: a hosted runner
+# cannot reach the local model. The timer is deploy/gr1-live/ (run_live.py, install.sh).
+# Kept for reference; run by hand only.
 on:
-  schedule:
-    # Daily at 08:15 UTC.
-    - cron: '15 8 * * *'
   workflow_dispatch:
     inputs:
       usd_cap:
