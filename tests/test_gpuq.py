@@ -65,6 +65,29 @@ def test_concurrency_follows_the_note(tmp_path, note, expected):
     assert runner.concurrency(status_file(tmp_path, note)) == expected
 
 
+@pytest.mark.parametrize("note,expected", [
+    ("Total concurrency 16.", 16),
+    ("Total concurrency 24.", 24),
+    ("Total concurrency 48.", 48),
+    ("Total concurrency 64.", 48),
+    ("Total concurrency 4.", 8),
+    ("Total concurrency 0.", 8),
+    ("No slot count here.", 16),
+    ("", 16),
+])
+def test_worker_pool_follows_the_slots(tmp_path, note, expected):
+    assert runner.worker_pool(status_file(tmp_path, note)) == expected
+
+
+def test_worker_pool_without_a_status_file(tmp_path):
+    assert runner.worker_pool(tmp_path / "missing.json") == 16
+
+
+def test_limit_reaches_24_with_24_slots(tmp_path):
+    note = "Total concurrency 24. GR66 queue may use 24."
+    assert runner.concurrency(status_file(tmp_path, note)) == 24
+
+
 def test_queue_stays_under_the_limit_and_ends(tmp_path):
     job = Echo(n=60)
     make(tmp_path, job, "Keep concurrency per agent at 3 or less.").main()
