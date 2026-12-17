@@ -7,6 +7,7 @@ the worst case (whole conversation plus the output cap) from OpenRouter's public
 for a final turn. It never sends a turn that could pass the budget. Needs OPENROUTER_API_KEY.
 Every OpenRouter call also counts against usd_cap in the shared spend ledger (glassriver/ledger.py).
 """
+import http.client
 import json
 import sys
 import threading
@@ -204,7 +205,7 @@ def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
         raise RuntimeError("Set OPENROUTER_API_KEY")
     body = {**body, "usage": {"include": True}}  # OpenRouter then reports the billed cost
     budget, worst, rates = reserve(body)
-    actual = 0.0
+    actual = guessed = 0.0
     try:
         result = _send(body, None, open_url, sleep)
         actual = ledger.spend(result.get("usage") or {}, [rates[0] * 1e6, rates[1] * 1e6], worst)
@@ -212,8 +213,13 @@ def post(body, open_url=urllib.request.urlopen, sleep=time.sleep):
     except ValueError:  # the server answered with text that is not JSON, so it may have billed
         actual = worst
         raise
+    except (TimeoutError, ConnectionError, http.client.HTTPException):
+        # The failure came after the request was sent (a read timeout, a dropped connection, a cut reply), so it may still be billed.
+        # urllib wraps a failure to connect or to send in a URLError, which books 0.
+        actual = guessed = worst
+        raise
     finally:
-        budget.settle(worst, actual)
+        budget.settle(worst, actual, guessed)
 
 
 def _send(body, local, open_url, sleep):

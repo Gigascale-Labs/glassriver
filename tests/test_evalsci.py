@@ -1,6 +1,7 @@
 """Evaluation-science checks: intervals, count consistency, comparisons."""
 
 import json
+import re
 import sqlite3
 
 import pytest
@@ -88,6 +89,13 @@ def test_every_contamination_tag_has_a_source():
     assert len({(t["benchmark"], t["tag"]) for t in tags}) == len(tags)
 
 
+def test_every_contamination_source_is_pinned():
+    """A quote is checkable only against a fixed copy: a versioned arXiv page or a file at one commit."""
+    pinned = re.compile(r"^https://(arxiv\.org/(abs|html)/\d{4}\.\d{4,5}v\d+"
+                        r"|github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/)")
+    assert [t["source_url"] for t in evalsci.load_tags() if not pinned.match(t["source_url"])] == []
+
+
 @pytest.mark.parametrize("bad", [{"source_url": ""}, {"quote": ""}, {"tag": "dirty"}])
 def test_load_tags_rejects_an_unsourced_or_unknown_tag(tmp_path, bad):
     path = tmp_path / "tags.json"
@@ -131,6 +139,27 @@ def test_setting_spread_needs_two_conditions_and_two_values():
             prow(5, "q", 5.0, 1, setting="en"), prow(6, "q", 6.0, 1, setting="en")]
     out = evalsci.setting_spread(rows)
     assert (out["groups_with_spread"], out["groups"][0]["spread"], out["groups"][0]["conditions"]) == (1, 4.0, 2)
+
+
+def test_rank_flips_counts_order_changes_between_settings():
+    rows = [prow(1, "p", 10.0, 1, setting="a"), prow(2, "p", 20.0, 1, setting="a", model_id=3),
+            prow(3, "p", 30.0, 1, setting="b"), prow(4, "p", 20.0, 1, setting="b", model_id=3),
+            prow(5, "p", 10.0, 1, setting="c"), prow(6, "p", 10.0, 1, setting="c", model_id=3)]
+    out = evalsci.rank_flips(rows)
+    assert (out["groups"], out["pairs"], out["flips"], out["groups_with_flip"]) == (1, 1, 1, 1)
+
+
+def test_rank_flips_edge_cases():
+    assert evalsci.rank_flips([])["groups"] == 0
+    one = [prow(1, "p", 1.0, 1, setting="a"), prow(2, "p", 2.0, 1, setting="a", model_id=3)]
+    assert evalsci.rank_flips(one)["pairs"] == 0  # one condition
+    dup = one + [prow(3, "p", 2.0, 1, setting="b"), prow(4, "p", 1.0, 1, setting="b", model_id=3),
+                 prow(5, "p", 5.0, 1, setting="b")]  # two values for model 1 in "b"
+    assert evalsci.rank_flips(dup)["pairs"] == 0
+    unmatched = [prow(1, "p", 1.0, 1, setting="a", model_id=None), prow(2, "p", 2.0, 1, setting="b", model_id=None)]
+    assert evalsci.rank_flips(unmatched)["groups"] == 0
+    odd = [prow(1, "p", 1.0, 1, setting="[unclosed {\\n<|im_end|>"), prow(2, "p", 2.0, 1, setting="b")]
+    assert evalsci.rank_flips(odd)["groups"] == 0
 
 
 def test_run_reads_only_and_counts_pass_rows(tmp_path):

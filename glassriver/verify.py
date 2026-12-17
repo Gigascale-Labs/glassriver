@@ -82,9 +82,34 @@ def is_generic(name: str) -> bool:
     return not toks or all(t in GENERIC_NAMES for t in toks)
 
 
-def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]]:
-    """Returns (hard failure or None, notes for the judge)."""
+def norm_name(name: str | None) -> str:
+    return "".join(re.findall(r"[a-z0-9]+", (name or "").lower()))
+
+
+def name_toks(name: str | None) -> tuple[str, ...]:
+    return tuple(re.findall(r"[a-z0-9]+", (name or "").lower()))
+
+
+def known_models(pub) -> frozenset[str]:
+    """Normalised model names that occur next to a different eval name in the database."""
+    q = "SELECT DISTINCT model_raw, eval_raw FROM results WHERE model_raw IS NOT NULL AND model_raw != ''"
+    return frozenset(norm_name(m) for m, e in pub.execute(q).fetchall() if norm_name(m) != norm_name(e))
+
+
+def checks(row: dict, excerpt: str, context: str, datasets: frozenset[str] = frozenset(),
+           known_models: frozenset[str] = frozenset()) -> tuple[str | None, list[str]]:
+    """Returns (hard failure or None, notes for the judge).
+    `datasets`: eval names of the rows from the same excerpt. `known_models`: normalised names that
+    appear as a model next to a different eval elsewhere (WildGuard is a model and an eval).
+    A model name equal to the row's own eval name is a hard fail unless it is a known model.
+    A model name equal to, or a leading word run of, another eval name in the table is a note."""
     notes: list[str] = []
+    m = norm_name(row.get("model_raw"))
+    if m and m == norm_name(row.get("eval_raw")) and m not in known_models:
+        return f"model name equals the row's own eval name: {row['model_raw']!r}", notes
+    mt = name_toks(row.get("model_raw"))
+    if mt and any(name_toks(d)[:len(mt)] == mt for d in datasets):
+        notes.append(f"model name {row['model_raw']!r} matches a dataset name in the same table")
     n = parse_number(row["value_text"])
     if n is None:
         return "value_text holds no number", notes
@@ -98,7 +123,8 @@ def checks(row: dict, excerpt: str, context: str) -> tuple[str | None, list[str]
     if row["unit"] == "%" and not (-100 <= row["value"] <= 100):
         notes.append("percent outside [-100, 100]")
     if row["unit"] == "fraction" and not (-1 <= row["value"] <= 1):
-        notes.append("fraction outside [-1, 1]")
+        # A fraction above 1 is a percent under the wrong unit (GR batch 3: 94 exported rows). The row cannot be compared, so it fails here.
+        return f"unit fraction but value {row['value']:g} is outside [-1, 1]", notes
     for field in ("model_raw", "eval_raw"):
         kind = field.removesuffix("_raw")
         if not row[field]:
@@ -236,6 +262,7 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
     first = cfg.get("verify_stage1")  # cheap first-pass endpoint; only its non-pass rows reach the final judge
     ep1 = config.endpoint(cfg, "verify", first) if first else None
     lin = lineage.describe(cfg, "verify", [ep1, ep] if ep1 else [ep], [rubric, "scope.md", "scope_interp.md"], ["verify.py", "llm.py"], SCHEMA)
+    known = known_models(pub)
     for (aid, ref), rs in groups.items():
         ex = work.execute("SELECT kind, ref, text FROM chunks WHERE arxiv_id = ? AND ref = ?", (aid, ref)).fetchone()
         ctx = work.execute("SELECT title || ' ' || abstract FROM corpus WHERE arxiv_id = ?", (aid,)).fetchone()
@@ -243,13 +270,14 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
             counts["no_excerpt"] += len(rs)
             continue
         keep, notes = [], []
+        datasets = frozenset(r["eval_raw"] for r in rs if r["eval_raw"])
         for r in rs:
             fixed = percent_as_fraction(r)
             if fixed is not None:  # the model wrote 86.7% as 0.867: restore the printed number
                 pub.execute("UPDATE results SET value = ? WHERE id = ?", (fixed, r["id"]))
                 r = {**r, "value": fixed}
                 counts["percent_fixed"] += 1
-            hard, n = checks(r, ex["text"], ctx[0] if ctx else "")
+            hard, n = checks(r, ex["text"], ctx[0] if ctx else "", datasets, known)
             if hard:
                 pub.execute(
                     "UPDATE results SET verdict = 'fail', verdict_reason = ?, judge_model = 'checks' WHERE id = ?",
