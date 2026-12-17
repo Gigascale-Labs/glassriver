@@ -131,31 +131,41 @@ def status(tmp_path, note):
 
 def test_server_slots_come_from_the_note(tmp_path):
     assert serving.server_slots(status(tmp_path, "Total concurrency 30. Other text.")) == 30
+    assert serving.agent_cap(status(tmp_path, "Keep concurrency per agent at 8 or less.")) == 8
+    assert serving.agent_cap(status(tmp_path, "Total concurrency 30.")) is None
     assert serving.server_slots(status(tmp_path, "no slot count")) is None
     assert serving.server_slots(tmp_path / "missing.json") is None
     (tmp_path / "bad.json").write_text("{not json")
     assert serving.server_slots(tmp_path / "bad.json") is None
 
 
-def test_a_local_endpoint_gets_the_server_slots_and_any_other_keeps_the_configured_limit(tmp_path, monkeypatch):
+def test_a_local_endpoint_gets_the_per_agent_cap_and_never_more_than_the_server_slots(tmp_path, monkeypatch):
     monkeypatch.delenv(serving.ENV_CONCURRENCY, raising=False)
-    path = status(tmp_path, "Total concurrency 30.")
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", path) == 30
-    assert serving.local_concurrency(16, "http://localhost:8301/v1", path) == 30
-    assert serving.local_concurrency(16, "https://openrouter.ai/api/v1", path) == 16
-    assert serving.local_concurrency(16, None, path) == 16
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", status(tmp_path, "none")) == 16
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", status(tmp_path, "Total concurrency 0")) == 16
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", status(tmp_path, "Total concurrency 900")) == serving.MAX_CONCURRENCY
-    assert serving.local_concurrency(0, "https://x.example/v1", path) == 1  # a zero count still runs one request
+    both = status(tmp_path, "Total concurrency 30. Keep concurrency per agent at 8 or less.")
+    local = "http://127.0.0.1:8311/v1"
+    assert serving.local_concurrency(16, local, both) == 8
+    assert serving.local_concurrency(16, "http://localhost:8301/v1", both) == 8
+    assert serving.local_concurrency(16, "https://openrouter.ai/api/v1", both) == 16
+    assert serving.local_concurrency(16, None, both) == 16
+    assert serving.local_concurrency(16, local, status(tmp_path, "Keep concurrency per agent at 8 or less.")) == 8
+    assert serving.local_concurrency(16, local, status(tmp_path, "Total concurrency 30.")) == 16  # only the total: configured, under 30
+    assert serving.local_concurrency(40, local, status(tmp_path, "Total concurrency 30.")) == 30
+    assert serving.local_concurrency(16, local, status(tmp_path, "Total concurrency 4. Keep concurrency per agent at 8 or less.")) == 4
+    assert serving.local_concurrency(16, local, status(tmp_path, "none")) == 16
+    assert serving.local_concurrency(16, local, status(tmp_path, "Total concurrency 0")) == 16
+    assert serving.local_concurrency(16, local, status(tmp_path, "concurrency per agent at 900 or less")) == serving.MAX_CONCURRENCY
+    assert serving.local_concurrency(0, "https://x.example/v1", both) == 1  # a zero count still runs one request
 
 
-def test_the_environment_overrides_the_slots(tmp_path, monkeypatch):
-    path = status(tmp_path, "Total concurrency 30.")
+def test_the_environment_can_lower_the_limit_and_never_raise_it(tmp_path, monkeypatch):
+    path = status(tmp_path, "Total concurrency 30. Keep concurrency per agent at 8 or less.")
+    local = "http://127.0.0.1:8311/v1"
     monkeypatch.setenv(serving.ENV_CONCURRENCY, "4")
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", path) == 4
+    assert serving.local_concurrency(16, local, path) == 4
+    monkeypatch.setenv(serving.ENV_CONCURRENCY, "20")  # above the note's cap: ignored
+    assert serving.local_concurrency(16, local, path) == 8
     monkeypatch.setenv(serving.ENV_CONCURRENCY, "many")  # not a number: ignored
-    assert serving.local_concurrency(16, "http://127.0.0.1:8311/v1", path) == 30
+    assert serving.local_concurrency(16, local, path) == 8
 
 
 def test_config_concurrency_reads_the_endpoint(monkeypatch):

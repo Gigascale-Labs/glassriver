@@ -1,7 +1,7 @@
 """Facts about the local model server, for speed. Standard library only (leads/ and gpuq/ import it too).
 
-  server_slots()        "Total concurrency N" from the note in gpu/STATUS.json (GR 61)
-  local_concurrency()   requests in flight for one stage: the server's slots for a local endpoint, else the configured limit
+  server_slots(), agent_cap()   "Total concurrency N" and "concurrency per agent at N or less" from the note in gpu/STATUS.json (GR 61)
+  local_concurrency()   requests in flight for one stage: the smaller of the two for a local endpoint, else the configured limit
   RunLog                one log line per run: items per hour and the prefix cache hit rate from the server's /metrics
 
 Thinking cap on a local vLLM server: send `thinking_token_budget` (docs.vllm.ai/en/latest/features/reasoning_outputs.html,
@@ -22,16 +22,25 @@ from urllib.parse import urlsplit
 
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 MIN_CONCURRENCY, MAX_CONCURRENCY = 1, 48
-ENV_CONCURRENCY = "GLASSRIVER_CONCURRENCY"  # An integer here wins over the status note and the config.
+ENV_CONCURRENCY = "GLASSRIVER_CONCURRENCY"  # An integer here lowers the limit. It never raises it.
+
+
+def _note(path=None) -> str:
+    try:
+        return str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
+    except (OSError, ValueError, AttributeError):
+        return ""
 
 
 def server_slots(path=None) -> int | None:
     """Slots the server has, from "Total concurrency N" in the STATUS.json note. None when the note names none."""
-    try:
-        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
-    except (OSError, ValueError, AttributeError):
-        return None
-    found = re.search(r"Total concurrency (\d+)", note)
+    found = re.search(r"Total concurrency (\d+)", _note(path))
+    return int(found.group(1)) if found else None
+
+
+def agent_cap(path=None) -> int | None:
+    """Requests one agent may have in flight, from "concurrency per agent at N or less" in the note. None when the note names none."""
+    found = re.search(r"concurrency per agent at (\d+) or less", _note(path))
     return int(found.group(1)) if found else None
 
 
@@ -43,17 +52,20 @@ def is_loopback(base_url: str) -> bool:
 
 
 def local_concurrency(configured: int, base_url: str | None, path=None) -> int:
-    """Requests in flight for one stage. A local endpoint (loopback URL) gets the server's slots when the STATUS.json note
-    names them: the server queues the rest, so fewer requests leave slots idle. Any other endpoint keeps `configured`.
-    GLASSRIVER_CONCURRENCY (an integer) wins for every endpoint. The result stays between MIN_CONCURRENCY and MAX_CONCURRENCY."""
+    """Requests in flight for one stage. Other agents share the server, so the limit is the per-agent cap of the STATUS.json note
+    ("concurrency per agent at N or less"), and never more than the server's slots ("Total concurrency N"). A local endpoint
+    (loopback URL) uses it. Any other endpoint keeps `configured`. A note without a per-agent cap leaves `configured`.
+    GLASSRIVER_CONCURRENCY (an integer) can lower the result. It never raises it above the note's cap. The result stays
+    between MIN_CONCURRENCY and MAX_CONCURRENCY."""
+    limit = int(configured)
+    if base_url and is_loopback(base_url):
+        cap, slots = agent_cap(path), server_slots(path)
+        limit = min(cap or limit, slots or MAX_CONCURRENCY)
+    limit = max(MIN_CONCURRENCY, min(limit, MAX_CONCURRENCY))
     forced = os.environ.get(ENV_CONCURRENCY, "").strip()
     if forced.isdigit() and int(forced) > 0:
-        return min(int(forced), MAX_CONCURRENCY)
-    if base_url and is_loopback(base_url):
-        slots = server_slots(path)
-        if slots:
-            return max(MIN_CONCURRENCY, min(slots, MAX_CONCURRENCY))
-    return max(MIN_CONCURRENCY, int(configured))
+        limit = min(limit, int(forced))
+    return limit
 
 
 def budget_unsupported(status: int, text: str) -> bool:

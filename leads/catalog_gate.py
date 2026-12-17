@@ -387,7 +387,7 @@ def gate_ledger(catalog, ledger, day, models, budget, count, known=None, read=ge
     """Judge the best `count` agent leads that no judge has seen, or only the leads keyed in `only`. Marks each verdict on its record.
     `rigor` (see gate_lead) adds a rigor record to each passing verdict. None, the default, leaves the gate as it was.
     `workers` leads are judged at the same time, and a new one starts when one ends. None (GR 61): a local model gets the
-    server's slots (serving.local_concurrency); any other model gets 1.
+    per-agent cap of the STATUS.json note (serving.local_concurrency); any other model gets 1.
     Returns (cost, verdicts)."""
     records = ledger["candidates"]
     known = known_urls() if known is None else known
