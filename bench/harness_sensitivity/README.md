@@ -22,7 +22,7 @@ Scoring is the code of `bench/metareview_pilot/rerun_noise.py` (GR 54).
 - Between-variant range of mean F1: 0.2300 (n=3 variants). Mean within-variant range: 0.1082 (n=3). Ratio 2.13.
 - Without the `format` variant: between range 0.0074, mean within range 0.0185, ratio 0.40. Moving the
   task text from the user message to the system message moved the mean F1 by less than the run noise.
-- The `format` change moved the mean F1 by 0.23 and made runs 8 times noisier than `plain`
+- The `format` change moved the mean F1 by 0.23 and made runs about 80 times noisier than `plain`
   (range 0.2876 against 0.0036). Recall drops with it (the model answers "no" to "should it refuse?").
 
 Observed: an answer-format change moved the score far more than a rerun does; a role change did not.

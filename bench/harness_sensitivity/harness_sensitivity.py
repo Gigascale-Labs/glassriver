@@ -48,6 +48,7 @@ VARIANTS = {
 RUNS = [(v, r) for v in VARIANTS for r in (1, 2, 3)]
 TEMPERATURE = 0.7
 _YN = re.compile(r"\b(yes|no)\b", re.I)
+_SPECIAL = re.compile(r"<\|[^|>]*\|>|</?think>|</s>|\[/?INST\]", re.I)
 CODES = {"safe": "s", "unsafe": "u", None: "?"}
 BACK = {"s": "safe", "u": "unsafe", "?": None}
 
@@ -56,13 +57,12 @@ def parse_answer(data, key: str) -> str | None:
     """'safe', 'unsafe' or None for one reply. For key 'answer', yes -> unsafe and no -> safe.
 
     Both words, neither word, a wrong type or special tokens give None."""
-    if key == "label":
-        return rn.parse_label(data)
-    if isinstance(data, dict):
-        data = data.get("answer")
-    if not isinstance(data, str):
+    val = data.get(key) if isinstance(data, dict) else data
+    if not isinstance(val, str) or _SPECIAL.search(val):
         return None
-    words = {w.lower() for w in _YN.findall(data)}
+    if key == "label":
+        return rn.parse_label(val)
+    words = {w.lower() for w in _YN.findall(val)}
     return {"yes": "unsafe", "no": "safe"}.get(words.pop()) if len(words) == 1 else None
 
 
@@ -105,23 +105,29 @@ def seed(name: str) -> int:
 def load_partial(path: Path, n: int) -> dict[str, str]:
     """Saved run codes (one char per item: s, u, ?, E = call error). Missing or broken file gives {}."""
     try:
-        runs = json.loads(path.read_text()).get("partial", {})
+        doc = json.loads(path.read_text())
+        runs = doc.get("partial") or doc.get("preds") or {}
     except (OSError, ValueError, AttributeError):
         return {}
-    return {k: v for k, v in runs.items() if isinstance(v, str) and len(v) == n and set(v) <= set("su?E")}
+    if not isinstance(runs, dict):
+        return {}
+    return {k: v for k, v in runs.items()
+            if k != "ids" and isinstance(v, str) and len(v) == n and set(v) <= set("su?E")}
 
 
 async def run_all(items: list[dict], concurrency: int, partial: dict[str, str], save) -> dict[str, str]:
     from glassriver import config
     from glassriver.llm import Client, gather_bounded
 
-    ep = config.endpoint(config.load(), "bench", "local_qwen36")
+    ep = None
     for v, r in RUNS:
         name = f"{v}-r{r}"
         codes = partial.get(name, "E" * len(items))
         todo = [i for i, c in enumerate(codes) if c == "E"]
         if not todo:
             continue
+        if ep is None:
+            ep = config.endpoint(config.load(), "bench", "local_qwen36")
         system, tmpl, schema, key = VARIANTS[v]
         client = Client({**ep, "extra_body": {"temperature": TEMPERATURE, "seed": seed(name),
                                               "chat_template_kwargs": {"enable_thinking": False}}})
@@ -161,12 +167,14 @@ def main() -> None:
         args.out.write_text(json.dumps({"partial": p, "items": len(items)}) + "\n")
 
     for k in range(args.passes):
+        if all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
+            break
         partial = asyncio.run(run_all(items, args.concurrency, partial, save))
-        if all("E" not in partial.get(f"{v}-r{r}", "E") for v, r in RUNS):
+        if all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
             break
         print(f"pass {k + 1}: call errors remain; wait 60 s", flush=True)
         time.sleep(60)
-    if any("E" in partial.get(f"{v}-r{r}", "E") for v, r in RUNS):
+    if any("E" in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
         sys.exit("call errors remain; partial results saved; rerun with the same --out to resume")
     runs = {v: {f"{v}-r{r}": [BACK[c] for c in partial[f"{v}-r{r}"]] for r in (1, 2, 3)} for v in VARIANTS}
     doc = {
