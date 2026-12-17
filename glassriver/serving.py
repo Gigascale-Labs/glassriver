@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 MIN_CONCURRENCY, MAX_CONCURRENCY = 1, 48
+DEFAULT_AGENT_CAP = 8  # Per-agent limit for a local endpoint when the note names none (the same as gpuq.runner.DEFAULT_CONCURRENCY).
 ENV_CONCURRENCY = "GLASSRIVER_CONCURRENCY"  # An integer here lowers the limit. It never raises it.
 
 
@@ -54,13 +55,12 @@ def is_loopback(base_url: str) -> bool:
 def local_concurrency(configured: int, base_url: str | None, path=None) -> int:
     """Requests in flight for one stage. Other agents share the server, so the limit is the per-agent cap of the STATUS.json note
     ("concurrency per agent at N or less"), and never more than the server's slots ("Total concurrency N"). A local endpoint
-    (loopback URL) uses it. Any other endpoint keeps `configured`. A note without a per-agent cap leaves `configured`.
+    (loopback URL) uses it. Any other endpoint keeps `configured`. A note without a per-agent cap gives DEFAULT_AGENT_CAP (8). `configured` does not raise a local limit.
     GLASSRIVER_CONCURRENCY (an integer) can lower the result. It never raises it above the note's cap. The result stays
     between MIN_CONCURRENCY and MAX_CONCURRENCY."""
     limit = int(configured)
     if base_url and is_loopback(base_url):
-        cap, slots = agent_cap(path), server_slots(path)
-        limit = min(cap or limit, slots or MAX_CONCURRENCY)
+        limit = min(agent_cap(path) or DEFAULT_AGENT_CAP, server_slots(path) or MAX_CONCURRENCY)
     limit = max(MIN_CONCURRENCY, min(limit, MAX_CONCURRENCY))
     forced = os.environ.get(ENV_CONCURRENCY, "").strip()
     if forced.isdigit() and int(forced) > 0:
