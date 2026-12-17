@@ -176,6 +176,8 @@ draft     one agent per gated lead -> entry    leads/catalog_mass.py       OpenR
 | `leads/research/catalog-ledgers/` | one ledger per catalogue: every lead, its gate verdict and its draft state |
 | `leads/research/gate-labels.json` | hand labels that score the gate judges (`leads/gate_tune.py`) |
 | `eval/gate_gold_v2.jsonl` | GR 65 ground-truth gate labels: 225 leads, one independent web-checked label each (see below) |
+| `leads/research/candidate-descriptions.jsonl` | GR 144: one plain sentence per GlassBay candidate, written by the local model (`leads/candidate_descriptions.py`, prompt `glassriver/prompts/describe.md`) |
+| `eval/candidate_desc_*` | GR 144: the 30-item accuracy check of those sentences (sample, labels, model output; `eval/candidate_desc_gold.py`) |
 | `leads/docs/discovery-*.md` | what each catalogue wants, read by the judges and the drafter |
 | `.github/workflows/` | Collect leads, Mass backfill, Score the gate judges, Discover entries, Hugging Face collections |
 
