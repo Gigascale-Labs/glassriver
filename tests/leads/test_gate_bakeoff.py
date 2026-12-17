@@ -113,6 +113,7 @@ def test_bounded_answer_is_one_row_and_load_is_read(status_file, monkeypatch, tm
     monkeypatch.setattr(gate_bakeoff, "load_items", lambda: ([("evals", "https://example.com/s", "in", {"name": "s", "links": {}}, "labels")], [], []))
     monkeypatch.setattr(gate_bakeoff.catalog_gate, "read_pages", lambda lead, read: {"u": "page text"})
     monkeypatch.setattr(gate_bakeoff.catalog_gate, "THINK_TOKENS", {})
+    monkeypatch.setattr(gate_bakeoff.catalog_gate, "SERVER_THINK_BUDGET", True)  # --client-bound sets it False; monkeypatch restores it
     answer = json.dumps({"verdict": "in", "reason": "in-scope", "usable": True, "useful": True, "original": True, "credible": True})
     replies = iter([("thinking", "length", 5), (answer, "stop", 7)])
 
@@ -123,7 +124,7 @@ def test_bounded_answer_is_one_row_and_load_is_read(status_file, monkeypatch, tm
     snapshots = iter([(100.0, 0.0), (120.0, 0.0)])
     monkeypatch.setattr(gate_bakeoff, "call_local", call_local)
     monkeypatch.setattr(gate_bakeoff, "generated_tokens", lambda url: next(snapshots))
-    monkeypatch.setattr(sys, "argv", ["gate_bakeoff.py", "--think-tokens", "5", "--cache", str(tmp_path / "cache"), "--out", str(out)])
+    monkeypatch.setattr(sys, "argv", ["gate_bakeoff.py", "--think-tokens", "5", "--client-bound", "--cache", str(tmp_path / "cache"), "--out", str(out)])
     gate_bakeoff.main()
     saved = json.loads(out.read_text())
     [call] = saved["rows"][0]["calls"]

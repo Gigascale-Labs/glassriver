@@ -41,6 +41,7 @@ import catalog_gate  # noqa: E402
 import flip_report  # noqa: E402
 import openrouter  # noqa: E402
 from common import get  # noqa: E402
+from glassriver import serving  # noqa: E402
 
 STATUS = Path("/home/stephen/glassland/gpu/STATUS.json")
 LABELS = HERE.parent / "leads" / "research" / "gate-labels.json"
@@ -154,8 +155,14 @@ def call_local(base_url, body, timeout):
     data = json.dumps(openrouter.local_body(body)).encode()
     request = urllib.request.Request(base_url + "/chat/completions", data=data, method="POST", headers={"Content-Type": "application/json"})
     start = time.monotonic()
-    with LOCAL_OPENER.open(request, timeout=timeout) as response:
-        result = json.loads(response.read())
+    try:
+        with LOCAL_OPENER.open(request, timeout=timeout) as response:
+            result = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        text = error.read().decode("utf-8", "replace")
+        if serving.budget_unsupported(error.code, text):  # The server has no reasoning parser: the gate bounds the thinking itself.
+            raise openrouter.BudgetUnsupported(text[:300]) from None
+        raise
     return result, time.monotonic() - start
 
 
@@ -173,6 +180,7 @@ def main():
     ap.add_argument("--extra-body", default="", help='JSON merged into each request, e.g. \'{"chat_template_kwargs": {"enable_thinking": false}}\'')
     ap.add_argument("--either", action="store_true", help="score the 'either' leads instead of the labelled set")
     ap.add_argument("--out", type=Path, help="write per-item rows as JSON")
+    ap.add_argument("--client-bound", action="store_true", help="bound the thinking with two calls (catalog_gate.bounded_think) and never send thinking_token_budget")
     ap.add_argument("--think-tokens", type=int, help="thinking bound for this run (default: catalog_gate.THINK_TOKENS; 0: no bound)")
     ap.add_argument("--compare", type=Path, help="an earlier --out file: print the verdict flips by item, catalogue and tag")
     args = ap.parse_args()
@@ -202,6 +210,8 @@ def main():
     kind = "either" if args.either else "scored"
     print(f"model {model} at {base_url}; items {len(todo)} of {len(either) if args.either else len(scored)} {kind} ({len(missing)} labels not in ledger)", flush=True)
 
+    if args.client_bound:
+        catalog_gate.SERVER_THINK_BUDGET = False
     if args.think_tokens is not None and not args.prefetch:
         catalog_gate.THINK_TOKENS.pop(model, None)
         if args.think_tokens > 0:
@@ -308,7 +318,7 @@ def main():
         print(f"\nflips against {args.compare.name}")
         print(flip_report.report(rows, json.loads(args.compare.read_text())["rows"]))
     if args.out:
-        args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "think_tokens": budget, "concurrency": args.concurrency,
+        args.out.write_text(json.dumps({"tag": args.tag, "model": model, "wall": wall, "think_tokens": budget, "think_mode": "client" if args.client_bound else "server, else client", "concurrency": args.concurrency,
                                         "other_load_tokens": other, "rows": rows}, indent=1))
 
 
