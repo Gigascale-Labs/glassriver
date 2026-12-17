@@ -37,7 +37,7 @@ DEFAULT_QUEUE_DIR = Path("/home/stephen/glassland/gpu/backlog")
 def read_requests(path):
     """(requests, problems) from one job file. A request is a dict with `id` and `messages`. A bad line is a problem, not a request."""
     items, problems, seen = [], [], set()
-    for number, line in enumerate(Path(path).read_bytes().decode("utf-8", "replace").splitlines(), 1):
+    for number, line in enumerate(Path(path).read_bytes().decode("utf-8", "replace").split("\n"), 1):
         if not line.strip():
             continue
         try:
@@ -73,20 +73,33 @@ def approved_url(base_url):
     return url
 
 
-def build_body(item, ep, status_file=None):
+def build_body(item, ep, status_file=None, env=None):
     """The chat request of one item, with the served model and the priority field (only when the server runs that policy)."""
     messages = item.get("messages") or [m for m in ({"role": "system", "content": item.get("system", "")}, {"role": "user", "content": item.get("user", "")}) if m["content"]]
     body = {"model": ep["model"], "messages": messages, "max_tokens": int(item.get("max_tokens") or 512),
             "temperature": item.get("temperature", 0)}
     if item.get("response_format"):
         body["response_format"] = item["response_format"]
-    body.update(serving.request_priority(ep["base_url"], path=status_file))
+    env_map = os.environ if env is None else env
+    if not str(env_map.get(serving.ENV_PRIORITY, "")).strip():
+        env_map = {**env_map, serving.ENV_PRIORITY: BACKLOG_PRIORITY}
+    body.update(serving.request_priority(ep["base_url"], path=status_file, env=env_map))
     return body
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirect refused ({code})", headers, fp)
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        raise urllib.error.HTTPError(req.full_url, code, f"redirect refused ({code})", headers, fp)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
 
 def post(body, ep, open_url=None):
     url = approved_url(ep.get("base_url"))
-    opener = open_url or urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+    opener = open_url or urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect()).open
     request = urllib.request.Request(url + "/chat/completions", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})
     try:

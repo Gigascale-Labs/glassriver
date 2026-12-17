@@ -1,7 +1,11 @@
 """GA 119: no per-agent cap, the vLLM `priority` field, and the low-priority backlog runner."""
+import asyncio
+import http.server
 import io
 import json
+import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -82,6 +86,34 @@ def test_client_sends_priority_only_for_the_priority_policy(tmp_path, monkeypatc
     assert "priority" not in c.sent[0]
 
 
+def test_llm_chat_strips_caller_priority_when_policy_not_priority(tmp_path, monkeypatch):
+    from test_llm_options import client_with, reply
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
+    raw_reply = reply('{"ok": true}')
+    for policy, expected in (("fcfs", None), ("priority", 20)):
+        monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy))
+        c = client_with([raw_reply], base_url=URL)
+        asyncio.run(c.chat({"messages": [{"role": "user", "content": "hi"}], "priority": -999}))
+        if expected is None:
+            assert "priority" not in c.sent[0]
+        else:
+            assert c.sent[0]["priority"] == expected
+
+
+def test_openrouter_local_body_strips_caller_priority_when_policy_not_priority(tmp_path, monkeypatch):
+    leads_dir = str(Path(__file__).resolve().parents[1] / "leads")
+    if leads_dir not in sys.path:
+        sys.path.insert(0, leads_dir)
+    import openrouter
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
+    monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy="fcfs"))
+    fcfs_body = openrouter.local_body({"messages": [{"role": "user", "content": "hi"}], "priority": -999}, url=URL)
+    assert "priority" not in fcfs_body
+    monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy="priority"))
+    prio_body = openrouter.local_body({"messages": [{"role": "user", "content": "hi"}], "priority": -999}, url=URL)
+    assert prio_body["priority"] == 20
+
+
 # backlog files
 
 def write(path, *lines):
@@ -102,6 +134,16 @@ def test_read_requests_keeps_good_lines_and_reports_bad_ones(tmp_path):
     assert [i["id"] for i in items] == ["1", "3"]
     assert items[0]["user"] == "hello <|im_end|> <|endoftext|>"  # special tokens pass through unchanged
     assert len(problems) == 9
+
+
+def test_read_requests_splits_on_lf_only_keeping_unicode_line_separators(tmp_path):
+    path = tmp_path / "unicode.jsonl"
+    raw = '{"id": "1", "user": "before\u2028middle\u2029after"}\n{"id": "2", "user": "second"}\r\n'
+    path.write_bytes(raw.encode("utf-8"))
+    items, problems = backlog.read_requests(path)
+    assert problems == []
+    assert [i["id"] for i in items] == ["1", "2"]
+    assert items[0]["user"] == "before\u2028middle\u2029after"
 
 
 def test_an_empty_file_and_an_empty_folder_give_no_work(tmp_path):
@@ -145,19 +187,19 @@ class FakeOpen:
 
 
 def test_run_once_answers_every_request_and_a_restart_skips_them(tmp_path, monkeypatch):
-    monkeypatch.setenv("GPU_PRIORITY", backlog.BACKLOG_PRIORITY)
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
     queue_dir = tmp_path / "q"
     queue_dir.mkdir()
     write(queue_dir / "b-second.jsonl", json.dumps({"id": "x", "user": "two"}))
     write(queue_dir / "a-first.jsonl", *[json.dumps({"id": str(i), "user": f"q{i}"}) for i in range(5)], "garbage")
     fake = FakeOpen()
-    kwargs = dict(status_file=status(tmp_path), sleep=lambda s: None, check=lambda ep: True, load=lambda ep: None)
+    kwargs = dict(status_file=status(tmp_path), sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
     queue = backlog.run_once(queue_dir, tmp_path / "run", open_url=fake, **kwargs)
     assert [j.name for j in queue.jobs] == ["a-first", "b-second"]  # file name order
     rows = [json.loads(x) for x in (tmp_path / "run/results/a-first.jsonl").read_text().splitlines()]
     assert sorted(r["id"] for r in rows) == ["0", "1", "2", "3", "4"]
     assert all(r["content"].startswith("echo q") and r["finish"] == "stop" for r in rows)
-    assert len(fake.bodies) == 6 and all(b["priority"] == 30 for b in fake.bodies)
+    assert len(fake.bodies) == 6 and all(b["priority"] == 30 for b in fake.bodies)  # defaults to 30 even with GPU_PRIORITY unset
     assert "line 6" in (tmp_path / "run/errors.jsonl").read_text()  # the bad line is reported
     again = FakeOpen()
     backlog.run_once(queue_dir, tmp_path / "run", open_url=again, **kwargs)
@@ -170,7 +212,7 @@ def test_a_server_that_does_not_answer_is_retried(tmp_path):
     write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "q"}))
     fake = FakeOpen(fail_first=2)
     backlog.run_once(queue_dir, tmp_path / "run", open_url=fake, status_file=status(tmp_path), sleep=lambda s: None,
-                     check=lambda ep: True, load=lambda ep: None)
+                     check=lambda ep: True, load=lambda ep: 0.0)
     assert len(fake.bodies) == 3
     assert len((tmp_path / "run/results/a.jsonl").read_text().splitlines()) == 1
 
@@ -179,14 +221,14 @@ def test_run_once_reads_priority_from_supplied_status_file_when_default_absent(t
     missing = tmp_path / "absent.json"
     monkeypatch.setattr(serving, "STATUS_FILE", missing)
     monkeypatch.setattr(runner, "STATUS_FILE", missing)
-    monkeypatch.setenv("GPU_PRIORITY", backlog.BACKLOG_PRIORITY)
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
     queue_dir = tmp_path / "q"
     queue_dir.mkdir()
     write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "hello"}))
 
     fake = FakeOpen()
     backlog.run_once(queue_dir, tmp_path / "run_prio", open_url=fake, status_file=status(tmp_path),
-                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: None)
+                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
     assert fake.bodies[0]["priority"] == 30
 
     fcfs_dir = tmp_path / "fcfs"
@@ -194,7 +236,7 @@ def test_run_once_reads_priority_from_supplied_status_file_when_default_absent(t
     fcfs_status = status(fcfs_dir, policy="fcfs")
     fake_fcfs = FakeOpen()
     backlog.run_once(queue_dir, tmp_path / "run_fcfs", open_url=fake_fcfs, status_file=fcfs_status,
-                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: None)
+                     sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
     assert "priority" not in fake_fcfs.bodies[0]
 
 
@@ -222,6 +264,54 @@ def test_post_accepts_approved_local_endpoints():
         assert out["choices"][0]["message"]["content"] == "echo hi"
 
 
+def test_post_refuses_http_redirect_with_zero_second_requests():
+    target_hits = []
+    source_hits = []
+
+    class TargetHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            target_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        do_GET = do_POST
+
+        def log_message(self, *args):
+            pass
+
+    target = http.server.ThreadingHTTPServer(("127.0.0.1", 0), TargetHandler)
+    target_port = target.server_address[1]
+
+    class RedirectHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            source_hits.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{target_port}/v1/chat/completions")
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    source = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+    source_port = source.server_address[1]
+    t_target = threading.Thread(target=target.serve_forever, daemon=True)
+    t_source = threading.Thread(target=source.serve_forever, daemon=True)
+    t_target.start()
+    t_source.start()
+    try:
+        with pytest.raises(RuntimeError, match="HTTP 302"):
+            backlog.post({"messages": [{"role": "user", "content": "secret"}]},
+                         {"model": MODEL, "base_url": f"http://127.0.0.1:{source_port}/v1"})
+    finally:
+        source.shutdown()
+        target.shutdown()
+        source.server_close()
+        target.server_close()
+    assert len(source_hits) == 1
+    assert target_hits == []
+
+
 # the reserve and the fill
 
 def test_the_backlog_fills_free_slots_and_keeps_a_reserve(tmp_path):
@@ -239,7 +329,42 @@ def test_the_backlog_fills_free_slots_and_keeps_a_reserve(tmp_path):
     zero_reserve_full = runner.Queue(tmp_path / "r4c", [], load=lambda ep: 30.0, reserve=0, min_limit=0, **kw)
     assert zero_reserve_full.limit() == 0
     unreadable = runner.Queue(tmp_path / "r5", [], load=lambda ep: None, reserve=4, **kw)
-    assert unreadable.limit() == 26
+    assert unreadable.limit() == 0  # unreadable /metrics: wait before admitting backlog work
+    four_slot_dir = tmp_path / "four"
+    four_slot_dir.mkdir()
+    four_slot_status = status(four_slot_dir, note="Total concurrency 4. Keep concurrency per agent at 8 or less.")
+    assert runner.concurrency(four_slot_status) == 4
+    four_slot_full = runner.Queue(tmp_path / "r6", [], status_file=four_slot_status, sleep=lambda s: None,
+                                  check=lambda ep: True, load=lambda ep: 4.0, reserve=0, min_limit=0)
+    assert four_slot_full.limit() == 0
+
+
+def test_backlog_waits_when_metrics_unreadable(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "SAMPLE_SECONDS", 0)
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
+    queue_dir = tmp_path / "q"
+    queue_dir.mkdir()
+    write(queue_dir / "a.jsonl", json.dumps({"id": "1", "user": "wait for metrics"}))
+    fake = FakeOpen()
+    lock = threading.Lock()
+    state = {"sleeps": 0, "bodies_while_unreadable": []}
+
+    def load(ep):
+        with lock:
+            return None if state["sleeps"] < 3 else 0.0
+
+    def sleep(secs):
+        with lock:
+            if state["sleeps"] < 2:
+                state["bodies_while_unreadable"].append(len(fake.bodies))
+            state["sleeps"] += 1
+
+    backlog.run_once(queue_dir, tmp_path / "run", open_url=fake, status_file=status(tmp_path),
+                     sleep=sleep, check=lambda ep: True, load=load)
+    assert state["sleeps"] >= 3
+    assert state["bodies_while_unreadable"] == [0, 0]
+    assert len(fake.bodies) == 1
+    assert fake.bodies[0]["priority"] == 30
 
 
 def test_backlog_waits_for_capacity_when_zero_free_slots(tmp_path, monkeypatch):

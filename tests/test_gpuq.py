@@ -61,6 +61,7 @@ def rows(tmp_path, name="echo"):
     ("No limit here.", 16),  # GA 119: no cap and no slot count: the default
     ("Total concurrency 30. No per-agent cap.", 30),  # GA 119: no cap: the server slots
     ("Total concurrency 30. Keep concurrency per agent at 8 or less.", 8),  # a cap that the orchestrator writes still holds
+    ("Total concurrency 4. Keep concurrency per agent at 8 or less.", 4),  # slot count caps a larger note limit
     ("the GR 66 queue may use 99", 16),
 ])
 def test_concurrency_follows_the_note(tmp_path, note, expected):

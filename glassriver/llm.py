@@ -196,6 +196,7 @@ class Client:
                 "json_schema": {"name": name, "schema": schema, "strict": True},
             }
         stored = self._stored_path(body)  # Before the priority: a cached answer does not depend on it.
+        body.pop("priority", None)
         body = {**body, **serving.request_priority(self.base_url)}
         if stored and stored.exists():
             try:
@@ -366,6 +367,7 @@ class Client:
         body.pop("stream_options", None)
         body["max_tokens"] = min(int(body.get("max_tokens") or max_tokens_cap), max_tokens_cap)
         body.pop("max_completion_tokens", None)
+        body.pop("priority", None)
         body.update(serving.request_priority(self.base_url))
         body["usage"] = {"include": True}  # OpenRouter then reports the billed cost
         worst = (len(json.dumps(body["messages"])) / 3 * self.price[0] + body["max_tokens"] * self.price[1]) / 1e6

@@ -146,7 +146,7 @@ class Throttled(KeyRefused):
 
 def local_body(body, url=None):
     """The request body for a local OpenAI-compatible server (vLLM). It drops the OpenRouter-only fields."""
-    out = {k: v for k, v in body.items() if k not in ("usage", "reasoning")}
+    out = {k: v for k, v in body.items() if k not in ("usage", "reasoning", "priority")}
     if os.environ.get("LOCAL_REASONING"):  # low, medium or high. gpt-oss reads it. A lower level answers faster.
         out["reasoning_effort"] = os.environ["LOCAL_REASONING"]
     out.update(serving.request_priority(url))  # GA 119: only when the server runs the priority policy

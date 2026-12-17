@@ -52,7 +52,9 @@ def concurrency(path=None):
     except (OSError, ValueError, AttributeError):
         return DEFAULT_CONCURRENCY
     found = re.search(r"GR ?66 queue may use (\d+)", note) or re.search(r"concurrency per agent at (\d+) or less", note)
-    return min(int(found.group(1)), worker_pool(path)) if found else min(server_slots(path) or DEFAULT_CONCURRENCY, worker_pool(path))
+    slots = server_slots(path)
+    cap = int(found.group(1)) if found else (slots or DEFAULT_CONCURRENCY)
+    return min(cap, worker_pool(path), slots or cap)
 
 
 def server_slots(path=None):
@@ -162,6 +164,8 @@ class Queue:
             allowed = min(allowed, max(self.min_limit, (server_slots(self.status_file) or allowed) - self.reserve))
         if self.others is not None:  # Fill the slots that the other clients leave.
             allowed = min(allowed, max(self.min_limit, int((server_slots(self.status_file) or allowed) - self.others - self.reserve)))
+        elif self.min_limit == 0:
+            return 0  # Backlog waits for a usable /metrics capacity reading instead of guessing.
         elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
             allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed
