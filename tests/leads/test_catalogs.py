@@ -484,22 +484,31 @@ class Mass(unittest.TestCase):
         verdict = catalog_gate.gate_lead("evals", self.lead(), ["a", "b"], read=lambda u: self.PAGE, send=lambda b: next(answers))
         self.assertEqual((verdict["verdict"], verdict["reason"]), ("out", "no-items"))
 
-    def test_judge_retries_a_missing_or_malformed_answer(self):
+    def test_judge_retries_a_missing_or_malformed_answer_once(self):
         import catalog_gate
         bad = {"choices": [{"message": {"content": "no json"}}], "usage": {"cost": 0.01}}
-        answers = iter([bad, self.reply(verdict="out", reason="usable"), self.reply()])
+        answers = iter([bad, self.reply()])
         sent = []
         def send(body):
             sent.append(body["temperature"])
             return next(answers)
         verdict = catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=send)
-        self.assertEqual((verdict["verdict"], verdict["attempts"]), ("in", 3))
-        self.assertEqual(sent, [0, catalog_gate.RETRY_TEMPERATURE, catalog_gate.RETRY_TEMPERATURE])
-        answers = iter([bad] * 3)
-        self.assertEqual(catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=lambda b: next(answers))["reason"], "no-answer")
+        self.assertEqual((verdict["verdict"], verdict["attempts"]), ("in", 2))
+        self.assertEqual(sent, [0, catalog_gate.RETRY_TEMPERATURE])
+        sent.clear()
+        answers = iter([bad] * 3)  # At most one retry: the third answer is never asked for.
+        verdict = catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=lambda b: sent.append(1) or next(answers))
+        self.assertEqual((verdict["reason"], verdict["attempts"], len(sent)), ("no-answer", 2, 2))
+        # An unclosed JSON object, an empty answer and a missing content field are malformed answers too.
+        for content in ('{"verdict": "in", "usable": tr', "", None):
+            sent.clear()
+            answers = iter([{"choices": [{"message": {"content": content}}]}] * 3)
+            verdict = catalog_gate.judge("a", "evals", self.lead(), {"https://x": self.PAGE}, send=lambda b: sent.append(1) or next(answers))
+            self.assertEqual((verdict["reason"], len(sent)), ("no-answer", 2))
 
     def test_bounded_thinking_closes_a_cut_thinking_and_ignores_its_drafts(self):
         import catalog_gate
+        self.enterContext(mock.patch.object(catalog_gate, "SERVER_THINK_BUDGET", False))
         model = next(iter(catalog_gate.THINK_TOKENS))
         draft = self.reply()["choices"][0]["message"]["content"]  # A draft "in" inside the thinking is not the answer.
         replies = iter([
@@ -521,6 +530,7 @@ class Mass(unittest.TestCase):
 
     def test_bounded_thinking_that_ends_in_time_takes_one_call(self):
         import catalog_gate
+        self.enterContext(mock.patch.object(catalog_gate, "SERVER_THINK_BUDGET", False))
         model = next(iter(catalog_gate.THINK_TOKENS))
         text = self.reply()["choices"][0]["message"]["content"]
         draft = self.reply(verdict="out", reason="not-useful", useful=False)["choices"][0]["message"]["content"]

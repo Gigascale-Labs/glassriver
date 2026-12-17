@@ -18,6 +18,8 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from glassriver import serving
+
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 WORKERS = 16  # Worker threads when the note names no slot count. See worker_pool().
 MIN_WORKERS, MAX_WORKERS = 8, 48  # Bounds of the worker pool.
@@ -427,8 +429,13 @@ class Queue:
                     row = self.table[job.name]
                     row["state"] = "running"
                     try:
-                        self.endpoint(job)
-                        self.run_job(job, loaded[job.name])
+                        log = serving.RunLog(f"queue job {job.name}", self.endpoint(job)["base_url"])
+                        self.done_now = 0
+                        try:
+                            self.run_job(job, loaded[job.name])
+                        finally:
+                            if self.done_now:  # One line per job (GR 61): items per hour and the prefix cache hit rate of the server.
+                                self.append(self.folder / "serve_stats.jsonl", {**log.finish(self.done_now), "at": now()})
                     except WindowClosed:
                         raise
                     except Exception as error:  # noqa: BLE001

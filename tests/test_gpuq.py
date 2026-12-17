@@ -171,6 +171,7 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
         return {"choices": [{"message": {"content": "thinking"}, "finish_reason": "length"}], "usage": {"completion_tokens": 1000}}
 
     monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setattr(catalog_gate, "SERVER_THINK_BUDGET", False)  # This test counts the two calls of the client-side bound.
     monkeypatch.setenv("LLM_TIMEOUT", "900")
     monkeypatch.setenv("GATE_LOCAL_MODELS", "")
     job = gate.GateJob("gb23-test", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw")
@@ -179,6 +180,12 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
     assert (row["calls"], row["think_cut"], row["cut"], row["output_tokens"]) == (2, 1, 0, 1050)
     assert row["think_tokens"] == catalog_gate.THINK_TOKENS[MODEL]
     assert row["code"] and len(bodies) == 2
+    assert row["think_cap"] == "client"
+    # No thinking cap (the no-thinking variant of the job): the row says "none", not "client".
+    bodies.clear()
+    plain = gate.GateJob("gb23-plain", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw2", thinking=False)
+    row = plain.run({"id": "evals|k", "catalog": "evals", "lead": lead}, {"model": MODEL, "base_url": "http://127.0.0.1:1/v1"})
+    assert row["think_cap"] == "none"
 
 
 def test_the_listed_passes_hold_each_lead_once(tmp_path, monkeypatch):

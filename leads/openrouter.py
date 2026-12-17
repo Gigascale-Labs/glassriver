@@ -21,7 +21,7 @@ from common import canonical, get
 from common import visible
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from glassriver import ledger  # noqa: E402 - standard library only
+from glassriver import ledger, serving  # noqa: E402 - standard library only
 
 API = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
@@ -136,6 +136,10 @@ class ServerDown(KeyRefused):
     """A local model server does not answer. A stage stops and keeps its place. Start the server, then run again."""
 
 
+class BudgetUnsupported(RuntimeError):
+    """A local vLLM server refuses `thinking_token_budget` (HTTP 400): it runs without a reasoning parser. The caller bounds the thinking itself."""
+
+
 class Throttled(KeyRefused):
     """OpenRouter keeps refusing for now: too many requests, or the in-flight credit reserve is full. A stage stops and keeps its place."""
 
@@ -244,6 +248,8 @@ def _send(body, local, open_url, sleep):
                     sleep(wait)
                     continue
                 raise Throttled(message) from None
+            if local and serving.budget_unsupported(error.code, text):
+                raise BudgetUnsupported(message) from None
             raise (KeyRefused if error.code in (401, 402, 403) and not local else RuntimeError)(message) from None
         except (urllib.error.URLError, ConnectionError, TimeoutError) as error:
             if not local:

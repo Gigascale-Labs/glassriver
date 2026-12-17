@@ -166,10 +166,10 @@ def run(
         pairs = candidates(keys, spelling, model) if model is not None else []
         ask = [p for p in pairs if p not in decided]
         if ask and ep is not None and not counts["budget_stopped"]:
-            first = dict(asyncio.run(_ask(ep, kind, ask, spelling, cfg["concurrency"], "consolidate.md")))
+            first = dict(asyncio.run(_ask(ep, kind, ask, spelling, config.concurrency(cfg, ep), "consolidate.md")))
             if ep_b is not None:
                 yes = [p for p in ask if not isinstance(first[p], BaseException) and first[p]["same"]]
-                second = dict(asyncio.run(_ask(ep_b, kind, yes, spelling, cfg["concurrency"], "consolidate_b.md"))) if yes else {}
+                second = dict(asyncio.run(_ask(ep_b, kind, yes, spelling, config.concurrency(cfg, ep_b), "consolidate_b.md"))) if yes else {}
                 for p in yes:
                     o = second[p]
                     if isinstance(o, BaseException):
