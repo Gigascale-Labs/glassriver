@@ -171,10 +171,10 @@ class Queue:
         done = set()
         path = self.folder / "results" / f"{name}.jsonl"
         if path.exists():
-            for line in path.read_text().splitlines():
+            for line in path.read_bytes().splitlines():  # Bytes: a stop can cut a multibyte character.
                 try:
-                    done.add(json.loads(line)["id"])
-                except (ValueError, KeyError):
+                    done.add(json.loads(line.decode())["id"])
+                except (ValueError, KeyError):  # UnicodeDecodeError is a ValueError.
                     continue  # A line cut by a stop. The item runs again.
         return done
 
@@ -387,6 +387,28 @@ class Queue:
         if job.sec_per_item:
             row["est_h"] = round((len(items) - done) * job.sec_per_item / 3600, 2)
 
+    def add_items(self, job, loaded):
+        """Append the items that job.items() lists now and the saved list lacks. The saved items keep their order."""
+        try:
+            fresh = job.items()
+        except Exception:  # noqa: BLE001 - keep the saved list
+            self.error(job.name, "-", "relist: " + traceback.format_exc()[-400:])
+            return
+        known = {i["id"] for i in loaded[job.name]}
+        new = [i for i in fresh if i["id"] not in known]
+        if not new:
+            return
+        items = loaded[job.name] + new
+        path = self.folder / "items" / f"{job.name}.json"
+        part = path.with_suffix(".part")
+        part.write_text(json.dumps(items, ensure_ascii=False))
+        part.replace(path)
+        loaded[job.name] = items
+        row = self.table[job.name]
+        row.update(total=len(items), done=len(self.done_ids(job.name) & {i["id"] for i in items}))
+        if row["state"] == "done":
+            row["state"] = "pending"
+
     def main(self, passes=3):
         stop = threading.Event()
         loaded = self.refresh()
@@ -394,8 +416,10 @@ class Queue:
         threading.Thread(target=self.status_loop, args=(stop,), daemon=True).start()
         final = "finished"
         try:
-            for _ in range(passes):  # A later pass runs the items that failed or were deferred.
+            for number in range(passes):  # A later pass runs the items that failed or were deferred.
                 for job in self.jobs:
+                    if number and job.est_items is not None and job.name in loaded:
+                        self.add_items(job, loaded)  # Results of the earlier passes can add items.
                     if job.name not in loaded and job.est_items is not None and self.table[job.name]["state"] == "pending":
                         self.list_items(job, loaded)
                     if job.name not in loaded or self.table[job.name]["state"] == "done":
