@@ -74,6 +74,69 @@ def ok_cells(path, labels, split_of, split, stage="extract"):
     return out
 
 
+def name_key(s):
+    """Normalised model name: lower case, letters and digits only. 'GPT-4o' -> 'gpt4o', so it never equals 'gpt4'."""
+    return re.sub(r"[^a-z0-9]+", "", norm(s))
+
+
+# Explicit aliases: gold model name -> extra row model names (any spelling) that count as the same model.
+# Add a pair only after reading both names. Never add a prefix of another model name.
+ALIASES = {
+    # Same system: the extractor wrote the paper's method name and the gold file wrote the mode name (GR 120 re-score).
+    "Guarded Quarantine": ["ProvDOM (Guarded Quarantine)"],
+}
+
+
+def same_model(row_model, gold_model, aliases=None):
+    """True when the names are equal after normalisation, or the gold name lists the row name as an alias."""
+    aliases = ALIASES if aliases is None else aliases
+    r = name_key(row_model)
+    if not r:
+        return False
+    names = {name_key(gold_model), *(name_key(x) for x in aliases.get(gold_model, ()))}
+    return r in names
+
+
+def token_match(row_model, gold_model, gold_condition):
+    """Old rule (GR 120): any shared token. Kept only to compare against the new rule."""
+    toks = lambda s: {t for t in re.split(r"\W+", norm(s)) if len(t) > 1}
+    return bool(toks(row_model) & (toks(gold_model) | toks(gold_condition)))
+
+
+def gold_recall(run, labels, stage, match="exact", gold=None):
+    """Return (hits, total, matches). matches = list of (arxiv_id, chunk_ref, gold model, gold condition, row model)."""
+    if gold is None:
+        gold = [g for g in map(json.loads, open(HERE / "extract_labels" / "recall_gold.jsonl")) if g["complete"]]
+    covered = {(r["arxiv_id"], r["ref"]): r for r in run}
+    hit = tot = 0
+    matches = []
+    for g in gold:
+        rec = covered.get((g["arxiv_id"], g["chunk_ref"]))
+        if rec is None or rec["rows"] is None:
+            continue
+        rows = []
+        for x in rec["rows"]:
+            lab = labels.get((g["arxiv_id"], g["chunk_ref"], rowkey(x)))
+            if lab and lab["label"] in ("OK", "U") and (stage == "extract" or x.get("verdict") == "pass"):
+                rows.append(x)
+        used = set()
+        for it in g["gold"]:
+            if it["optional"]:
+                continue
+            tot += 1
+            want = re.sub(r"[\\%$\s]", "", str(it["value_text"])).lower()
+            for j, x in enumerate(rows):
+                if j in used or cell(x)[0] != want:
+                    continue
+                ok = token_match(x["model"], it["model"], it["condition"]) if match == "token" else same_model(x["model"], it["model"])
+                if ok:
+                    used.add(j)
+                    hit += 1
+                    matches.append((g["arxiv_id"], g["chunk_ref"], it["model"], it["condition"], x["model"]))
+                    break
+    return hit, tot, matches
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
@@ -120,29 +183,7 @@ def main():
     else:
         print("no rows in scope")
     # recall on dev gold
-    gold = [g for g in map(json.loads, open(HERE / "extract_labels" / "recall_gold.jsonl")) if g["complete"]]
-    covered = {(r["arxiv_id"], r["ref"]): r for r in run}
-    hit = tot = 0
-    for g in gold:
-        rec = covered.get((g["arxiv_id"], g["chunk_ref"]))
-        if rec is None or rec["rows"] is None:
-            continue
-        rows = []
-        for x in rec["rows"]:
-            lab = labels.get((g["arxiv_id"], g["chunk_ref"], rowkey(x)))
-            if lab and lab["label"] in ("OK", "U") and (a.stage == "extract" or x.get("verdict") == "pass"):
-                rows.append(x)
-        used = set()
-        toks = lambda s: {t for t in re.split(r"\W+", norm(s)) if len(t) > 1}
-        for it in g["gold"]:
-            if it["optional"]:
-                continue
-            tot += 1
-            for j, x in enumerate(rows):
-                if j not in used and cell(x)[0] == re.sub(r"[\\%$\s]", "", str(it["value_text"])).lower() and (toks(x["model"]) & (toks(it["model"]) | toks(it["condition"]))):
-                    used.add(j)
-                    hit += 1
-                    break
+    hit, tot, _ = gold_recall(run, labels, a.stage)
     if tot:
         lo, hi = wilson(hit, tot)
         print(f"gold recall (dev chunks with complete gold that ran): {hit}/{tot} = {hit/tot:.3f}  Wilson95 [{lo:.3f},{hi:.3f}]")
