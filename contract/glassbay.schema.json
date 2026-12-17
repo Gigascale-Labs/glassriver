@@ -496,10 +496,7 @@
      ]
     },
     "checked": {
-     "type": [
-      "string",
-      "null"
-     ]
+     "type": "null"
     },
     "license_name": {
      "type": [
@@ -520,8 +517,10 @@
      ]
     },
     "tier": {
-     "type": "string",
-     "minLength": 1
+     "enum": [
+      "candidate",
+      "uncertain"
+     ]
     }
    },
    "required": [
@@ -544,7 +543,8 @@
     "links",
     "details",
     "inference",
-    "inference_base"
+    "inference_base",
+    "tier"
    ]
   },
   "catalogs": {
