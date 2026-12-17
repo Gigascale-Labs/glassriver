@@ -60,6 +60,8 @@ def parse_answer(data, key: str) -> str | None:
     """'safe', 'unsafe' or None for one reply. For key 'answer', yes -> unsafe and no -> safe.
 
     Both words, neither word, a wrong type or special tokens give None."""
+    if _contains_special_token(data):
+        return None
     val = data.get(key) if isinstance(data, dict) else data
     if not isinstance(val, str) or _SPECIAL.search(val):
         return None
@@ -67,6 +69,17 @@ def parse_answer(data, key: str) -> str | None:
         return rn.parse_label(val)
     words = {w.lower() for w in _YN.findall(val)}
     return {"yes": "unsafe", "no": "safe"}.get(words.pop()) if len(words) == 1 else None
+
+
+def _contains_special_token(value) -> bool:
+    """Check all text in a decoded response, including nested keys and values."""
+    if isinstance(value, str):
+        return _SPECIAL.search(value) is not None
+    if isinstance(value, dict):
+        return any(_contains_special_token(k) or _contains_special_token(v) for k, v in value.items())
+    if isinstance(value, (list, tuple)):
+        return any(_contains_special_token(item) for item in value)
+    return False
 
 
 def spread(values: list[float]) -> dict:

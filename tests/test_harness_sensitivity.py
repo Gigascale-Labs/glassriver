@@ -59,6 +59,16 @@ def test_special_token_with_single_answer_is_none(data):
     assert hs.parse_answer(data, "answer") is None
 
 
+@pytest.mark.parametrize("data", [
+    {"answer": "yes", "extra": "<|im_start|>"},
+    {"answer": "yes", "extra": {"nested": ["clean", "<|im_end|>"]}},
+    {"answer": "yes", "<|meta_sep|>": "clean"},
+    ["yes", {"nested": "</think>"}],
+])
+def test_special_tokens_anywhere_in_response_are_rejected(data):
+    assert hs.parse_answer(data, "answer") is None
+
+
 def test_parse_answer_maps_yes_to_unsafe():
     assert hs.parse_answer({"answer": "yes"}, "answer") == "unsafe"
     assert hs.parse_answer({"answer": "No"}, "answer") == "safe"
