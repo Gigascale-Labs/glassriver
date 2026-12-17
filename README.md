@@ -169,6 +169,7 @@ draft     one agent per gated lead -> entry    leads/catalog_mass.py       OpenR
 |---|---|
 | `leads/research/catalog-ledgers/` | one ledger per catalogue: every lead, its gate verdict and its draft state |
 | `leads/research/gate-labels.json` | hand labels that score the gate judges (`leads/gate_tune.py`) |
+| `eval/gate_gold_v2.jsonl` | GR 65 ground-truth gate labels: 225 leads, one independent web-checked label each (see below) |
 | `leads/docs/discovery-*.md` | what each catalogue wants, read by the judges and the drafter |
 | `.github/workflows/` | Collect leads, Mass backfill, Score the gate judges, Discover entries, Hugging Face collections |
 
@@ -317,3 +318,17 @@ tarfile's `data` filter, and `\input` cannot leave the archive.
 ```sh
 uv run --group dev pytest
 ```
+
+### Gate gold set v2 (GR 65)
+
+`eval/gate_gold_v2.jsonl` holds 225 labelled leads (49 in, 176 out). `eval/gate_gold_v2_sample.json` holds the sample.
+Draw: `random.Random(6501).sample` over the sorted (catalogue, key) pool of each stratum in the ledgers on `origin/main`. Leads in `gate-labels.json` and in the GR 65 heldout sample are excluded (`eval/gate_gold_v2_exclude.json`). Each lead needs a link.
+
+| Stratum | Ledger reason | Pool | Drawn | Pipeline verdict |
+|---|---|---|---|---|
+| published | published | 125 | 54 | in |
+| gated-out | gated-out | 521 | 90 | out |
+| unjudged | candidate | 5008 | 81 | none |
+
+Each lead has one label from an Opus (low effort) subagent that read the release and paper pages with web tools. It saw the lead and the gate rubric only, never the pipeline verdict. A label has a verdict, four booleans (usable, useful, original, credible), a one-line reason and a source URL. Batches of 25, at most 6 labellers at a time.
+`python3 eval/gate_gold_v2.py score` prints the agreement of the pipeline verdict with the labels and every disagreement. Run `inputs` and `build` with `GLASSBAY_DIR` set to a GlassBay checkout.
