@@ -81,6 +81,16 @@ def test_candidate_contract():
     assert errors(candidate(), "entry")  # a candidate is not a checked entry
 
 
+def test_candidate_description_contract():
+    """GB 237: one optional sentence that a model wrote. Empty, too long, not text or on a checked entry: rejected."""
+    assert errors(candidate(description="A benchmark of things."), "candidate") == []
+    assert errors(candidate(description="Measures <|im_end|> </script> {{x}} `code`."), "candidate") == []  # special tokens are text
+    for bad in ("", "x" * 321, None, 5, ["a"]):
+        assert errors(candidate(description=bad), "candidate"), repr(bad)
+    assert errors({k: v for k, v in candidate(description="A sentence.").items() if k not in ("tier",)}, "candidate")
+    assert errors(candidate(description="A sentence."), "entry")  # a checked entry has no description
+
+
 def test_catalogs_candidates_key_is_optional():
     base = {"spec": {}, "size_buckets": [], "enums": {}, "entries": {}, "results": {}}
     assert errors(base, "catalogs") == []
