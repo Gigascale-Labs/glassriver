@@ -19,9 +19,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
-WORKERS = 16  # Requests in flight at most. The note in gpu/STATUS.json can set less: see concurrency().
+WORKERS = 16  # Worker threads when the note names no slot count. See worker_pool().
+MIN_WORKERS, MAX_WORKERS = 8, 48  # Bounds of the worker pool.
 DEFAULT_CONCURRENCY = 8  # The limit per agent when the note names none.
-SHARED_CONCURRENCY = 8  # The limit while other clients use the server.
+SHARED_CONCURRENCY = 8  # The limit when the load is unknown and other clients used the server lately.
 QUIET_SECONDS = 600  # Time without other requests before the queue goes back to its full limit.
 SAMPLE_SECONDS = 10
 ATTEMPTS = 4  # Failures of one item on a server that answers, before the queue records an error.
@@ -49,7 +50,25 @@ def concurrency(path=None):
     except (OSError, ValueError, AttributeError):
         return DEFAULT_CONCURRENCY
     found = re.search(r"GR ?66 queue may use (\d+)", note) or re.search(r"concurrency per agent at (\d+) or less", note)
-    return min(int(found.group(1)), WORKERS) if found else DEFAULT_CONCURRENCY
+    return min(int(found.group(1)), worker_pool(path)) if found else DEFAULT_CONCURRENCY
+
+
+def server_slots(path=None):
+    """Slots the server has, from "Total concurrency N" in the note. None when the note names none."""
+    try:
+        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
+    except (OSError, ValueError, AttributeError):
+        return None
+    found = re.search(r"Total concurrency (\d+)", note)
+    return int(found.group(1)) if found else None
+
+
+def worker_pool(path=None):
+    """Worker threads for a job: the server slots in the note, kept between MIN_WORKERS and MAX_WORKERS (WORKERS when the
+    note names none). A job reads this when it starts, so a raised server cap reaches the next job. A job that runs
+    keeps its pool: restart the queue to use a raised cap at once. limit() stays the live cap."""
+    slots = server_slots(path)
+    return WORKERS if slots is None else max(MIN_WORKERS, min(slots, MAX_WORKERS))
 
 
 def read_status(path=None):
@@ -91,7 +110,7 @@ class Job:
 
     name = ""
     model = None  # The served model the job needs. None accepts any.
-    workers = WORKERS
+    workers = None  # Worker threads. None takes worker_pool() when the job starts.
     fetchers = 0  # Threads that call prepare() ahead of the workers.
     calls_per_item = 1.0
     sec_per_item = None  # Measured wall seconds for one item at `workers` in flight, used until this run has a rate.
@@ -124,10 +143,10 @@ class Queue:
         self.error_count = 0
         self.consecutive = 0
         self.done_now, self.t0 = 0, 0.0
-        self.load, self.active, self.sampled, self.others_seen = load, 0, None, None
+        self.load, self.active, self.sampled, self.others_seen, self.others = load, 0, None, None, None
 
     def limit(self):
-        """Requests the queue may have in flight now: the note in STATUS.json, less while other clients are busy."""
+        """Requests the queue may have in flight now: the note in STATUS.json, the slots the other clients leave free."""
         allowed = concurrency(self.status_file)
         with self.lock:
             stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
@@ -137,10 +156,13 @@ class Queue:
         if stale:
             ep = read_status(self.status_file)
             total = self.load(ep) if ep else None
-            if total is not None and total - own > 1:
+            self.others = None if total is None else max(0.0, total - own)
+            if self.others is not None and self.others > 1:
                 self.others_seen = time.monotonic()
-        if self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
-            allowed = min(allowed, SHARED_CONCURRENCY)
+        if self.others is not None:  # Fill the slots that the other clients leave.
+            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others)))
+        elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
+            allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed
 
     # Files
@@ -149,10 +171,10 @@ class Queue:
         done = set()
         path = self.folder / "results" / f"{name}.jsonl"
         if path.exists():
-            for line in path.read_text().splitlines():
+            for line in path.read_bytes().splitlines():  # Bytes: a stop can cut a multibyte character.
                 try:
-                    done.add(json.loads(line)["id"])
-                except (ValueError, KeyError):
+                    done.add(json.loads(line.decode())["id"])
+                except (ValueError, KeyError):  # UnicodeDecodeError is a ValueError.
                     continue  # A line cut by a stop. The item runs again.
         return done
 
@@ -270,7 +292,8 @@ class Queue:
             return
         with self.lock:
             self.current, self.done_now, self.consecutive, self.t0 = job.name, 0, 0, time.monotonic()
-        ready = queue.Queue(maxsize=4 * job.workers)
+        nworkers = job.workers or worker_pool(self.status_file)
+        ready = queue.Queue(maxsize=4 * nworkers)
         todo = queue.Queue()
         for item in pending:
             todo.put(item)
@@ -323,7 +346,7 @@ class Queue:
                     abort.set()
 
         feeders = [threading.Thread(target=feed, daemon=True) for _ in range(job.fetchers or 1)]
-        workers = [threading.Thread(target=work, args=(slot,), daemon=True) for slot in range(job.workers)]
+        workers = [threading.Thread(target=work, args=(slot,), daemon=True) for slot in range(nworkers)]
         for thread in [*feeders, *workers]:
             thread.start()
         for thread in feeders:
@@ -364,6 +387,28 @@ class Queue:
         if job.sec_per_item:
             row["est_h"] = round((len(items) - done) * job.sec_per_item / 3600, 2)
 
+    def add_items(self, job, loaded):
+        """Append the items that job.items() lists now and the saved list lacks. The saved items keep their order."""
+        try:
+            fresh = job.items()
+        except Exception:  # noqa: BLE001 - keep the saved list
+            self.error(job.name, "-", "relist: " + traceback.format_exc()[-400:])
+            return
+        known = {i["id"] for i in loaded[job.name]}
+        new = [i for i in fresh if i["id"] not in known]
+        if not new:
+            return
+        items = loaded[job.name] + new
+        path = self.folder / "items" / f"{job.name}.json"
+        part = path.with_suffix(".part")
+        part.write_text(json.dumps(items, ensure_ascii=False))
+        part.replace(path)
+        loaded[job.name] = items
+        row = self.table[job.name]
+        row.update(total=len(items), done=len(self.done_ids(job.name) & {i["id"] for i in items}))
+        if row["state"] == "done":
+            row["state"] = "pending"
+
     def main(self, passes=3):
         stop = threading.Event()
         loaded = self.refresh()
@@ -371,8 +416,10 @@ class Queue:
         threading.Thread(target=self.status_loop, args=(stop,), daemon=True).start()
         final = "finished"
         try:
-            for _ in range(passes):  # A later pass runs the items that failed or were deferred.
+            for number in range(passes):  # A later pass runs the items that failed or were deferred.
                 for job in self.jobs:
+                    if number and job.est_items is not None and job.name in loaded:
+                        self.add_items(job, loaded)  # Results of the earlier passes can add items.
                     if job.name not in loaded and job.est_items is not None and self.table[job.name]["state"] == "pending":
                         self.list_items(job, loaded)
                     if job.name not in loaded or self.table[job.name]["state"] == "done":

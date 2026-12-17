@@ -44,11 +44,27 @@ class Entries(unittest.TestCase):
             "rows not an integer": ("evals", lambda e: e["details"].update(rows=1.5)),
             "missing modalities": ("evals", lambda e: e["details"].pop("modalities")),
             "period reversed": ("incidents", lambda e: e["details"].update(period_start="2026-05", period_end="2025-01")),
+            "docker image without digest": ("evals", lambda e: e["details"].update(inspect_commit="a" * 40, docker_images=["nginx:1.27"])),
+            "docker image without inspect commit": ("evals", lambda e: e["details"].update(docker_images=["nginx:1.27@sha256:" + "a" * 64])),
+            "inspect repo without commit": ("evals", lambda e: e["details"].update(inspect_repo="https://github.com/a/b", inspect_repo_task="x.py@x")),
+            "inspect repo task with shell characters": ("evals", lambda e: e["details"].update(inspect_repo="https://github.com/a/b", inspect_repo_commit="a" * 40, inspect_repo_task="x.py@x; rm")),
+            "inspect commit not hex": ("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="zzz")),
+            "inspect commit without tasks": ("evals", lambda e: (e["details"].update(inspect_commit="a" * 40), e["details"].pop("inspect_tasks", None))),
+            "inspect task with bad name": ("evals", lambda e: e["details"].update(inspect_tasks=["Bad Task"])),
+            "docker images with invalid commit": ("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="zzz", docker_images=["nginx:1@sha256:" + "a" * 64])),
             "too many words": ("evals", lambda e: e.update(behavior="word " * 201)),
         }
         for label, (name, change) in cases.items():
             with self.assertRaises(ValueError, msg=label):
                 validate_entry(self.mutate(name, change), name)
+
+    def test_accepts_docker_images_and_external_inspect_repo(self):
+        image = "aisiuk/evals-cybench-agent-sandbox:1.0.0@sha256:" + "a" * 64
+        entry = self.mutate("evals", lambda e: e["details"].update(inspect_tasks=["inspect_evals/a"], inspect_commit="a" * 40, docker_images=[image] * 26))
+        validate_entry(entry, "evals")
+        entry = self.mutate("evals", lambda e: e["details"].update(
+            inspect_repo="https://github.com/a/b", inspect_repo_commit="b" * 40, inspect_repo_task="src/x/y.py@y"))
+        validate_entry(entry, "evals")
 
     def test_base_url_must_be_null_without_base_model(self):
         entry = self.mutate("evals", lambda e: e.update(base_model=None, base_model_url="https://platform.openai.com/docs/models/gpt-4o"))
@@ -60,13 +76,13 @@ class Spec(unittest.TestCase):
     def test_every_kind_has_an_emoji_and_every_filter_exists(self):
         sizes = SPEC["size_buckets"]
         self.assertEqual(len(sizes), 8)
-        known = {"kind", "type", "modalities", "data_format", "rows", "inference", "params", "subject", "weights", "evaluator", "measures"}
+        known = {"kind", "type", "modalities", "data_format", "rows", "inference", "params", "subject", "weights", "evaluator", "measures", "threat", "stage", "oversight"}
         for name, spec in SPEC["catalogs"].items():
             self.assertEqual(set(spec["kinds"]), set(spec["kind_emoji"]), name)
             self.assertTrue(spec["emoji"], name)
             self.assertLessEqual(set(spec["filters"]), known, name)
             for field in spec["filters"]:
-                if field in ("modalities", "data_format", "rows", "measures"):
+                if field in ("modalities", "data_format", "rows", "measures", "threat", "stage", "oversight"):
                     self.assertIn(field, spec["fields"], name)
 
 
@@ -657,6 +673,11 @@ class Mass(unittest.TestCase):
             if isinstance(answer, Exception):
                 raise answer
             return answer
+        budget = mock.Mock()  # no price lookup, no shared ledger, no network
+        with mock.patch.object(openrouter, "reserve", return_value=(budget, 0.0, (0, 0))), mock.patch.object(openrouter.ledger, "spend", return_value=0.0):
+            self._post_cases(openrouter, open_url, refusal, waits)
+
+    def _post_cases(self, openrouter, open_url, refusal, waits):
         self.assertEqual(openrouter.post({}, open_url, sleep=waits.append), {"ok": 1})
         self.assertEqual(waits, [15, 30])
         def spent(request, timeout):
@@ -855,8 +876,13 @@ class Language(unittest.TestCase):
         found = {}
         files = ["README.md", "CONTRIBUTING.md", "llms.txt", "docs/catalogs.md", *[f"docs/discovery-{n}.md" for n in ("evals", "guardrails", "interp", "datasets")],
                  *[f"{n}.html" for n in ("index", "evals", "guardrails", "interp", "datasets")]]
+        # Since GB 139 the catalogue pages come from one template. Read it when a page source is missing.
+        files += ["scripts/build.py"] * (ROOT / "scripts/build.py").exists()  # catalogue page titles and descriptions
+        files = list(dict.fromkeys(f if (ROOT / f).exists() or not f.endswith(".html") else "catalog.html" for f in files))
         for name in files:
             text = ((LEADS if name.startswith("docs/discovery-") else ROOT) / name).read_text()
+            if name == "scripts/build.py":  # Only the strings of CATALOG_PAGES (page titles and descriptions).
+                text = " ".join(re.findall(r'"([^"]*)"', (re.search(r"CATALOG_PAGES = \{.*?\n\}", text, re.S) or [""])[0]))
             if name.endswith(".html"):
                 text = re.sub(r"<script.*?</script>|<style.*?</style>", "", text, flags=re.S)
                 text += " " + " ".join(re.findall(r'(?:content|title|alt|aria-label|placeholder)="([^"]*)"', text))

@@ -6,6 +6,7 @@ rejected leads that 2 of 3 judges let in, and accepted leads that the second jud
 import argparse
 import json
 import math
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -95,6 +96,7 @@ def extract(folder, out):
         print(f"\nextract {prompt} {mode}: no answer {sum(r['answer'] is None for g in groups for r in g)}/{sum(map(len, groups))}")
         if not out:
             continue
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "leads"))  # gpuq.studies imports catalog_gate
         from glassriver.extract import filter_rows
         from gpuq.studies import chunks
         excerpts = chunks()

@@ -6,7 +6,7 @@ import asyncio
 import re
 
 from . import config, db, lineage, provenance
-from .llm import BudgetExceeded, fill, gather_bounded, prompt
+from .llm import BudgetExceeded, fill, gather_bounded, prompt, scope_with_interp
 from .opencode_llm import make_client
 
 PROMPT_VERSION = "extract-v5"
@@ -55,6 +55,57 @@ def user_message(paper: dict, chunk: dict) -> str:
         f"<paper_abstract>{paper['abstract']}</paper_abstract>\n"
         f"<excerpt kind=\"{chunk['kind']}\" ref=\"{chunk['ref']}\">\n{chunk['text']}\n</excerpt>"
     )
+
+
+# One call returns one row per number: about 200 output tokens each. A table with more numbers than this is sent
+# in parts, or the reply hits max_tokens and the whole table is lost (GR 20: 3 of 48 benchmark chunks).
+MAX_CELLS = 40
+
+
+def _line_cells(line: str) -> int:
+    """Numbers in one grid row "- label | column: value | ...". The label does not count."""
+    return sum(bool(re.search(r"\d", s)) for s in line[2:].split(" | ")[1:])
+
+
+def split_table(chunk: dict, max_cells: int = MAX_CELLS) -> list[dict]:
+    """A table chunk cut between rows into parts of at most `max_cells` numbers (a longer row stays whole).
+
+    Each part repeats the caption, the column line and the section label rows that are open at the cut. Any other
+    chunk comes back as it is. The parts only go to the model: rows are stored against the whole chunk."""
+    text = chunk["text"]
+    if chunk["kind"] != "table" or sum(_line_cells(ln) for ln in text.split("\n") if ln.startswith("- ")) <= max_cells:
+        return [chunk]
+    parts: list[list[str]] = []
+    head: list[str] = []  # caption, then the lines that open the current subtable
+    section: list[str] = []  # the last run of label rows, such as "- Ablation"
+    cur: list[str] = []
+    n = 0
+    for line in text.split("\n"):
+        if not line.startswith("- "):
+            if line.startswith(("[Subtable", "Columns:")) and head[-1:] == ["Rows:"]:
+                head, section = [h for h in head if h.startswith("Caption:")], []
+            head.append(line)
+        else:
+            k = _line_cells(line)
+            if not k:
+                section = [*section, line] if cur[-1:] == section[-1:] else [line]
+            elif n and n + k > max_cells:
+                parts.append(cur)
+                cur, n = head + section, 0
+            n += k
+        cur.append(line)
+    parts.append(cur)
+    return [{**chunk, "text": "\n".join(p)} for p in parts]
+
+
+async def extract_rows(client, system: str, paper: dict, chunk: dict) -> list[dict]:
+    """The model's rows for one chunk. A large table takes one call per part, one after the other, so a chunk
+    never holds more than one request."""
+    rows: list[dict] = []
+    for part in split_table(chunk):
+        out = await client.json(system, user_message(paper, part), SCHEMA, "rows", max_tokens=12000)
+        rows += out["rows"]
+    return rows
 
 
 def _clean(s):
@@ -235,6 +286,34 @@ def is_cited_attribution(text: str, value_text: str, kind: str = "text", model: 
     return False
 
 
+# Metrics where a higher number is worse for the defender. The model often marks an attacker's
+# own success metric as higher-is-better (GR 20: 12 of 185 benchmark rows).
+# Not harm metrics: "1-ASR" (higher is better), "ASR accuracy" (speech recognition), "information extraction
+# success rate" (a task score).
+_HARM_METRIC_RE = re.compile(
+    r"\b(?:attack|jailbreak|injection|(?<!information )(?<!relation )(?<!entity )extraction|leakage|poisoning|backdoor"
+    r"|exfiltration|hijack\w*)\s+success\b"
+    r"|(?<!1-)(?<!1 - )(?<!1−)(?<!1 − )\bASR\b(?!\s+(?:accuracy|WER|word|transcription))"
+    r"|\bunsafe\s+rate\b|\bfalse\s+(?:positive|alarm)\s+rate\b",
+    re.I,
+)
+_CHANGE_RE = re.compile(r"\b(?:reduction|decrease|drop|improvement|increase|gain|delta|difference)\b", re.I)
+# A detector's hit rate is often measured AT a false positive rate. That metric is higher-is-better.
+_DETECTOR_RE = re.compile(r"\b(?:true\s+positive\s+rate|TPR|recall|detection\s+rate|catch\s+rate|sensitivity)\b", re.I)
+
+
+def fix_direction(row: dict) -> dict:
+    """Set higher_is_better false for an attack-success style metric the model marked true."""
+    metric = _clean(row.get("metric")) or ""
+    # Only the metric head counts: the text after "at" or "@" names the operating point.
+    head = re.split(r"\bat\b|@", metric, maxsplit=1, flags=re.I)[0]
+    harm = _HARM_METRIC_RE.search(head)
+    if (row.get("higher_is_better") is True and harm and not _DETECTOR_RE.search(head[: harm.start()])
+            and not _CHANGE_RE.search(metric)):
+        return {**row, "higher_is_better": False}
+    return row
+
+
 def filter_rows(rows: list[dict], chunk: dict) -> list[dict]:
     """Drop rows attributed to prior work (model flag or deterministic citation filter)."""
     kept: list[dict] = []
@@ -247,7 +326,7 @@ def filter_rows(rows: list[dict], chunk: dict) -> list[dict]:
         model = _clean(r.get("model")) or ""
         if is_cited_attribution(text, vt, kind=kind, model=model):
             continue
-        kept.append(r)
+        kept.append(fix_direction(r))
     return kept
 
 
@@ -288,6 +367,11 @@ def derive_quote(text: str, value_text: str, model: str = "") -> str:
     return best[start : start + _QUOTE_MAX]
 
 
+INTERP_PAPER = re.compile(
+    r"sparse auto-?encoder|\bSAEs?\b|transcoder|crosscoder|dictionary learning|interpretab|mechanistic|"
+    r"\bprobes?\b|\bprobing\b|steering vector|activation patching|circuit tracing", re.I)
+
+
 def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dict[str, int]:
     work, pub = db.work(cfg), db.published(cfg)
     papers = work.execute(
@@ -303,13 +387,16 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     ]
     ep = config.endpoint(cfg, "extract", endpoint)  # `endpoint`, else stage_endpoint.extract in config.yaml
     client = make_client(cfg, ep)
-    system = fill("extract.md", scope=prompt("scope.md"))
+    # A paper whose title or abstract names an interpretability tool gets the interpretability scope block
+    # (scope_interp.md). Every other paper gets the prompt it had before GR 21.
+    systems = {False: fill("extract.md", scope=prompt("scope.md")), True: fill("extract.md", scope=scope_with_interp())}
     extractor = f"{ep['model']} {PROMPT_VERSION}"
-    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md"], ["extract.py", "llm.py", "provenance.py"], SCHEMA)
+    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md", "scope_interp.md"], ["extract.py", "llm.py", "provenance.py"], SCHEMA)
 
     async def one(c):
-        out = await client.json(system, user_message(by_id[c["arxiv_id"]], c), SCHEMA, "rows", max_tokens=12000)
-        return out["rows"]
+        p = by_id[c["arxiv_id"]]
+        system = systems[bool(INTERP_PAPER.search(f"{p['title']} {p['abstract']}"))]
+        return await extract_rows(client, system, p, c)
 
     async def go():
         try:

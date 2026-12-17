@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGERS = ROOT / "leads/research/catalog-ledgers"
 MODEL = "nvidia/Qwen3.6-35B-A3B-NVFP4"  # The GB 23 bake-off winner.
 CATALOGS = ("evals", "guardrails", "interp", "incidents")
+# GR 105: catalogues that have a gate job of their own. Their rules are in leads/catalog_gate.py and leads/docs/discovery-<catalogue>.md.
+BACKFILL = ("mitigations", "taxonomies", "modelcards")
+BACKFILL_JOBS = tuple(f"bf-{c}" for c in BACKFILL)
 BUDGET = catalog_gate.THINK_TOKENS[MODEL]  # The production thinking bound.
 EXTRA_NOTES = dict(catalog_gate.EXTRA)
 # Provisional rules for the environments catalogue (glassbay #1). leads/catalog_gate.py has none yet.
@@ -67,16 +70,21 @@ def open_leads(want_complete):
     return rows
 
 
-def environment_leads(folder):
-    """Open leads of the environments ledger in `folder` (leads/catalog_collect.py writes it)."""
-    records = ledger("environments", folder)
+def catalog_leads(catalog, folder):
+    """Open leads of one catalogue's ledger in `folder` (leads/catalog_collect.py writes it), best first."""
+    records = ledger(catalog, folder)
     known = known_urls()
-    rows = [{"id": f"environments|{key}", "catalog": "environments", "lead": {"key": key, **record}}
+    rows = [{"id": f"{catalog}|{key}", "catalog": catalog, "lead": {"key": key, **record}}
             for key, record in records.items()
             if record.get("review") == "agent" and record.get("reason") == "candidate" and "gate" not in record
             and not {canonical(u) for u in record["links"].values()} & known]
     rows.sort(key=lambda r: rank(r["lead"]))
     return rows
+
+
+def environment_leads(folder):
+    """Open leads of the environments ledger in `folder`."""
+    return catalog_leads("environments", folder)
 
 
 def register_environments():
@@ -193,22 +201,20 @@ class GateJob(Job):
             if self._passed is None:
                 self._passed = {c: [r.get("name", k) for k, r in merged_ledger(c).items() if r.get("gate", {}).get("verdict") == "in"]
                                 for c in CATALOGS}
-                self._passed["environments"] = []
-                for path in [*(self.folder / "results").glob("gb23-*.jsonl"), self.folder / "results/env-gate.jsonl"]:
-                    if not path.exists():
-                        continue
-                    for line in path.read_text().splitlines():
-                        try:
-                            row = json.loads(line)
-                            if row["verdict"] == "in":
-                                self._passed[row["catalog"]].append(row["name"])
-                        except (ValueError, KeyError):
-                            continue
+                for c in ("environments", *BACKFILL):
+                    self._passed[c] = []
+                # The first pass of each lead only. The gb23-vote* files repeat these leads, so they are not read.
+                for name in (*GB23_JOBS, "env-gate", *BACKFILL_JOBS):
+                    for row in results(self.folder, name):
+                        if row.get("verdict") == "in":
+                            self._passed[row["catalog"]].append(row["name"])
+                self._passed = {c: list(dict.fromkeys(names)) for c, names in self._passed.items()}
             return self._passed[catalog][-LISTED_PASSED:]
 
     def add_passed(self, catalog, name):
         with self.lock:
-            self._passed[catalog].append(name)
+            if name not in self._passed[catalog]:
+                self._passed[catalog].append(name)
 
     def prepare(self, item):
         """Fetch the pages ahead of the model."""
@@ -261,7 +267,7 @@ class GateJob(Job):
             with open(self.raw / f"{self.name}.jsonl", "a") as f:
                 f.write(json.dumps({"id": item["id"], "calls": calls}) + "\n")
         name = lead.get("name", lead["key"])
-        if out["verdict"] == "in" and self.name in (*GB23_JOBS, "env-gate"):
+        if out["verdict"] == "in" and self.name in (*GB23_JOBS, "env-gate", *BACKFILL_JOBS):
             self.add_passed(catalog, name)
         judge = out["judges"][-1] if out["judges"] else {}
         think_cut = sum(c["continued"] for c in calls)
