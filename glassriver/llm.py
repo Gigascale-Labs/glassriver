@@ -59,6 +59,9 @@ MIN_OUT_TOKENS = 256
 CONNECT_RETRIES = 8  # waits of 5, 10, 20, 40, 60, 60, 60, 60 s (about 5 min) while the server restarts
 
 
+# Failures after the request went out: the provider may still bill it. A connect error or a connect, write or pool timeout is not here.
+SENT_FAILURES = (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)
+
 THINK_END = "</think>"
 THINK_TAG = re.compile(r"</?think>")
 THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n" + THINK_END + "\n\n"
@@ -68,7 +71,8 @@ THINK_CLOSE = "\n\nI have used my thinking budget. I give the JSON object now.\n
 class Answer:
     """One parsed answer and what it took. Token and USD totals cover every HTTP call of the answer, retries included.
     `cached_tokens` is None when the server does not report it. `usd` is the billed cost when the server reports it,
-    else tokens times the configured price (a measurement). `booked` is what the ledger and cap count: see spend()."""
+    else tokens times the configured price (a measurement). `booked` is what the ledger and cap count: see spend().
+    A read timeout or read error books the worst case of the call, and `estimated` records that part."""
 
     data: Any = None
     prompt_tokens: int = 0
@@ -78,6 +82,7 @@ class Answer:
     reasoning_tokens: int | None = None
     usd: float = 0.0
     booked: float = 0.0
+    estimated: float = 0.0  # the part of `booked` that is a guess: a call that timed out may still be billed
     usd_reported: bool = False
     seconds: float = 0.0
     calls: int = 0
@@ -200,7 +205,7 @@ class Client:
                         await asyncio.sleep(0.1)
                         continue
                     raise
-            before = answer.booked
+            before, guessed = answer.booked, answer.estimated
             try:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
@@ -243,15 +248,22 @@ class Client:
                 await asyncio.sleep(2**attempt)
             finally:
                 if self.budget:
-                    # The server answered without usage: _post booked the worst case. An error status or no answer books 0.
-                    self.budget.settle(worst, answer.booked - before)
+                    # The server answered without usage, or the read timed out: _post booked the worst case.
+                    # An error status or a failed connection books 0.
+                    self.budget.settle(worst, answer.booked - before, answer.estimated - guessed)
             if wait:
                 await asyncio.sleep(wait)
         raise RuntimeError(f"{name}: {last}")
 
     async def _post(self, http, body: dict, name: str, answer: Answer, worst: float) -> dict:
         """One HTTP call. Adds its usage to `answer` and returns the first choice."""
-        r = await http.post("/chat/completions", json=body)
+        try:
+            r = await http.post("/chat/completions", json=body)
+        except SENT_FAILURES:
+            # The request reached the server and no complete answer came back. The provider may still bill it.
+            answer.booked += worst
+            answer.estimated += worst
+            raise
         r.raise_for_status()
         try:
             data = r.json()
@@ -307,7 +319,8 @@ class Client:
         capped at `max_tokens_cap`. Returns the upstream reply as a dict. A call
         that could pass the cap raises BudgetExceeded and sends nothing. The
         spend is the larger of the token price and the cost the API reports, or
-        the worst case when the reply reports neither."""
+        the worst case when the reply reports neither. A read timeout or a read error books the
+        worst case too, as an estimate: the provider may still bill the request."""
         body = dict(body, model=self.model, stream=False, **self.extra)
         body.pop("stream_options", None)
         body["max_tokens"] = min(int(body.get("max_tokens") or max_tokens_cap), max_tokens_cap)
@@ -325,11 +338,15 @@ class Client:
                         await asyncio.sleep(0.1)
                         continue
                     raise
-            actual = 0.0
+            actual = guessed = 0.0
             try:
                 http = self.pool[self.turn % len(self.pool)]
                 self.turn += 1
-                r = await http.post("/chat/completions", json=body)
+                try:
+                    r = await http.post("/chat/completions", json=body)
+                except SENT_FAILURES:
+                    actual = guessed = worst  # the request reached the server, which may still bill it
+                    raise
                 r.raise_for_status()
                 actual = worst  # the server answered: without usage, book the worst case
                 data = r.json()
@@ -349,7 +366,7 @@ class Client:
                 await asyncio.sleep(2**attempt)
             finally:
                 if self.budget:
-                    self.budget.settle(worst, actual)
+                    self.budget.settle(worst, actual, guessed)
         raise RuntimeError(f"chat: {last}")
 
     def _log(self, name, usage, finish, error) -> None:
