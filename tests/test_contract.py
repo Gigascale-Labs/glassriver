@@ -87,8 +87,10 @@ def test_candidate_description_contract():
     assert errors(candidate(description="Measures <|im_end|> </script> {{x}} `code`."), "candidate") == []  # special tokens are text
     for bad in ("", "x" * 321, None, 5, ["a"]):
         assert errors(candidate(description=bad), "candidate"), repr(bad)
-    assert errors({k: v for k, v in candidate(description="A sentence.").items() if k not in ("tier",)}, "candidate")
-    assert errors(candidate(description="A sentence."), "entry")  # a checked entry has no description
+    checked = {k: v for k, v in candidate().items() if k != "tier"}
+    assert errors(checked, "entry") == []  # the base is a valid checked entry
+    assert errors({**checked, "description": "A sentence."}, "entry")  # only `description` makes it fail
+    assert errors({**checked, "description": "A sentence."}, "candidate")  # and it is no candidate: no tier
 
 
 def test_catalogs_candidates_key_is_optional():
