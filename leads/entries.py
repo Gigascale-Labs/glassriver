@@ -260,6 +260,11 @@ def validate_entry(entry, catalog):
         raise ValueError("period_start is after period_end")
 
 
+def entry_paths(root=ROOT):
+    """Return sorted published entry JSON paths, skipping underscore folders such as _candidates."""
+    return sorted(p for p in (root / "catalogs").glob("*/*.json") if not p.parent.name.startswith("_"))
+
+
 def entries():
     """Return {catalog: [entry, ...]} after validation. Entry files live in catalogs/<catalog>/<id>.json."""
     out = {}
