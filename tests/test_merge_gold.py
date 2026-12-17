@@ -123,3 +123,30 @@ def test_score_strata_and_weighting(tmp_gold, capsys):
     out = capsys.readouterr().out
     assert "precision of merges (label same | judge same): 1/1" in out and "label different | judge different: 0/1" in out
     assert "agreement, weighted to the pool: 0.167" in out and "false split: {'spelling': 1}" in out
+
+
+def test_research_batch_holds_low_confidence_items(tmp_gold):
+    write(tmp_gold, "batch-01.labels.jsonl", [label("model|a|b", confidence="low"), label("eval|c|d")])
+    mg.research(tmp_gold / "labels", tmp_gold)
+    rows = [json.loads(x) for x in (tmp_gold / "batch-research.jsonl").read_text().splitlines()]
+    assert [r["id"] for r in rows] == ["model|a|b"] and set(rows[0]) == {"id", "kind", "A", "B"}
+
+
+def test_adjudicate_mixes_disagreements_with_agreements_and_hides_verdict(tmp_gold):
+    # model|a|b: judge same, label same (agree). eval|c|d: judge different, label same (disagree).
+    write(tmp_gold, "batch-01.labels.jsonl", [label("model|a|b"), label("eval|c|d")])
+    mg.adjudicate(tmp_gold / "labels", tmp_gold)
+    rows = [json.loads(x) for x in (tmp_gold / "batch-adjudicate.jsonl").read_text().splitlines()]
+    assert sorted(r["id"] for r in rows) == ["eval|c|d", "model|a|b"]
+    for r in rows:
+        assert set(r) == {"id", "kind", "A", "B", "label"} and set(r["label"]) == {"same", "relation", "reason"}
+    assert "Adjudication pass" in (tmp_gold / "rubric-adjudicate.md").read_text()
+
+
+def test_adjudication_label_is_final(tmp_gold):
+    write(tmp_gold, "batch-01.labels.jsonl", [label("model|a|b"), label("eval|c|d")])
+    write(tmp_gold, "batch-adjudicate.labels.jsonl", [label("eval|c|d", same=False, relation="subset-or-split")])
+    mg.build(tmp_gold / "labels")
+    rows = {r["id"]: r for r in map(json.loads, mg.GOLD.read_text().splitlines())}
+    assert rows["eval|c|d"]["label_same"] is False and rows["eval|c|d"]["pre_adjudication_same"] is True
+    assert rows["eval|c|d"]["adjudicated"] and "adjudicated" not in rows["model|a|b"]
