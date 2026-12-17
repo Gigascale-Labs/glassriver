@@ -59,7 +59,7 @@ scales them by 1 is wrong. `glassriver verify` notes "fraction outside [-1, 1]",
 verdict `pass` (measured).
 
 Update (batch 3, `bench/db_audit_batch3/`): 38 of the 94 rows now have unit `%` (the paper states a percentage), the other 56 have verdict
-`uncertain`, and the 44 extra copies are deleted. `glassriver verify` now fails a row with unit `fraction` and a value outside [-1, 1].
+`uncertain`, and 5 of the 44 extra copies (same number, same place) are deleted. The other 39 repeat a value in a second place and stay as separate results. `glassriver verify` now fails a row with unit `fraction` and a value outside [-1, 1].
 
 ## Pilot: rerun noise on XSTest
 
