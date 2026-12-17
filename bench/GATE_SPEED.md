@@ -14,8 +14,19 @@ Source (read only): `gpu/queue-gr66/results/gatevar-*.jsonl`, GR 66 queue jobs `
 | think2000 | 2000 | 255 | 236 | 0.925 | 80, 79, 77 | 2227 (146) | 1 | 0 |
 | think4000 | 4000 | 255 | 226 | 0.886 | 75, 75, 76 | 3829 (480) | 0 | 0 |
 
-Observed: output tokens grow with the cap. Accuracy is highest at 2000 and 1000 and lowest at 0 and 750. The repeat spread inside one variant is 4 to 7 items of 85 (prod: 74 to 81). The gaps between 1000, 2000 and 4000 are within that spread.
-Inferred: cap 1000 is a sound default. Cap 2000 may add accuracy at 1.8 times the output tokens. I did not test this. Repeats on the same item are not independent, so I give no interval.
+Observed: output tokens grow with the cap. Pooled accuracy is highest at 2000 and 1000 and lowest at 0 and 750.
+Observed: the range of per-repeat correct counts (max minus min, of 85) differs by variant:
+
+| Variant | Repeats | Range of correct (min to max) | Spread |
+|---|---|---|---|
+| nothink | 3 | 72 to 73 | 1 |
+| think750 | 3 | 72 to 75 | 3 |
+| prod (1000) | 5 | 74 to 81 | 7 |
+| think2000 | 3 | 77 to 80 | 3 |
+| think4000 | 3 | 75 to 76 | 1 |
+
+Observed: pairs whose ranges do not overlap: nothink with 1000, 2000 and 4000; 750 with 2000; 4000 with 2000. All other pairs overlap, including 1000 with 750, 2000 and 4000.
+Inferred: the differences of 1000 against 2000, 750 and 4000 lie inside the spread of 1000 (7 items), so I cannot separate them from noise. The nothink difference against 1000 to 4000 and the 750 and 4000 differences against 2000 lie outside the ranges, but n is 3 to 5 repeats per variant, so I do not call them significant. Cap 1000 stays a sound default; 2000 may add accuracy at 1.8 times the output tokens, untested. Repeats on the same item are not independent, so I give no interval.
 The `secs` field in these rows is not wall time. The server was shared with other queue jobs. I did not time any variant on an idle server.
 
 ## Wall time
