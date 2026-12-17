@@ -65,6 +65,29 @@ def test_concurrency_follows_the_note(tmp_path, note, expected):
     assert runner.concurrency(status_file(tmp_path, note)) == expected
 
 
+@pytest.mark.parametrize("note,expected", [
+    ("Total concurrency 16.", 16),
+    ("Total concurrency 24.", 24),
+    ("Total concurrency 48.", 48),
+    ("Total concurrency 64.", 48),
+    ("Total concurrency 4.", 8),
+    ("Total concurrency 0.", 8),
+    ("No slot count here.", 16),
+    ("", 16),
+])
+def test_worker_pool_follows_the_slots(tmp_path, note, expected):
+    assert runner.worker_pool(status_file(tmp_path, note)) == expected
+
+
+def test_worker_pool_without_a_status_file(tmp_path):
+    assert runner.worker_pool(tmp_path / "missing.json") == 16
+
+
+def test_limit_reaches_24_with_24_slots(tmp_path):
+    note = "Total concurrency 24. GR66 queue may use 24."
+    assert runner.concurrency(status_file(tmp_path, note)) == 24
+
+
 def test_queue_stays_under_the_limit_and_ends(tmp_path):
     job = Echo(n=60)
     make(tmp_path, job, "Keep concurrency per agent at 3 or less.").main()
@@ -172,17 +195,40 @@ def test_the_listed_passes_hold_each_lead_once(tmp_path, monkeypatch):
     assert job.passed("evals") == ["Ledger tool", "A", "B"]
 
 
-def test_the_queue_leaves_room_while_other_clients_use_the_server(tmp_path):
+def test_the_queue_fills_the_slots_other_clients_leave(tmp_path):
+    note = "Total concurrency 16. the GR 66 queue may use 16"
     load = [0]
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, note), check=lambda ep: True, load=lambda ep: load[0])
+    for others, expect in ((0, 16), (4, 12), (12, 4), (16, 1), (30, 1)):
+        load[0], queue.sampled = others, None
+        assert queue.limit() == expect
+
+
+def test_the_queue_counts_its_own_requests_as_its_own(tmp_path):
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, "Total concurrency 16. the GR 66 queue may use 16"),
+                         check=lambda ep: True, load=lambda ep: 16)
+    queue.active = 12
+    assert queue.limit() == 12  # 16 in flight, 12 are the queue's, so 4 are others.
+
+
+def test_the_queue_uses_the_shared_limit_when_the_load_is_unknown(tmp_path):
+    load = [12]
     queue = runner.Queue(tmp_path / "run", [Echo()], status_file=status_file(tmp_path, "the GR 66 queue may use 16"),
                          check=lambda ep: True, load=lambda ep: load[0])
-    assert queue.limit() == 16
-    load[0], queue.sampled = 12, None
-    assert queue.limit() == runner.SHARED_CONCURRENCY
-    load[0], queue.sampled = 0, None
-    assert queue.limit() == runner.SHARED_CONCURRENCY  # Still within the quiet time.
+    assert queue.limit() == 4  # No "Total concurrency" in the note: the slots default to the note limit.
+    load[0], queue.sampled = None, None
+    assert queue.limit() == runner.SHARED_CONCURRENCY  # Other clients seen lately, load now unknown.
     queue.others_seen -= runner.QUIET_SECONDS
     assert queue.limit() == 16
+    fresh = runner.Queue(tmp_path / "run2", [Echo()], status_file=status_file(tmp_path, "the GR 66 queue may use 16"), check=lambda ep: True,
+                         load=lambda ep: None)
+    assert fresh.limit() == 16
+
+
+def test_a_note_without_total_concurrency_gives_no_slots(tmp_path):
+    assert runner.server_slots(status_file(tmp_path, "nothing")) is None
+    assert runner.server_slots(tmp_path / "missing.json") is None
+    assert runner.server_slots(status_file(tmp_path, "Total concurrency 16.")) == 16
 
 
 def test_a_job_that_depends_on_results_lists_its_items_when_it_starts(tmp_path):
@@ -281,3 +327,23 @@ def test_the_report_reads_every_kind_of_result(tmp_path, capsys):
     text = capsys.readouterr().out
     assert "mean 0.500" in text and "false merges" in text and "OK rows: mean 1.000" in text and "error rows: mean 0.000" in text
     assert [r["kind"] for r in flagged] == ["rejected, 2 of 3 let in", "accepted, second judge rejects"]
+
+
+def test_the_backfill_jobs_run_before_the_large_study_jobs_and_list_open_leads_only(tmp_path):
+    if not os.environ.get("GLASSBAY_DIR"):
+        pytest.skip("GLASSBAY_DIR is not set")
+    from gpuq import gate
+    from gpuq.main import jobs
+
+    names = [j.name for j in jobs(tmp_path)]
+    assert names.index("env-gate") < names.index("bf-mitigations") < names.index("bf-modelcards") < names.index("extract-variants")
+    assert tuple(f"bf-{c}" for c in gate.BACKFILL) == gate.BACKFILL_JOBS
+    record = {"review": "agent", "reason": "candidate", "links": {"Paper": "https://arxiv.org/abs/2301.00001"}, "name": "x"}
+    ledgers = tmp_path / "ledgers"
+    ledgers.mkdir()
+    (ledgers / "mitigations.json").write_text(json.dumps({"candidates": {
+        "https://arxiv.org/abs/2301.00001": record,
+        "https://arxiv.org/abs/2301.00002": {**record, "gate": {"verdict": "out"}},
+        "https://arxiv.org/abs/2301.00003": {**record, "review": "human"}}}))
+    rows = gate.catalog_leads("mitigations", ledgers)
+    assert [r["id"] for r in rows] == ["mitigations|https://arxiv.org/abs/2301.00001"]

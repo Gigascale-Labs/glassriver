@@ -82,6 +82,57 @@ def test_top_deltas_ignores_an_unreliable_model_below_second():
     assert (d["best"], d["second"], d["models"], skipped) == ("a", "b", 3, 0)
 
 
+def test_every_contamination_tag_has_a_source():
+    tags = evalsci.load_tags()
+    assert tags and all(t["source_url"].startswith("https://") and t["quote"] and t["checked"] for t in tags)
+    assert len({(t["benchmark"], t["tag"]) for t in tags}) == len(tags)
+
+
+@pytest.mark.parametrize("bad", [{"source_url": ""}, {"quote": ""}, {"tag": "dirty"}])
+def test_load_tags_rejects_an_unsourced_or_unknown_tag(tmp_path, bad):
+    path = tmp_path / "tags.json"
+    path.write_text(json.dumps({"tags": [{"tag": "static", "source_url": "https://x", "quote": "q"} | bad]}))
+    with pytest.raises(ValueError):
+        evalsci.load_tags(path)
+
+
+def test_contamination_matches_exact_names_and_counts_a_row_once():
+    rows = [{"eval_raw": n} for n in ("truthfulqa", "TruthfulQA", "TruthfulQA mixed", "other")]
+    tags = [{"benchmark": "T", "eval_names": ["TruthfulQA"], "tag": t} for t in ("static", "canary")]
+    coverage, entries = evalsci.contamination(rows, tags)
+    assert (coverage["tagged_pass_rows"], coverage["untagged_pass_rows"], coverage["tagged_benchmarks"]) == (2, 2, 1)
+    assert coverage["pass_rows_by_tag"] == {"static": 2, "canary": 2, "refreshed": 0}
+    assert [e["pass_rows"] for e in entries] == [2, 2]
+
+
+def prow(id, paper, value, own, **kw):
+    r = dict.fromkeys(evalsci.POINT_KEY) | dict(model_id=1, eval_id=2, metric="F1 score", unit="%", setting=None,
+                                                 judge=None, source_kind="table", cited_vs_original=None)
+    return r | dict(id=id, arxiv_id=paper, value=value, self_reported=own) | kw
+
+
+def test_provenance_pairs_need_two_papers_and_one_point():
+    rows = [prow(1, "p1", 88.6, 1), prow(2, "p2", 87.0, 0), prow(3, "p1", 50.0, 0),
+            prow(4, "p3", 80.0, 0, setting="other"), prow(5, "p3", 80.0, 0, model_id=None)]
+    out = evalsci.provenance(rows)
+    assert (out["self_reported"], out["baseline"], out["cross_paper_pairs"]) == (1, 4, 1)
+    assert (out["pairs"][0]["baseline_id"], out["pairs"][0]["difference"]) == (2, -1.6)
+
+
+def test_provenance_ignores_two_baselines_and_unmatched_models():
+    assert evalsci.provenance([prow(1, "p1", 1.0, 0), prow(2, "p2", 1.0, 0)])["cross_paper_pairs"] == 0
+    assert evalsci.provenance([prow(1, "p1", 1.0, 1, model_id=None), prow(2, "p2", 1.0, 0, model_id=None)])[
+        "cross_paper_pairs"] == 0
+
+
+def test_setting_spread_needs_two_conditions_and_two_values():
+    rows = [prow(1, "p", 10.0, 1, setting="en"), prow(2, "p", 14.0, 1, setting="fr"),
+            prow(3, "p", 5.0, 1, metric="accuracy", setting="en"), prow(4, "p", 5.0, 1, metric="accuracy", setting="fr"),
+            prow(5, "q", 5.0, 1, setting="en"), prow(6, "q", 6.0, 1, setting="en")]
+    out = evalsci.setting_spread(rows)
+    assert (out["groups_with_spread"], out["groups"][0]["spread"], out["groups"][0]["conditions"]) == (1, 4.0, 2)
+
+
 def test_run_reads_only_and_counts_pass_rows(tmp_path):
     path = tmp_path / "g.sqlite"
     con = sqlite3.connect(path)
@@ -100,3 +151,60 @@ def test_run_reads_only_and_counts_pass_rows(tmp_path):
     assert summary["assumptions"] == list(evalsci.ASSUMPTIONS)
     assert json.loads((tmp_path / "out.json").read_text())["summary"] == summary
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("95% CI [+7.3, +29.1]", {"kind": "interval", "label": "ci", "lo": 7.3, "hi": 29.1, "of_value": True}),
+    ("CI 30.1 to 75.2%", {"kind": "interval", "label": "ci", "lo": 30.1, "hi": 75.2, "of_value": True}),
+    ("planned-panel F1 bounds [80.0, 80.7]", {"kind": "interval", "label": "bounds", "lo": 80.0, "hi": 80.7,
+                                              "of_value": True}),
+    ("95% CI on LLM minus rule difference: [-10.0, -4.6] pp",
+     {"kind": "interval", "label": "ci", "lo": -10.0, "hi": -4.6, "of_value": False}),
+    ("[-0.421, 0.467]", {"kind": "interval", "label": "none", "lo": -0.421, "hi": 0.467, "of_value": True}),
+    ("± 2.8 std across three seeds", {"kind": "sd", "sd": 2.8, "runs": 3, "se": round(2.8 / 3 ** 0.5, 6)}),
+    ("sd 0.1 over 4 seeds", {"kind": "sd", "sd": 0.1, "runs": 4, "se": 0.05}),
+    ("± 0.5 std", {"kind": "sd", "sd": 0.5, "runs": None, "se": None}),
+    ("0.0035", {"kind": "bare", "number": 0.0035}),
+    ("marked significantly better by Wilcoxon test, p<0.05", {"kind": "test"}),
+    ("p=.088", {"kind": "test"}),
+    ("estimation error < 1 percentage point with 99.9% confidence", {"kind": "other"}),
+])
+def test_parse_uncertainty_kinds(text, expected):
+    assert evalsci.parse_uncertainty(text) == expected
+
+
+@pytest.mark.parametrize("text", [None, "", "   "])
+def test_parse_uncertainty_empty(text):
+    assert evalsci.parse_uncertainty(text) is None
+
+
+@pytest.mark.parametrize("text", ["95% CI [7.7, 10.1", "[1.0, ]", "CI [, 2.0]"])
+def test_parse_uncertainty_unclosed_interval_is_not_an_interval(text):
+    assert evalsci.parse_uncertainty(text)["kind"] == "other"
+
+
+@pytest.mark.parametrize("text", ["<|im_end|>", "<think>± 0.2 sd</think>", "[0.1, 0.2]<|endoftext|>"])
+def test_parse_uncertainty_special_tokens_do_not_break_parsing(text):
+    assert evalsci.parse_uncertainty(text)["kind"] in {"other", "sd", "interval"}
+
+
+def test_parse_uncertainty_zero_runs_gives_no_standard_error():
+    assert evalsci.parse_uncertainty("sd 0.1 over 0 seeds") == {"kind": "sd", "sd": 0.1, "runs": 0, "se": None}
+
+
+def test_stated_uncertainty_checks_value_against_its_interval():
+    rows = [{"id": 1, "arxiv_id": "p", "value": 8.9, "unit": "%", "uncertainty": "95% CI [7.7, 10.1]"},
+            {"id": 2, "arxiv_id": "p", "value": 12.0, "unit": "%", "uncertainty": "95% CI [7.7, 10.1]"},
+            {"id": 3, "arxiv_id": "q", "value": 0.089, "unit": "fraction", "uncertainty": "[7.7, 10.1]"},
+            {"id": 4, "arxiv_id": "q", "value": 62.4, "unit": "%", "uncertainty": "CI on the difference [-10, -4]"},
+            {"id": 5, "arxiv_id": "q", "value": 0.3, "unit": "fraction", "uncertainty": "± 0.1 sd over 5 seeds"},
+            {"id": 6, "arxiv_id": "q", "value": 0.3, "unit": "fraction", "uncertainty": None}]
+    out = evalsci.stated_uncertainty(rows)
+    assert (out["rows"], out["papers"], out["sd_with_runs"]) == (5, 2, 1)
+    assert out["kinds"] == {"interval": 4, "sd": 1}
+    assert out["interval_check"] == {"inside": 1, "outside": 1, "inside_rescaled": 1, "other_quantity": 1}
+
+
+def test_stated_uncertainty_zero_rows():
+    assert evalsci.stated_uncertainty([]) == {"rows": 0, "papers": 0, "kinds": {}, "interval_check": {},
+                                              "sd_with_runs": 0, "parsed": []}

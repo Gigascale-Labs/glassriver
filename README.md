@@ -216,6 +216,53 @@ does not restamp a row that already exists.
 
 `inconsistent` means that no k/`n_samples` rounds to the printed number. The paper can still be correct: the
 denominator can differ from `n_samples`, or the number can be a mean. The interval of such a row is not reliable.
+### Contamination tags
+
+`eval/contamination.json` holds one entry per benchmark and tag: a source URL, a quote and the date of the check.
+Add no tag without a source. `glassriver evalsci` counts the `pass` rows that each tag covers.
+
+| Tag | Meaning |
+|---|---|
+| `static` | The source states one released set of a fixed size. It does not show that the set never changes. |
+| `canary` | The source carries a canary string. A canary does not show that training data excludes the benchmark. |
+| `refreshed` | The source states that the items are replaced or added on a schedule. No entry has this tag yet. |
+
+No tag states that a model saw the test items. An untagged benchmark is unknown, not clean.
+
+### Provenance and setting spread
+
+`glassriver evalsci` also reports two checks on `pass` rows. The database holds no reproduction run, so neither
+check verifies a number.
+
+| Check | Output |
+|---|---|
+| `provenance` | `self_reported` count (the paper introduces the method) against baseline count. Pairs: one self-reported row and one baseline row of a different paper with the same model, eval, metric, unit, attack, guardrail, setting and judge. `provenance_pairs` lists them with the difference. |
+| `setting_spread` | Groups of one paper, model, eval and metric with two or more values under different stated settings or judges. `spread` is the largest value minus the smallest. A setting can be a subset or a language, so this is not a controlled perturbation. |
+
+Run on the published database (2026-12-16, 7384 `pass` rows): 4176 self-reported, 3208 baseline, 0 cross-paper
+pairs; 717 spread groups in 41 papers, spread median 8.7 and range 0.001 to 100 metric units. No row has
+`cited_vs_original` set. `self_reported` is not a vendor claim, and a baseline row can copy a number from other work.
+
+### Stated uncertainty
+
+`glassriver evalsci` parses the extracted `uncertainty` text of each `pass` row with regular expressions. It parses
+no LaTeX and calls no model. `stated_uncertainty` in `--out` lists each parsed row.
+
+| Kind | Text | Output |
+|---|---|---|
+| `interval` | first `[lo, hi]` or `lo to hi` | `lo`, `hi`, `label` (`ci`, `bounds`, `none`), `check` |
+| `sd` | `± x sd` or `sd x`, optional `over N seeds` | `sd`, `runs`, `se` = sd / √runs when `runs` > 0 |
+| `bare` | one number, no label | `number`. It can be an sd, a standard error or a half-width. |
+| `test` | p-value or significance statement | none |
+| `other` | anything else, also an unclosed bracket | none |
+
+`check` is `inside` or `outside` (the row value against its own interval), `inside_rescaled` (inside after × 100
+or ÷ 100), or `other_quantity` (the text says the interval is of a difference or a "minus" quantity).
+
+Run on the published database (2026-12-16, 7384 `pass` rows): 293 rows with text, from 11 papers. Kinds: 141
+interval, 80 sd (all 80 state the run count), 68 bare, 3 test, 1 other. Interval check: 133 inside, 0 outside,
+0 rescaled, 8 other quantity.
+
 The intervals cover sampling noise of the items only. They do not cover seed, prompt or judge variance.
 The comparison treats two models as independent samples, also when they answer the same items.
 The check skips a group when the best or second-best model has no reliable interval (no interval, or

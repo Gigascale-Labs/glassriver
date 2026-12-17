@@ -6,7 +6,7 @@ import asyncio
 import re
 
 from . import config, db, lineage, provenance
-from .llm import BudgetExceeded, fill, gather_bounded, prompt
+from .llm import BudgetExceeded, fill, gather_bounded, prompt, scope_with_interp
 from .opencode_llm import make_client
 
 PROMPT_VERSION = "extract-v5"
@@ -367,6 +367,11 @@ def derive_quote(text: str, value_text: str, model: str = "") -> str:
     return best[start : start + _QUOTE_MAX]
 
 
+INTERP_PAPER = re.compile(
+    r"sparse auto-?encoder|\bSAEs?\b|transcoder|crosscoder|dictionary learning|interpretab|mechanistic|"
+    r"\bprobes?\b|\bprobing\b|steering vector|activation patching|circuit tracing", re.I)
+
+
 def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dict[str, int]:
     work, pub = db.work(cfg), db.published(cfg)
     papers = work.execute(
@@ -382,12 +387,16 @@ def run(cfg: dict, limit: int | None = None, endpoint: str | None = None) -> dic
     ]
     ep = config.endpoint(cfg, "extract", endpoint)  # `endpoint`, else stage_endpoint.extract in config.yaml
     client = make_client(cfg, ep)
-    system = fill("extract.md", scope=prompt("scope.md"))
+    # A paper whose title or abstract names an interpretability tool gets the interpretability scope block
+    # (scope_interp.md). Every other paper gets the prompt it had before GR 21.
+    systems = {False: fill("extract.md", scope=prompt("scope.md")), True: fill("extract.md", scope=scope_with_interp())}
     extractor = f"{ep['model']} {PROMPT_VERSION}"
-    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md"], ["extract.py", "llm.py", "provenance.py"], SCHEMA)
+    lin = lineage.describe(cfg, "extract", [ep], ["extract.md", "scope.md", "scope_interp.md"], ["extract.py", "llm.py", "provenance.py"], SCHEMA)
 
     async def one(c):
-        return await extract_rows(client, system, by_id[c["arxiv_id"]], c)
+        p = by_id[c["arxiv_id"]]
+        system = systems[bool(INTERP_PAPER.search(f"{p['title']} {p['abstract']}"))]
+        return await extract_rows(client, system, p, c)
 
     async def go():
         try:

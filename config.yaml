@@ -85,12 +85,13 @@ stage_endpoint:
   consolidate_b: local_qwen         # second judge, sceptical rubric (prompts/consolidate_b.md)
   cards: local_qwen
 
-# Endpoints for `glassriver live` (GitHub Action daily updates).
+# Endpoints for `glassriver live` (daily updates).
+# Local endpoints, USD 0 (user decision 2026-12-16: no paid model service for live updates).
 live_stage_endpoint:
-  gate: api_extractor
-  extract: api_extractor
-  verify: api_judge
-  consolidate: api_judge            # uses prompts/consolidate.md alone (no consolidate_b)
+  gate: local_qwen36
+  extract: local_qwen36
+  verify: local_qwen36
+  consolidate: local_qwen36         # uses prompts/consolidate.md alone (no consolidate_b)
 
 judge_rubric: judge_v4.md
 # verify_stage1: api_haiku        # first-pass judge; Sonnet re-judges every row Haiku does not pass
