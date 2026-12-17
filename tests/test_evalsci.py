@@ -1,6 +1,7 @@
 """Evaluation-science checks: intervals, count consistency, comparisons."""
 
 import json
+import re
 import sqlite3
 
 import pytest
@@ -86,6 +87,13 @@ def test_every_contamination_tag_has_a_source():
     tags = evalsci.load_tags()
     assert tags and all(t["source_url"].startswith("https://") and t["quote"] and t["checked"] for t in tags)
     assert len({(t["benchmark"], t["tag"]) for t in tags}) == len(tags)
+
+
+def test_every_contamination_source_is_pinned():
+    """A quote is checkable only against a fixed copy: a versioned arXiv page or a file at one commit."""
+    pinned = re.compile(r"^https://(arxiv\.org/(abs|html)/\d{4}\.\d{4,5}v\d+"
+                        r"|github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/)")
+    assert [t["source_url"] for t in evalsci.load_tags() if not pinned.match(t["source_url"])] == []
 
 
 @pytest.mark.parametrize("bad", [{"source_url": ""}, {"quote": ""}, {"tag": "dirty"}])
