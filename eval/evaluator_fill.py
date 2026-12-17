@@ -28,6 +28,7 @@ import threading
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -513,7 +514,7 @@ def finish(pool, sha, model):
     PREDICTIONS.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds))
     out = []
     for p in preds:
-        if p.get("final") in KNOWN:
+        if p.get("final") in KNOWN and p.get("quote_ok") is True:
             out.append({"file": f"catalogs/{p['id']}.json", "set": {"source.evaluator": p["final"]}, "evidence": p["quote"],
                         "evidence_page": source_of(p["quote"], load_pages(p["id"]))})
     ROWS.write_text(json.dumps({
@@ -589,9 +590,20 @@ def inputs(out):
     print(len(rows), "entries in", -(-len(rows) // BATCH), "batches")
 
 
+def valid_source_url(url):
+    if not isinstance(url, str):
+        return False
+    parsed = urlparse(url.strip())
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
 def valid(r, ids):
-    return (isinstance(r, dict) and isinstance(r.get("id"), str) and r.get("id") in ids and r.get("evaluator") in ENUM
-            and bool(r.get("evidence")) and (r["evaluator"] == "unknown" or str(r.get("source", "")).startswith("http")))
+    if not (isinstance(r, dict) and isinstance(r.get("id"), str) and r.get("id") in ids and r.get("evaluator") in ENUM):
+        return False
+    ev = r.get("evidence")
+    if not isinstance(ev, str) or len(ev.strip()) < 10:
+        return False
+    return r["evaluator"] == "unknown" or valid_source_url(r.get("source"))
 
 
 def build(labels_dir):
@@ -654,7 +666,11 @@ def score(preds_path=None, gold_path=None, sample_path=None):
         return
     kk = [(i, g) for i, g in rows if i["pred"] in KNOWN]
     uu = [(i, g) for i, g in rows if i["pred"] == "unknown"]
-    print(f"labels n={len(rows)} (model answered a value n={len(kk)}, answered unknown n={len(uu)}); glassbay {data['glassbay']}")
+    print(f"labels n={len(rows)} (sample pred value n={len(kk)}, unknown n={len(uu)}; scores sample pred == blind gold); glassbay {data['glassbay']}")
+    if changed:
+        kk_post = [(pred_by_id[k], gold[k]["evaluator"]) for k in items if k in gold and pred_by_id.get(k) in KNOWN]
+        if kk_post:
+            print("  post-rejudge known agreement (same gold set, unweighted): " + fmt(sum(p == g for p, g in kk_post), len(kk_post)))
     pool = data["pool"]
     per = {}
     for v in KNOWN:

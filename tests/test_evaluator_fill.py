@@ -266,6 +266,27 @@ def test_build_rejects_malformed_unclosed_and_foreign_labels(tmp_path, monkeypat
     assert exc.value.code != 0
     assert ef.GOLD.read_text() == sentinel  # rejected or incomplete batches must not overwrite GOLD
 
+    # Whitespace-only, short, or non-string evidence and malformed URLs (e.g. http:// with no host) are rejected.
+    for bad_row in (
+        {**good, "evidence": "   "},
+        {**good, "evidence": "short"},
+        {**good, "evidence": ["MIT authors"]},
+        {**good, "source": "http://"},
+        {**good, "source": "ftp://example.com/a"},
+    ):
+        d_bad = tmp_path / "labels_bad_field"
+        d_bad.mkdir(exist_ok=True)
+        (d_bad / "batch-01.labels.jsonl").write_text("".join(
+            json.dumps(bad_row if k == "evals/k0" else (
+                {"id": k, "evaluator": "unknown", "evidence": "none stated"} if k.startswith("evals/u") else {**good, "id": k}
+            )) + "\n"
+            for k in sorted(items)
+        ))
+        with pytest.raises(SystemExit) as exc_bad:
+            ef.build(d_bad)
+        assert exc_bad.value.code != 0
+        assert ef.GOLD.read_text() == sentinel
+
     # Valid labels with a missing sample ID also refuse to overwrite GOLD (even with 0 rejected lines).
     d_missing = tmp_path / "labels_missing"
     d_missing.mkdir()
@@ -381,9 +402,10 @@ def test_finish_writes_rows_only_for_known_values(tmp_path, monkeypatch):
     monkeypatch.setattr(ef, "WORK", tmp_path / "work")
     ef.RUN.write_text("".join(json.dumps(r) + "\n" for r in (
         {"id": "evals/a", "quote": "NIST staff", "final": "government", "quote_ok": True},
+        {"id": "evals/bad", "quote": "bad quote", "final": "third-party", "quote_ok": False},
         {"id": "evals/b", "quote": "", "final": "unknown", "quote_ok": True},
         {"id": "evals/c", "error": "down"})))
-    pool = {"evals/a": {}, "evals/b": {}, "evals/c": {}, "evals/d": {}}
+    pool = {"evals/a": {}, "evals/bad": {}, "evals/b": {}, "evals/c": {}, "evals/d": {}}
     ef.finish(pool, "abc", "m")
     payload = json.loads(ef.ROWS.read_text())
     rows = payload["rows"]
@@ -391,6 +413,7 @@ def test_finish_writes_rows_only_for_known_values(tmp_path, monkeypatch):
     assert "no labels yet" not in payload["note"] and "0.635" in payload["note"] and "review is required" in payload["note"].lower()
     preds = {json.loads(line)["id"]: json.loads(line) for line in ef.PREDICTIONS.read_text().splitlines()}
     assert preds["evals/c"]["final"] is None and preds["evals/d"]["error"] == "not run"
+    assert all(r["file"] != "catalogs/evals/bad.json" for r in rows)
 
 
 def test_rejudge_updates_unresolved_and_handle_only_rows_without_client(tmp_path, monkeypatch):
