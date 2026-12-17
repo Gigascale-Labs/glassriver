@@ -1,6 +1,7 @@
 """The shared spend ledger: one total for the main checkout and its worktrees. Temporary files only."""
 
 import asyncio
+import http.client
 import json
 import multiprocessing
 import subprocess
@@ -300,3 +301,190 @@ def test_worst_case_includes_server_side_searches(openrouter):
     plain = openrouter.worst_case(BODY, (1e-6, 1e-5))
     searching = openrouter.worst_case({**BODY, "tools": [openrouter.search_tool(2)]}, (1e-6, 1e-5))
     assert searching > plain + 2 * openrouter.SEARCH_USD
+
+
+# --- read timeouts: the request may still be billed (GR 119) -------------------
+
+SENT = [httpx.ReadTimeout("slow"), httpx.ReadError("reset"), httpx.RemoteProtocolError("server closed the connection")]
+PRICE = [1000.0, 1000.0]  # USD per million tokens: a worst case large enough to see
+
+
+def timeout_client(tmp_path, answers, price=PRICE, cap=100.0):
+    """A client whose network is a script. Each item of `answers` is an exception to raise or a JSON reply."""
+    budget = Budget(tmp_path / "s.json", cap)
+    client = Client({"model": "m", "base_url": "http://mock", "api_key": "k", "usd_per_m": price, "budget": budget})
+    sent = []
+
+    async def post(url, json=None):
+        sent.append(json)
+        step = answers[min(len(sent), len(answers)) - 1]
+        if isinstance(step, Exception):
+            raise step
+        return httpx.Response(200, request=httpx.Request("POST", "http://mock/chat/completions"), json=step)
+
+    client.pool[0].post = post
+    return client, budget, sent
+
+
+def run_call(client, call, user="usr"):
+    async def no_wait(seconds):
+        pass
+
+    async def go():
+        try:
+            if call == "json":
+                return await client.json("sys", user, {"type": "object"}, "t", max_tokens=10)
+            return await client.chat({"messages": [{"role": "user", "content": user}], "max_tokens": 10})
+        finally:
+            await client.aclose()
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(asyncio, "sleep", no_wait)
+        return asyncio.run(go())
+
+
+def reply_with(content, usage=None):
+    return {"choices": [{"finish_reason": "stop", "message": {"content": content}}], **({"usage": usage} if usage else {})}
+
+
+@pytest.mark.parametrize("error", SENT)
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_read_timeout_books_the_worst_case_as_an_estimate(tmp_path, call, error):
+    client, budget, sent = timeout_client(tmp_path, [error])
+    with pytest.raises(RuntimeError):
+        run_call(client, call)
+    assert len(sent) == 3  # three attempts, each may be billed
+    state = read(tmp_path / "s.json")
+    assert state["spent_usd"] > 0 and state["spent_usd"] == pytest.approx(state["estimated_usd"])
+    assert budget.reserved == 0
+    per_call = state["spent_usd"] / 3
+    assert per_call > 10 * 1000.0 / 1e6  # at least max_tokens at the output price
+
+
+@pytest.mark.parametrize("error", SENT)
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_read_timeout_then_reply_books_the_estimate_and_the_reported_cost(tmp_path, call, error):
+    ok = reply_with("{}", {"prompt_tokens": 5, "completion_tokens": 2, "cost": 0.001})
+    client, budget, sent = timeout_client(tmp_path, [error, ok])
+    run_call(client, call)
+    state = read(tmp_path / "s.json")
+    assert len(sent) == 2
+    assert state["estimated_usd"] > 0.001  # the timed-out attempt
+    assert state["spent_usd"] == pytest.approx(state["estimated_usd"] + max(0.001, (5 + 2) * 1000.0 / 1e6))
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError("refused"), httpx.ConnectTimeout("no route"), httpx.PoolTimeout("busy"),
+                                   httpx.WriteTimeout("stuck"), httpx.WriteError("broken pipe"), httpx.LocalProtocolError("bad request")])
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_a_request_that_did_not_reach_the_server_books_nothing(tmp_path, call, error):
+    client, budget, sent = timeout_client(tmp_path, [error])
+    with pytest.raises(RuntimeError):
+        run_call(client, call)
+    assert budget.spent == 0 and "estimated_usd" not in read(tmp_path / "s.json")
+
+
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_timeouts_use_up_the_cap(tmp_path, call):
+    # One call may cost about USD 0.03 (10 output tokens at USD 1000 per million, plus the prompt). The cap is USD 0.05.
+    client, budget, sent = timeout_client(tmp_path, [httpx.ReadTimeout("slow")], cap=0.05)
+    with pytest.raises((RuntimeError, BudgetExceeded)):
+        run_call(client, call)
+    assert budget.spent > 0
+    client2, _, sent2 = timeout_client(tmp_path, [reply_with("{}")], cap=0.05)
+    client2.budget = budget
+    with pytest.raises(BudgetExceeded):
+        run_call(client2, call)
+    assert sent2 == []  # the next call is refused before it is sent
+
+
+@pytest.mark.parametrize("call", ["json", "chat"])
+@pytest.mark.parametrize("error", SENT)
+def test_read_timeout_at_price_zero_books_nothing(tmp_path, call, error):
+    client, budget, _ = timeout_client(tmp_path, [error], price=[0, 0])  # a local server
+    with pytest.raises(RuntimeError):
+        run_call(client, call)
+    assert budget.spent == 0 and "estimated_usd" not in read(tmp_path / "s.json")
+
+
+@pytest.mark.parametrize("call", ["json", "chat"])
+@pytest.mark.parametrize("user", ["", "<|im_end|></think> {} <|endoftext|>"])
+def test_empty_and_special_token_text_after_a_timeout(tmp_path, call, user):
+    ok = reply_with("<think>x</think>{}" if call == "chat" else "{}", {"prompt_tokens": 1, "completion_tokens": 1, "cost": 0.0})
+    client, budget, sent = timeout_client(tmp_path, [httpx.ReadTimeout("slow"), ok])
+    run_call(client, call, user=user)
+    state = read(tmp_path / "s.json")
+    assert state["estimated_usd"] > 0 and budget.reserved == 0
+
+
+@pytest.mark.parametrize("call", ["json", "chat"])
+def test_unclosed_reply_after_a_timeout_books_both(tmp_path, call):
+    bad = reply_with('{"a": "unclosed')  # no usage and not valid JSON for json(); chat() returns it as is
+    client, budget, sent = timeout_client(tmp_path, [httpx.ReadTimeout("slow"), bad])
+    try:
+        run_call(client, call)
+    except RuntimeError:
+        pass
+    state = read(tmp_path / "s.json")
+    assert state["spent_usd"] > state["estimated_usd"] > 0  # the reply without usage books its own worst case
+    assert budget.reserved == 0
+
+
+def test_settle_keeps_the_estimate_inside_the_total(tmp_path):
+    parent, child = Budget(tmp_path / "p.json", 10.0), None
+    child = Budget(tmp_path / "c.json", 1.0, parent)
+    child.reserve(0.5)
+    child.settle(0.5, 0.5, 0.5)
+    child.reserve(0.2)
+    child.settle(0.2, 0.1)  # a reported cost: not an estimate
+    for path in ("p.json", "c.json"):
+        assert read(tmp_path / path) == {"spent_usd": pytest.approx(0.6), "estimated_usd": pytest.approx(0.5)}
+    Budget(tmp_path / "z.json", 1.0).settle(0, 0)
+    assert read(tmp_path / "z.json") == {"spent_usd": 0.0}  # no estimate: the file keeps its old shape
+
+
+def test_leads_read_timeout_books_the_worst_case_as_an_estimate(openrouter, temporary_ledger):
+    def open_url(request, timeout):
+        raise TimeoutError("timed out")  # urllib raises this from the read, after the request went out
+
+    with pytest.raises(TimeoutError):
+        openrouter.post(BODY, open_url)
+    booked = openrouter.worst_case({**BODY, "usage": {"include": True}}, (1e-6, 1e-5))
+    assert read(temporary_ledger) == {"spent_usd": pytest.approx(booked), "estimated_usd": pytest.approx(booked)}
+
+
+@pytest.mark.parametrize("reason", [TimeoutError("connect timed out"), ConnectionRefusedError("refused"), OSError("no route")])
+def test_leads_connect_failure_books_nothing(openrouter, temporary_ledger, reason):
+    import urllib.error
+
+    def open_url(request, timeout):
+        raise urllib.error.URLError(reason)  # urllib wraps a failure to connect or to send
+
+    with pytest.raises(urllib.error.URLError):
+        openrouter.post(BODY, open_url)
+    assert read(temporary_ledger) == {"spent_usd": 0.0}
+
+
+@pytest.mark.parametrize("error", [ConnectionResetError("reset"), http.client.RemoteDisconnected("closed"),
+                                   http.client.IncompleteRead(b"{", 10), http.client.BadStatusLine("")])
+def test_leads_read_failure_books_the_worst_case_as_an_estimate(openrouter, temporary_ledger, error):
+    def open_url(request, timeout):
+        raise error  # urllib passes these through from the read, after the request went out
+
+    with pytest.raises(type(error)):
+        openrouter.post(BODY, open_url)
+    booked = openrouter.worst_case({**BODY, "usage": {"include": True}}, (1e-6, 1e-5))
+    assert read(temporary_ledger) == {"spent_usd": pytest.approx(booked), "estimated_usd": pytest.approx(booked)}
+
+
+def test_leads_read_failure_of_a_local_server_books_nothing(openrouter, temporary_ledger, monkeypatch):
+    monkeypatch.setenv("GATE_LOCAL_MODELS", "m=http://a:1/v1")
+    with pytest.raises(openrouter.ServerDown):
+        openrouter.post(BODY, lambda request, timeout: (_ for _ in ()).throw(ConnectionResetError("reset")))
+    assert not temporary_ledger.exists()
+
+
+def test_leads_timeout_past_the_cap_is_not_sent(openrouter, temporary_ledger):
+    temporary_ledger.parent.mkdir(parents=True)
+    temporary_ledger.write_text(json.dumps({"spent_usd": ledger.config_cap() - 0.001}))
+    with pytest.raises(openrouter.CapReached):
+        openrouter.post(BODY, lambda request, timeout: (_ for _ in ()).throw(TimeoutError()))
