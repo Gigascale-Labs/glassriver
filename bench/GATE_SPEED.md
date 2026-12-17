@@ -41,4 +41,4 @@ Options (not tested):
 
 No fix is required by the issue. I changed no server flags.
 
-Not checked: Nemotron timing after any option; the 659-lead gate; the effect of Marlin on Qwen3.6 (its log shows a different MoE backend path; I did not read it in full).
+Not checked: Nemotron timing after any option; the 659-lead gate; which kernel Qwen3.6 NVFP4 uses (I did not read its startup log).
