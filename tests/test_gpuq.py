@@ -171,6 +171,7 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
         return {"choices": [{"message": {"content": "thinking"}, "finish_reason": "length"}], "usage": {"completion_tokens": 1000}}
 
     monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setattr(catalog_gate, "SERVER_THINK_BUDGET", False)  # This test counts the two calls of the client-side bound.
     monkeypatch.setenv("LLM_TIMEOUT", "900")
     monkeypatch.setenv("GATE_LOCAL_MODELS", "")
     job = gate.GateJob("gb23-test", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw")

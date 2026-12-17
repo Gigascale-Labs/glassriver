@@ -165,7 +165,7 @@ def recorded_send(calls, extra=None, post=None):
         message = choice["message"]
         # "continued" is the second request of a bounded answer (catalog_gate.bounded_think). The first one was cut by design.
         calls.append({"finish": choice.get("finish_reason"), "usage": result.get("usage"), "temperature": body.get("temperature"),
-                      "continued": bool(body.get("continue_final_message")), "content": message.get("content") or "",
+                      "continued": bool(body.get("continue_final_message")), "server_cap": "thinking_token_budget" in body, "content": message.get("content") or "",
                       "reasoning": message.get("reasoning_content") or message.get("reasoning")})
         return result
     return send
@@ -275,5 +275,5 @@ class GateJob(Job):
         return {**tags, "catalog": catalog, "key": lead["key"], "name": name, "verdict": out["verdict"], "reason": out["reason"],
                 "why": out["why"], "quote": out.get("quote", ""), "reputable": judge.get("reputable"), "attempts": judge.get("attempts", 0),
                 "calls": len(calls), "think_cut": think_cut, "cut": sum(c["finish"] == "length" for c in calls) - think_cut,
-                "think_tokens": self.budget, "code": CODE,
+                "think_tokens": self.budget, "think_cap": "server" if any(c.get("server_cap") for c in calls) else "client", "code": CODE,
                 "output_tokens": sum((c["usage"] or {}).get("completion_tokens", 0) for c in calls)}

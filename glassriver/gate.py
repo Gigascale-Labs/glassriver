@@ -103,7 +103,7 @@ def llm_gate(cfg: dict, limit: int | None = None) -> dict[str, int]:
 
     async def run():
         try:
-            return await gather_bounded(rows, one, cfg["concurrency"])
+            return await gather_bounded(rows, one, config.concurrency(cfg, ep))
         finally:
             await client.aclose()
 

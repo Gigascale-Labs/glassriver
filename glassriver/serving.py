@@ -1,0 +1,112 @@
+"""Facts about the local model server, for speed. Standard library only (leads/ and gpuq/ import it too).
+
+  server_slots()        "Total concurrency N" from the note in gpu/STATUS.json (GR 61)
+  local_concurrency()   requests in flight for one stage: the server's slots for a local endpoint, else the configured limit
+  RunLog                one log line per run: items per hour and the prefix cache hit rate from the server's /metrics
+
+Thinking cap on a local vLLM server: send `thinking_token_budget` (docs.vllm.ai/en/latest/features/reasoning_outputs.html,
+"Thinking Budget Control"). The server needs `--reasoning-parser qwen3` and/or `--reasoning-config`, else it answers HTTP 400.
+`budget_unsupported()` recognises that answer, so a caller falls back to the client-side bound.
+"""
+from __future__ import annotations
+
+import ipaddress
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
+
+STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
+MIN_CONCURRENCY, MAX_CONCURRENCY = 1, 48
+ENV_CONCURRENCY = "GLASSRIVER_CONCURRENCY"  # An integer here wins over the status note and the config.
+
+
+def server_slots(path=None) -> int | None:
+    """Slots the server has, from "Total concurrency N" in the STATUS.json note. None when the note names none."""
+    try:
+        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
+    except (OSError, ValueError, AttributeError):
+        return None
+    found = re.search(r"Total concurrency (\d+)", note)
+    return int(found.group(1)) if found else None
+
+
+def is_loopback(base_url: str) -> bool:
+    try:
+        return ipaddress.ip_address(urlsplit(base_url.split("|")[0].strip()).hostname or "").is_loopback
+    except ValueError:
+        return urlsplit(base_url.split("|")[0].strip()).hostname == "localhost"
+
+
+def local_concurrency(configured: int, base_url: str | None, path=None) -> int:
+    """Requests in flight for one stage. A local endpoint (loopback URL) gets the server's slots when the STATUS.json note
+    names them: the server queues the rest, so fewer requests leave slots idle. Any other endpoint keeps `configured`.
+    GLASSRIVER_CONCURRENCY (an integer) wins for every endpoint. The result stays between MIN_CONCURRENCY and MAX_CONCURRENCY."""
+    forced = os.environ.get(ENV_CONCURRENCY, "").strip()
+    if forced.isdigit() and int(forced) > 0:
+        return min(int(forced), MAX_CONCURRENCY)
+    if base_url and is_loopback(base_url):
+        slots = server_slots(path)
+        if slots:
+            return max(MIN_CONCURRENCY, min(slots, MAX_CONCURRENCY))
+    return max(MIN_CONCURRENCY, int(configured))
+
+
+def budget_unsupported(status: int, text: str) -> bool:
+    """True when a server refuses `thinking_token_budget` because it runs without a reasoning parser (HTTP 400)."""
+    return status == 400 and "thinking_token_budget" in text
+
+
+def metrics(base_url: str | None, opener=None) -> dict | None:
+    """Prefix cache and token counters from a local vLLM server's /metrics, or None (not local, or not readable)."""
+    if not base_url or not is_loopback(base_url):
+        return None
+    opener = opener or urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(base_url.split("|")[0].strip().rstrip("/").removesuffix("/v1") + "/metrics", timeout=3) as response:
+            lines = response.read().decode().splitlines()
+    except (OSError, ValueError):
+        return None
+
+    def total(name):
+        rows = [line for line in lines if line.startswith((name + "_total{", name + "{", name + "_total "))]
+        try:
+            return sum(float(row.rsplit(" ", 1)[1]) for row in rows) if rows else None
+        except ValueError:
+            return None
+
+    return {"queries": total("vllm:prefix_cache_queries"), "hits": total("vllm:prefix_cache_hits"),
+            "generated": total("vllm:generation_tokens"), "prompt": total("vllm:prompt_tokens")}
+
+
+class RunLog:
+    """One log line for a run of model calls. Start it before the first call, call finish(items) after the last.
+    The cache figures are the server's counters between the two readings. They include other clients that used the
+    server at the same time. They are None when /metrics is not readable."""
+
+    def __init__(self, label: str, base_url: str | None = None, sink=None, opener=None):
+        self.label, self.base_url, self.opener = label, base_url, opener
+        self.sink = sink if sink is not None else lambda text: print(text, file=sys.stderr, flush=True)
+        self.start = time.monotonic()
+        self.before = metrics(base_url, opener)
+
+    def finish(self, items: int) -> dict:
+        seconds = time.monotonic() - self.start
+        after = metrics(self.base_url, self.opener)
+        record = {"label": self.label, "items": items, "seconds": round(seconds, 1),
+                  "items_per_hour": round(items / seconds * 3600, 1) if seconds > 0 and items else None,
+                  "cache_queries": None, "cache_hits": None, "cache_hit_rate": None, "generated_tokens": None}
+        if self.before and after:
+            diff = {k: (after[k] - self.before[k]) if after[k] is not None and self.before[k] is not None else None for k in after}
+            record.update(cache_queries=diff["queries"], cache_hits=diff["hits"], generated_tokens=diff["generated"])
+            if diff["queries"]:
+                record["cache_hit_rate"] = round(diff["hits"] / diff["queries"], 3) if diff["hits"] is not None else None
+        rate = f"{record['items_per_hour']:.0f}" if record["items_per_hour"] is not None else "unknown"
+        hits = f"{record['cache_hit_rate'] * 100:.1f}% ({record['cache_hits']:.0f} of {record['cache_queries']:.0f} prompt tokens)" \
+            if record["cache_hit_rate"] is not None else "unknown (/metrics not readable or no queries)"
+        self.sink(f"[serve-stats] {self.label}: {items} items in {seconds:.0f} s = {rate} items/hour; prefix cache hit rate {hits}")
+        return record
