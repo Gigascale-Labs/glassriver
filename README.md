@@ -228,6 +228,8 @@ Add no tag without a source. `glassriver evalsci` counts the `pass` rows that ea
 | `refreshed` | The source states that the items are replaced or added on a schedule. No entry has this tag yet. |
 
 No tag states that a model saw the test items. An untagged benchmark is unknown, not clean.
+Each `source_url` is pinned: a versioned arXiv page or a GitHub file at one commit. Untagged on purpose: AgentDojo
+(its paper says it is not a static test suite) and ToxicChat (two releases, 1123 and 0124, under one name).
 
 ### Provenance and setting spread
 
