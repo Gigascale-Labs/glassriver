@@ -43,8 +43,7 @@ def run_extract(cfg, a):
     system = fill(a.prompt, scope=fill("scope.md"))
 
     async def one(client, c):
-        out = await client.json(system, extract.user_message(c, c), extract.SCHEMA, "rows", max_tokens=12000)
-        return extract.filter_rows(out["rows"], c)
+        return extract.filter_rows(await extract.extract_rows(client, system, c, c), c)
 
     done = {}
     if Path(a.out).exists():  # resume: keep the chunks that already have rows
