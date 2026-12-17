@@ -72,6 +72,28 @@ class Entries(unittest.TestCase):
             validate_entry(entry, "evals")
 
 
+class EvalLinks(unittest.TestCase):
+    """The detail type eval_links (glassbay GB 207): a list of {id, section}."""
+    rule = {"type": "eval_links"}
+
+    def test_accepts_a_valid_list(self):
+        from entries import check_detail
+        check_detail("reports_evals", self.rule, [{"id": "cybench", "section": "6.5.1 Cyber"}, {"id": "mask", "section": "<|im_end|> {{x}}"}])
+
+    def test_rejects_bad_lists(self):
+        from entries import check_detail
+        good = {"id": "cybench", "section": "6.5.1"}
+        for label, value in (("empty", []), ("zero", 0), ("string", "cybench"), ("duplicate", [good, good]), ("no section", [{"id": "cybench"}]),
+                             ("empty section", [{"id": "cybench", "section": ""}]), ("extra key", [{**good, "url": "x"}]),
+                             ("missing section in second", [good, {"id": "mask"}]), ("token id", [{"id": "<|im_end|>", "section": "x"}]), ("upper id", [{"id": "CyBench", "section": "x"}]),
+                             ("int id", [{"id": 1, "section": "x"}]), ("int and string id", [{"id": 1, "section": "x"}, {"id": "1", "section": "y"}]), ("null id", [{"id": None, "section": "x"}]),
+                             ("leading hyphen id", [{"id": "-x", "section": "x"}]), ("empty id", [{"id": "", "section": "x"}]), ("long id", [{"id": "a" * 101, "section": "x"}]),
+                             ("int section", [{"id": "cybench", "section": 5}]), ("duplicate id, other section", [{"id": "cybench", "section": "a"}, {"id": "cybench", "section": "b"}]),
+                             ("too many", [{"id": f"e{i}", "section": "x"} for i in range(41)])):
+            with self.assertRaises(ValueError, msg=label):
+                check_detail("reports_evals", self.rule, value)
+
+
 class Spec(unittest.TestCase):
     def test_every_kind_has_an_emoji_and_every_filter_exists(self):
         sizes = SPEC["size_buckets"]
