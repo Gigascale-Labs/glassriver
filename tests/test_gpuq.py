@@ -58,11 +58,20 @@ def rows(tmp_path, name="echo"):
     ("Keep concurrency per agent at 8 or less.", 8),
     ("Keep concurrency per agent at 8 or less; the GR 66 queue may use 16.", 16),
     ("Keep concurrency per agent at 4 or less.", 4),
-    ("No limit here.", 8),
+    ("No limit here.", 16),  # GA 119: no cap and no slot count: the default
+    ("Total concurrency 30. No per-agent cap.", 30),  # GA 119: no cap: the server slots
+    ("Total concurrency 30. Keep concurrency per agent at 8 or less.", 8),  # a cap that the orchestrator writes still holds
     ("the GR 66 queue may use 99", 16),
 ])
 def test_concurrency_follows_the_note(tmp_path, note, expected):
     assert runner.concurrency(status_file(tmp_path, note)) == expected
+
+
+def test_concurrency_reads_the_slot_field_when_the_note_names_none(tmp_path):
+    assert runner.concurrency(status_file(tmp_path, "No limit here.", max_num_seqs=24)) == 24
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs=0)) is None
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs="many")) is None
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs=True)) is None
 
 
 @pytest.mark.parametrize("note,expected", [
@@ -71,7 +80,7 @@ def test_concurrency_follows_the_note(tmp_path, note, expected):
     ("Total concurrency 48.", 48),
     ("Total concurrency 64.", 48),
     ("Total concurrency 4.", 8),
-    ("Total concurrency 0.", 8),
+    ("Total concurrency 0.", 16),  # zero slots is no count: WORKERS
     ("No slot count here.", 16),
     ("", 16),
 ])

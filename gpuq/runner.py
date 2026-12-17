@@ -23,8 +23,8 @@ from glassriver import serving
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 WORKERS = 16  # Worker threads when the note names no slot count. See worker_pool().
 MIN_WORKERS, MAX_WORKERS = 8, 48  # Bounds of the worker pool.
-DEFAULT_CONCURRENCY = 8  # The limit per agent when the note names none.
-SHARED_CONCURRENCY = 8  # The limit when the load is unknown and other clients used the server lately.
+DEFAULT_CONCURRENCY = 16  # The limit when the note and STATUS.json name neither a cap nor a slot count.
+SHARED_CONCURRENCY = 8  # The limit when /metrics is unreadable and other clients used the server lately.
 QUIET_SECONDS = 600  # Time without other requests before the queue goes back to its full limit.
 SAMPLE_SECONDS = 10
 ATTEMPTS = 4  # Failures of one item on a server that answers, before the queue records an error.
@@ -45,24 +45,19 @@ class Deferred(Exception):
 
 
 def concurrency(path=None):
-    """Requests this queue may have in flight, from the note in gpu/STATUS.json. A line for the GR 66 queue wins over
-    the limit per agent."""
+    """Requests this queue may have in flight, from gpu/STATUS.json. A line for the GR 66 queue wins over a limit per agent.
+    With neither line (GA 119: no per-agent cap) the limit is the server's slots, so one queue can fill the server."""
     try:
         note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
     except (OSError, ValueError, AttributeError):
         return DEFAULT_CONCURRENCY
     found = re.search(r"GR ?66 queue may use (\d+)", note) or re.search(r"concurrency per agent at (\d+) or less", note)
-    return min(int(found.group(1)), worker_pool(path)) if found else DEFAULT_CONCURRENCY
+    return min(int(found.group(1)), worker_pool(path)) if found else min(server_slots(path) or DEFAULT_CONCURRENCY, worker_pool(path))
 
 
 def server_slots(path=None):
-    """Slots the server has, from "Total concurrency N" in the note. None when the note names none."""
-    try:
-        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
-    except (OSError, ValueError, AttributeError):
-        return None
-    found = re.search(r"Total concurrency (\d+)", note)
-    return int(found.group(1)) if found else None
+    """Slots the server has, from "Total concurrency N" in the note, else the `max_num_seqs` field. None when neither is set."""
+    return serving.server_slots(path or STATUS_FILE)
 
 
 def worker_pool(path=None):
@@ -133,11 +128,12 @@ class Job:
 
 
 class Queue:
-    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load):
+    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load, reserve=0):
         self.folder = Path(folder)
         for name in ("results", "items"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
         self.jobs, self.status_file, self.sleep, self.check = jobs, status_file, sleep, check
+        self.reserve = reserve  # Slots this queue leaves free for other clients (the backlog keeps some for people).
         self.lock = threading.Lock()
         self.state, self.current, self.started = "starting", None, now()
         self.table = {j.name: {"state": "pending", "note": j.note} for j in jobs}
@@ -161,8 +157,10 @@ class Queue:
             self.others = None if total is None else max(0.0, total - own)
             if self.others is not None and self.others > 1:
                 self.others_seen = time.monotonic()
+        if self.reserve:
+            allowed = min(allowed, max(1, (server_slots(self.status_file) or allowed) - self.reserve))
         if self.others is not None:  # Fill the slots that the other clients leave.
-            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others)))
+            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others - self.reserve)))
         elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
             allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed

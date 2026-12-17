@@ -1,0 +1,152 @@
+"""The low-priority backlog (GA 119): chat requests from a folder of files, sent whenever the server has free slots.
+
+  python -m gpuq.backlog --queue-dir /home/stephen/glassland/gpu/backlog [--run-dir DIR] [--once]
+
+The queue is a folder. One file `NAME.jsonl` is one job. One line is one request:
+  {"id": "unique within the file", "messages": [{"role": "user", "content": "..."}], "max_tokens": 512}
+`messages` may be `system` and `user` strings instead. `temperature`, `response_format` and `max_tokens` are optional.
+Jobs run in file name order. Add a job by writing a new file (write it under another name, then rename it to `.jsonl`).
+Do not edit a file after the runner has listed it: the item list is saved once. A line that is not a JSON object with an id and a
+prompt goes to errors.jsonl and does not stop the job. Each answer is one line in RUN_DIR/results/NAME.jsonl, so a restart skips it.
+
+Priority. Requests carry vLLM `priority` 30 (GPU_PRIORITY -30 on the gpusched scale, "bulk" in docs/GPU-SCHEDULER.md section 4) when
+STATUS.json `policy` is `priority`. Any other client goes first in the waiting queue. The runner also keeps `RESERVE` slots free
+(default 4, env BACKLOG_RESERVE) and sends only into slots that the other clients leave (Queue.limit), so a person's request starts at
+once. It does not pre-empt a running request. It reads the server's /metrics and never starts or stops a server.
+It waits when the server is down. Without --once it scans the folder again every 30 s."""
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from glassriver import serving
+from gpuq.runner import Job, Queue
+
+BACKLOG_PRIORITY = "-30"  # GPU_PRIORITY default for this runner (gpusched scale). vLLM sends 30.
+RESERVE = 4  # Slots left free for other clients: 26 of 30 in use at most (docs/GPU-SCHEDULER.md section 5).
+SCAN_SECONDS = 30
+TIMEOUT = 900
+DEFAULT_QUEUE_DIR = Path("/home/stephen/glassland/gpu/backlog")
+
+
+def read_requests(path):
+    """(requests, problems) from one job file. A request is a dict with `id` and `messages`. A bad line is a problem, not a request."""
+    items, problems, seen = [], [], set()
+    for number, line in enumerate(Path(path).read_bytes().decode("utf-8", "replace").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            if not isinstance(row, dict) or not isinstance(row.get("id"), (str, int)) or isinstance(row.get("id"), bool):
+                raise ValueError("no id")
+            if not row.get("messages") and not row.get("user"):
+                raise ValueError("no messages or user text")
+            if isinstance(row.get("messages"), list) and not all(isinstance(m, dict) and "content" in m for m in row["messages"]):
+                raise ValueError("a message has no content")
+            if "messages" in row and not isinstance(row["messages"], list):
+                raise ValueError("messages is not a list")
+        except ValueError as error:
+            problems.append(f"line {number}: {error}")
+            continue
+        row = {**row, "id": str(row["id"])}
+        if row["id"] in seen:
+            problems.append(f"line {number}: duplicate id {row['id']}")
+            continue
+        seen.add(row["id"])
+        items.append(row)
+    return items, problems
+
+
+def build_body(item, ep):
+    """The chat request of one item, with the served model and the priority field (only when the server runs that policy)."""
+    messages = item.get("messages") or [m for m in ({"role": "system", "content": item.get("system", "")}, {"role": "user", "content": item.get("user", "")}) if m["content"]]
+    body = {"model": ep["model"], "messages": messages, "max_tokens": int(item.get("max_tokens") or 512),
+            "temperature": item.get("temperature", 0)}
+    if item.get("response_format"):
+        body["response_format"] = item["response_format"]
+    body.update(serving.request_priority(ep["base_url"]))
+    return body
+
+
+def post(body, ep, open_url=None):
+    opener = open_url or urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+    request = urllib.request.Request(ep["base_url"].rstrip("/") + "/chat/completions", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+    try:
+        with opener(request, timeout=TIMEOUT) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"HTTP {error.code}: {error.read()[:300].decode('utf-8', 'replace')}") from None
+    except (urllib.error.URLError, OSError) as error:
+        raise ConnectionError(f"server does not answer: {error}") from None
+
+
+class FileJob(Job):
+    """One file of requests."""
+
+    def __init__(self, path, problems, open_url=None):
+        self.path, self.problems, self.open_url = Path(path), problems, open_url
+        self.name = self.path.stem
+        self.note = f"backlog file {self.path.name}"
+
+    def items(self):
+        items, problems = read_requests(self.path)
+        self.problems.extend((self.name, p) for p in problems)
+        return items
+
+    def run(self, item, ep):
+        data = post(build_body(item, ep), ep, self.open_url)
+        choice = (data.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
+        return {"content": message.get("content"), "finish": choice.get("finish_reason"), "usage": data.get("usage")}
+
+
+def scan(queue_dir, problems=None, open_url=None):
+    """The jobs in the folder, in file name order. An unreadable file is skipped."""
+    problems = problems if problems is not None else []
+    jobs = []
+    for path in sorted(Path(queue_dir).glob("*.jsonl")):
+        if path.is_file():
+            jobs.append(FileJob(path, problems, open_url))
+    return jobs
+
+
+def reserve():
+    try:
+        return max(0, int(os.environ.get("BACKLOG_RESERVE", RESERVE)))
+    except ValueError:
+        return RESERVE
+
+
+def run_once(queue_dir, run_dir, status_file=None, open_url=None, **queue_args):
+    """One pass over the folder. Returns the Queue (its status.json is in run_dir)."""
+    problems = []
+    queue = Queue(run_dir, scan(queue_dir, problems, open_url), status_file=status_file, reserve=reserve(), **queue_args)
+    queue.main(passes=1)
+    for name, problem in problems:
+        queue.error(name, "-", problem)
+    return queue
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--queue-dir", type=Path, default=DEFAULT_QUEUE_DIR)
+    ap.add_argument("--run-dir", type=Path, default=None, help="results and status.json (default: QUEUE_DIR/run)")
+    ap.add_argument("--once", action="store_true", help="one pass over the folder, then stop")
+    args = ap.parse_args(argv)
+    os.environ.setdefault(serving.ENV_PRIORITY, BACKLOG_PRIORITY)
+    args.queue_dir.mkdir(parents=True, exist_ok=True)
+    run_dir = (args.run_dir or args.queue_dir / "run").resolve()
+    while True:
+        run_once(args.queue_dir, run_dir)
+        if args.once:
+            return 0
+        time.sleep(SCAN_SECONDS)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

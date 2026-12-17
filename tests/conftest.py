@@ -1,6 +1,6 @@
 import pytest
 
-from glassriver import config, ledger
+from glassriver import config, ledger, serving
 
 
 @pytest.fixture(autouse=True)
@@ -20,3 +20,9 @@ def cfg(tmp_path):
     c["source_cache"] = tmp_path / "src"
     c["export"] = tmp_path / "results.json"
     return c
+
+
+@pytest.fixture(autouse=True)
+def no_real_gpu_status(tmp_path, monkeypatch):
+    """No test reads the live gpu/STATUS.json (its policy would add a `priority` field to request bodies)."""
+    monkeypatch.setattr(serving, "STATUS_FILE", tmp_path / "no-status.json")
