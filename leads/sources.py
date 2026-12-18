@@ -12,8 +12,10 @@ The sources are listed in catalogs/spec.json. See docs/discovery-sources.md.
   openalex         Papers that match a search term, that cite a catalogue paper, or that a catalogue paper cites
   awesome-list     Links to papers, datasets, models and code in a curated README
   github-search    GitHub repositories that match a search query
+  safetyprompts    The datasets listed on SafetyPrompts.com (one static page, read once)
 """
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -315,5 +317,44 @@ def github_search_leads(source, fetch=None, limit=25, **_):
     return out
 
 
+# ---------------------------------------------------------------- SafetyPrompts.com
+
+SP_ITEM = re.compile(r"id=([a-z0-9]+)>\s*<h3>(.*?)<small>(.*?)</small>", re.S)
+SP_LINK = re.compile(r"href='([^']+)'>\s*\[([^\]]*)\]")
+
+
+def _plain(markup):
+    return re.sub(r"\s+([.,:;])", r"\1", " ".join(re.sub(r"<[^>]*>", " ", html.unescape(markup)).split()))
+
+
+def safetyprompts_leads(source, fetch=None, **_):
+    """One lead per dataset on SafetyPrompts.com. The page is one static HTML file: one request. Page text is data only.
+    An item has an anchor id, a name, links in <small> ("data on GitHub", "data on HuggingFace", "paper ..."), a description and a licence line."""
+    page = (fetch or get_text)(source.get("url", "https://safetyprompts.com/"))
+    starts = [m.start() for m in SP_ITEM.finditer(page)] + [len(page)]
+    out = []
+    for n, m in enumerate(SP_ITEM.finditer(page)):
+        block = page[m.end(): starts[n + 1]]
+        links = {}
+        for url, label in SP_LINK.findall(m[3]):
+            if label.startswith("data on GitHub"):
+                links.setdefault("Code", url)
+            elif label.startswith("data on HuggingFace"):
+                links.setdefault("Dataset" if "/datasets/" in url else "Weights", url)
+            elif label.startswith("paper"):
+                links.setdefault("Paper", paper_url(url) or url)
+        body = re.search(r"<p>(.*?)(?:Other notes|</p>)", block, re.S)
+        text = _plain(body[1]) if body else ""
+        licence = re.search(r"dataset license is (.+?)\.(?:\s|<|$)", block)
+        name = _plain(m[2])
+        if not name or not links:
+            continue
+        row = lead(source, m[1], name, links, text, tags=["safetyprompts"])
+        if licence and "not specified" not in licence[1]:
+            row["license"] = re.sub(r"\s+", "-", licence[1].strip().lower())
+        out.append(row)
+    return out
+
+
 COLLECTORS = {"inspect": inspect_leads, "hf-collections": hf_collection_leads, "neurips": neurips_leads, "acl-anthology": acl_leads,
-              "openalex": openalex_leads, "awesome-list": awesome_leads, "github-search": github_search_leads}
+              "openalex": openalex_leads, "awesome-list": awesome_leads, "github-search": github_search_leads, "safetyprompts": safetyprompts_leads}
