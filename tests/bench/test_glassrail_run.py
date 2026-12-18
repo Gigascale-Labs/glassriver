@@ -46,3 +46,13 @@ def test_status_not_running_and_malformed(tmp_path):
         gr.local_endpoint(str(p))
     p.write_text(json.dumps({"status": "running", "base_url": "http://x/v1", "model": "m"}))
     assert gr.local_endpoint(str(p)) == ("http://x/v1", "m")
+
+
+def test_endpoint_changed_note_and_sha():
+    r = gr.build_record("e", "m", "u", 1, [run({"1": 1})], "endpoint_changed")
+    assert r["status"] == "endpoint_changed" and r["schema"] == "glassrail-run/2" and r["git_sha"]
+
+
+def test_needs_sandbox_unknown_task_refuses():
+    pytest.importorskip("inspect_ai")
+    assert gr.needs_sandbox("inspect_evals/does_not_exist") is True

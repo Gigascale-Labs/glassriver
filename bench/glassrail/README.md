@@ -8,12 +8,12 @@ Glassrail runs official evals and writes one run record per eval. This folder ho
 
 | Step | Behaviour |
 |---|---|
-| Preflight | Loads the task. Refuses if the task or any of the first 50 samples names a sandbox. |
-| Endpoint | Reads `base_url` and model from `gpu/STATUS.json`. Refuses if status is not `running`. |
+| Preflight | Loads the task. Refuses if the task or any sample names a sandbox, or if the task cannot be loaded. A log that shows a sandbox also fails the run. |
+| Endpoint | Reads `base_url` and model from `gpu/STATUS.json`. Refuses if status is not `running`. Re-reads before each run; on a model or URL change it stops and writes status `endpoint_changed` with the runs done so far. |
 | Run | `inspect eval` as a subprocess, `--max-connections 4` (cap 8 per agent), R times. |
-| Record | `<out>/<task>.json`, schema `glassrail-run/1`. |
+| Record | `<out>/<task>.json`, schema `glassrail-run/2`. |
 
-Record fields: `eval`, `model`, `base_url`, `limit`, `status` (`ok`, `failed`, `sample_errors`, `no_runs`), `usd`, `runs[]` (task_version, n_scored, n_error, n_correct, accuracy, wilson95, model_usage, per-sample scores), `run_agreement` (samples scored in all runs, samples with the same score in all runs).
+Record fields: `eval`, `model`, `base_url`, `limit`, `status` (`ok`, `endpoint_changed`, `failed`, `sample_errors`, `no_runs`), `usd`, `git_sha`, `runs[]` (task_version, `packages` (inspect_ai and inspect_evals versions), dataset name and revision, `sample_ids`, `seed` (default 0), `generation_config`, `eval_config`, n_scored, n_error, n_correct, accuracy, wilson95, model_usage, per-sample scores), `run_agreement` (samples scored in all runs, samples with the same score in all runs).
 
 The record has no bit-rot fields yet. `status` and `n_error` are the start of them: a dead dataset or broken scorer shows as `failed` or `sample_errors`.
 

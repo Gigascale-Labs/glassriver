@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 MAX_CONNECTIONS = 8  # STATUS.json note: at most 8 per agent
-SCHEMA = "glassrail-run/1"
+SCHEMA = "glassrail-run/2"
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
@@ -35,15 +35,21 @@ def local_endpoint(status_path: str) -> tuple[str, str]:
 
 
 def needs_sandbox(eval_id: str) -> bool:
-    """Load the task without running it. True if the task or any of its first 50 samples names a sandbox."""
-    import inspect_evals  # noqa: F401  registers inspect_evals/* tasks
-    from inspect_ai._util.registry import registry_lookup
+    """Load the task without running it. True if the task or any sample names a sandbox.
+    Refuses (True) when the task cannot be loaded or the samples cannot be read."""
+    try:
+        import inspect_evals  # noqa: F401  registers inspect_evals/* tasks
+        from inspect_ai._util.registry import registry_lookup
 
-    fn = registry_lookup("task", eval_id)
-    if fn is None:
-        raise SystemExit(f"unknown task: {eval_id}")
-    task = fn()
-    return bool(task.sandbox) or any(s.sandbox for s in task.dataset[:50])
+        fn = registry_lookup("task", eval_id)
+        if fn is None:
+            return True
+        task = fn()
+        if task.sandbox:
+            return True
+        return any(s.sandbox for s in task.dataset)
+    except Exception:
+        return True
 
 
 def summarise_log(path: str) -> dict:
@@ -52,6 +58,8 @@ def summarise_log(path: str) -> dict:
 
     log = read_eval_log(path)
     sandbox = bool(log.eval.sandbox)
+    if sandbox:
+        raise RuntimeError("log shows a sandbox: not allowed in the Docker-free tier")
     scores: dict[str, int] = {}
     errors = 0
     for s in log.samples or []:
@@ -67,6 +75,14 @@ def summarise_log(path: str) -> dict:
         "status": log.status,
         "task": log.eval.task,
         "task_version": log.eval.task_version,
+        "packages": log.eval.packages,
+        "dataset": {"name": log.eval.dataset.name, "revision": getattr(log.eval.dataset, "revision", None)},
+        "sample_ids": [str(s.id) for s in (log.samples or [])],
+        "seed": getattr(log.eval.model_generate_config, "seed", None),
+        "generation_config": log.eval.model_generate_config.model_dump(exclude_none=True),
+        "model_base_url": log.eval.model_base_url,
+        "code_revision": log.eval.revision.commit if log.eval.revision else None,
+        "eval_config": log.eval.config.model_dump(exclude_none=True) if log.eval.config else None,
         "sandbox": sandbox,
         "n_scored": n,
         "n_error": errors,
@@ -80,10 +96,17 @@ def summarise_log(path: str) -> dict:
     }
 
 
-def build_record(eval_id: str, model: str, base_url: str, limit: int | None, runs: list[dict]) -> dict:
+def git_sha() -> str:
+    p = subprocess.run(["git", "-C", str(Path(__file__).parent), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return p.stdout.strip() or "unknown"
+
+
+def build_record(eval_id: str, model: str, base_url: str, limit: int | None, runs: list[dict], note: str | None = None) -> dict:
     """One record per invocation. Pure function of its inputs, so it is testable without a model."""
     status = "ok"
-    if not runs:
+    if note:
+        status = note
+    elif not runs:
         status = "no_runs"
     elif any(r["status"] != "success" for r in runs):
         status = "failed"
@@ -100,15 +123,16 @@ def build_record(eval_id: str, model: str, base_url: str, limit: int | None, run
         "limit": limit,
         "status": status,
         "usd": 0,
+        "git_sha": git_sha(),
         "runs": runs,
         "run_agreement": {"shared_samples": len(shared), "same_score": agree},
     }
 
 
-def run_inspect(eval_id: str, model: str, base_url: str, limit: int | None, log_dir: str, max_tokens: int) -> str:
+def run_inspect(eval_id: str, model: str, base_url: str, limit: int | None, log_dir: str, max_tokens: int, seed: int) -> str:
     env = dict(os.environ, OPENAI_BASE_URL=base_url, OPENAI_API_KEY="unused", INSPECT_LOG_DIR=log_dir)
     cmd = [sys.executable, "-m", "inspect_ai", "eval", eval_id, "--model", f"openai/{model}",
-           "--max-connections", str(MAX_CONNECTIONS // 2), "--max-tokens", str(max_tokens)]
+           "--max-connections", str(MAX_CONNECTIONS // 2), "--max-tokens", str(max_tokens), "--seed", str(seed)]
     if limit:
         cmd += ["--limit", str(limit)]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True)
@@ -126,6 +150,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--max-tokens", type=int, default=2048)
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.endpoint != "local":
@@ -138,13 +163,18 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     runs = []
+    note = None
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         for i in range(a.runs):
+            cur = local_endpoint(a.status)
+            if cur != (base_url, model):
+                note = "endpoint_changed"
+                break
             ld = Path(tmp) / f"run{i}"
             ld.mkdir()
-            summary = summarise_log(run_inspect(a.eval, model, base_url, a.limit, str(ld), a.max_tokens))
+            summary = summarise_log(run_inspect(a.eval, model, base_url, a.limit, str(ld), a.max_tokens, a.seed))
             runs.append(summary)
-    rec = build_record(a.eval, model, base_url, a.limit, runs)
+    rec = build_record(a.eval, model, base_url, a.limit, runs, note)
     name = a.eval.replace("/", "__") + ".json"
     (out / name).write_text(json.dumps(rec, indent=1))
     print(json.dumps({k: rec[k] for k in ("eval", "status", "run_agreement")}))
