@@ -96,7 +96,7 @@ def known_models(pub) -> frozenset[str]:
     return frozenset(norm_name(m) for m, e in pub.execute(q).fetchall() if norm_name(m) != norm_name(e))
 
 
-# "No Defense" in a model column is a condition (GR 20: 5 of 31 wrong pass rows in the labelled sample).
+# "No Defense" in a model column is a condition (GR 20: 1 labelled row in the committed labels, labelled E3).
 _CONDITION_NAME_RE = re.compile(
     r"(?:no|without|w/o)[ -](?:defen[cs]es?|guard(?:rail)?s?|attacks?|filters?|mitigations?)|baseline|vanilla|undefended", re.I
 ).fullmatch
