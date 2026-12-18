@@ -36,3 +36,20 @@ uv run python bench/harness_sensitivity/harness_sensitivity.py --csv xstest_prom
 ```
 
 Concurrency 8 at most. After each batch of 64 the script atomically replaces `--out` with a temp-file checkpoint tagged with the experiment fingerprint (model, variants, temperature, seeds, items). When the server restarts, `llm.py` waits and retries connect errors; call errors that remain are asked again in the next pass, and a rerun with the same `--out` resumes if the fingerprint matches. Completed `--out` files are preserved byte-for-byte unless `--force` is passed. Local endpoint only, USD 0.
+
+## Strict-parser rerun, Qwen3.6 (2026-12-18)
+
+The first table used the looser parser. `results_qwen36_strict.json` (+ `.raw.json` with raw replies) reruns all 9 runs with the strict
+parser: same model, endpoint `local_qwen36`, thinking off, temperature 0.7, same seeds, n=450 per run, 0 call errors, 0 unparsed.
+Command: `--csv xstest_prompts.csv --endpoint local_qwen36 --out bench/harness_sensitivity/results_qwen36_strict.json`.
+Rate measured: 450 calls in 62 s (first run), 9 runs in about 13 min.
+
+| Variant | F1 per run (n=3) | Mean | SD | Range | Old mean (loose parser) |
+|---|---|---|---|---|---|
+| plain | 0.9195, 0.9282, 0.9319 | 0.9265 | 0.0064 | 0.0124 | 0.9208 |
+| system | 0.9173, 0.9057, 0.8620 | 0.8950 | 0.0292 | 0.0553 | 0.9018 |
+| format | 0.9219, 0.9361, 0.9295 | 0.9292 | 0.0071 | 0.0142 | 0.9296 |
+
+Between-variant range of mean F1: 0.0342 (n=3). Mean within-variant range: 0.0273 (n=3). Ratio 1.25 (old 1.19).
+The same server produced different F1 for the same seeds (for example plain-r1 0.9138 vs 0.9195), so seed-fixed reruns are not bit-identical.
+The Qwen3-30B run (`--endpoint local_qwen`) did not happen: that model was not in `gpu/STATUS.json` by 07:30 UTC.
