@@ -146,6 +146,12 @@ uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptos
 uv run glassriver pair-audit eval/merge_audit_pairs.jsonl --endpoint local_gptoss --rubric consolidate.md --runs 3 --out eval/runs/merge_audit_gptoss_a.jsonl
 ```
 
+### Merge-decision gold set (GR 139)
+
+`eval/merge_gold.jsonl` holds 106 labelled merge decisions from `merge_decisions` (LLM judge only; 46 "same", 60 "different"). The sample is in `eval/merge_gold_sample.json`: `random.Random(13902)`, all 48 "same" and 60 of 261 "different". 2 items are left out because one name has no result rows.
+Each item has one label from an Opus (low effort) subagent. The labeller saw both names, their spellings and up to 3 result rows with paper links. It never saw the judge verdict, its reason or entity ids. Low-confidence items were labelled again from the papers (`research`); that label replaces the first. Then a strict-rubric adjudication pass (`adjudicate`) labelled all first-pass disagreements with the judge, mixed with as many random agreements and without the verdict; its label is final. 20 items have a second label for agreement.
+`python3 eval/merge_gold.py score` prints the precision of merges, the agreement for each stratum and kind (Wilson 95%), a pool-weighted agreement and every disagreement.
+
 ### Judge agreement
 
 `eval/judge_gold.jsonl` holds hand-labelled rows. `uv run glassriver
@@ -169,6 +175,9 @@ draft     one agent per gated lead -> entry    leads/catalog_mass.py       OpenR
 |---|---|
 | `leads/research/catalog-ledgers/` | one ledger per catalogue: every lead, its gate verdict and its draft state |
 | `leads/research/gate-labels.json` | hand labels that score the gate judges (`leads/gate_tune.py`) |
+| `eval/gate_gold_v2.jsonl` | GR 65 ground-truth gate labels: 225 leads, one independent web-checked label each (see below) |
+| `leads/research/candidate-descriptions.jsonl` | GR 144: one plain sentence per GlassBay candidate, written by the local model (`leads/candidate_descriptions.py`, prompt `glassriver/prompts/describe.md`) |
+| `eval/candidate_desc_*` | GR 144: the 30-item accuracy check of those sentences (sample, labels, model output; `eval/candidate_desc_gold.py`) |
 | `leads/docs/discovery-*.md` | what each catalogue wants, read by the judges and the drafter |
 | `.github/workflows/` | Collect leads, Mass backfill, Score the gate judges, Discover entries, Hugging Face collections |
 
@@ -317,3 +326,32 @@ tarfile's `data` filter, and `\input` cannot leave the archive.
 ```sh
 uv run --group dev pytest
 ```
+
+### Gate gold set v2 (GR 65)
+
+`eval/gate_gold_v2.jsonl` holds 225 labelled leads (49 in, 176 out). `eval/gate_gold_v2_sample.json` holds the sample.
+Draw: `random.Random(6501).sample` over the sorted (catalogue, key) pool of each stratum in the ledgers on `origin/main`. Leads in `gate-labels.json` and in the GR 65 heldout sample are excluded (`eval/gate_gold_v2_exclude.json`). Each lead needs a link.
+
+| Stratum | Ledger reason | Pool | Drawn | Pipeline verdict |
+|---|---|---|---|---|
+| published | published | 125 | 54 | in |
+| gated-out | gated-out | 521 | 90 | out |
+| unjudged | candidate | 5008 | 81 | none |
+
+Each lead has one label from an Opus (low effort) subagent that read the release and paper pages with web tools. It saw the lead and the gate rubric only, never the pipeline verdict. A label has a verdict, four booleans (usable, useful, original, credible), a one-line reason and a source URL. Batches of 25, at most 6 labellers at a time.
+`python3 eval/gate_gold_v2.py score` prints the agreement of the pipeline verdict with the labels and every disagreement. Run `inputs` and `build` with `GLASSBAY_DIR` set to a GlassBay checkout.
+
+### Candidate-tier gold set (GR 139)
+
+`eval/candidate_gold.jsonl` holds 180 labelled GlassBay candidate entries (`catalogs/_candidates`, tier `candidate`, pool 1243). The sample is in `eval/candidate_gold_sample.json`: `random.Random(13901)`, at least 15 entries for each catalogue (or its whole pool), the rest in proportion to pool size.
+Each entry has one label from an Opus (low effort) subagent that used web tools. The labeller saw name, catalogue, links, license, release date, details and params. It never saw `behavior`, `limitation`, `tags` or `tier`.
+Fields: exists, name, links, catalog_fit, license, date, clearly_wrong, error types, reason, source URL.
+`python3 eval/candidate_gold.py score` prints accuracy for each field and catalogue (Wilson 95%) and a pool-weighted estimate.
+`eval/candidate_gold_wrong.json` lists the entries labelled clearly wrong, for the site team to fix or remove.
+
+### Evaluator fill (GR 149)
+
+`eval/evaluator_fill.py` proposes `source.evaluator` for the GlassBay evals entries that show Evaluator Unknown (`catalogs/evals` and `catalogs/_candidates/evals`, field missing or `unknown`; 656 on staging `18ed235`). The field takes `developer`, `third-party`, `government` or `unknown` (`catalogs/spec.json`).
+`pages` reads the paper (arXiv HTML, else the abstract) and one release page of each entry, from approved hosts only (`leads/common.py`), one request per 3 s on arXiv. `run` sends one request per entry to the local model in `gpu/STATUS.json` (thinking off, at most 24 requests in flight, vLLM priority 30 when the server policy is `priority`). The run file resumes after a stop.
+The model answers four facts: a quote that names the builders, `named`, a government quote and a tested-model quote with its owner. Each quote must be a passage of the text the model read (quotes may differ in punctuation, and by one word in seven). A claim without a verified quote gives `unknown`. `finish` writes `eval/evaluator_predictions.jsonl` and the rows file `eval/evaluator_rows.json` for the site team (known values only).
+Labels: `sample` draws 72 entries (`random.Random(14901)`: 24 third-party, 12 government, 12 developer, 24 unknown answers) into `eval/evaluator_gold_sample.json`. `inputs OUT` writes the rubric and 6 batches of 12 (name and links only, never the model answer). `build DIR` merges the labeller files into `eval/evaluator_gold.jsonl`. `score` prints coverage, precision per value and weighted to the pool, and the missed rate (Wilson 95%).

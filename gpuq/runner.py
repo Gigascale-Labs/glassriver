@@ -7,6 +7,7 @@ import datetime as dt
 import http.client
 import ipaddress
 import json
+import math
 import os
 import queue
 import re
@@ -18,11 +19,13 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from glassriver import serving
+
 STATUS_FILE = Path("/home/stephen/glassland/gpu/STATUS.json")
 WORKERS = 16  # Worker threads when the note names no slot count. See worker_pool().
 MIN_WORKERS, MAX_WORKERS = 8, 48  # Bounds of the worker pool.
-DEFAULT_CONCURRENCY = 8  # The limit per agent when the note names none.
-SHARED_CONCURRENCY = 8  # The limit when the load is unknown and other clients used the server lately.
+DEFAULT_CONCURRENCY = 16  # The limit when the note and STATUS.json name neither a cap nor a slot count.
+SHARED_CONCURRENCY = 8  # The limit when /metrics is unreadable and other clients used the server lately.
 QUIET_SECONDS = 600  # Time without other requests before the queue goes back to its full limit.
 SAMPLE_SECONDS = 10
 ATTEMPTS = 4  # Failures of one item on a server that answers, before the queue records an error.
@@ -43,24 +46,21 @@ class Deferred(Exception):
 
 
 def concurrency(path=None):
-    """Requests this queue may have in flight, from the note in gpu/STATUS.json. A line for the GR 66 queue wins over
-    the limit per agent."""
+    """Requests this queue may have in flight, from gpu/STATUS.json. A line for the GR 66 queue wins over a limit per agent.
+    With neither line (GA 119: no per-agent cap) the limit is the server's slots, so one queue can fill the server."""
     try:
         note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
     except (OSError, ValueError, AttributeError):
         return DEFAULT_CONCURRENCY
     found = re.search(r"GR ?66 queue may use (\d+)", note) or re.search(r"concurrency per agent at (\d+) or less", note)
-    return min(int(found.group(1)), worker_pool(path)) if found else DEFAULT_CONCURRENCY
+    slots = server_slots(path)
+    cap = int(found.group(1)) if found else (slots or DEFAULT_CONCURRENCY)
+    return min(cap, worker_pool(path), slots or cap)
 
 
 def server_slots(path=None):
-    """Slots the server has, from "Total concurrency N" in the note. None when the note names none."""
-    try:
-        note = str(json.loads(Path(path or STATUS_FILE).read_text()).get("note", ""))
-    except (OSError, ValueError, AttributeError):
-        return None
-    found = re.search(r"Total concurrency (\d+)", note)
-    return int(found.group(1)) if found else None
+    """Slots the server has, from "Total concurrency N" in the note, else the `max_num_seqs` field. None when neither is set."""
+    return serving.server_slots(path or STATUS_FILE)
 
 
 def worker_pool(path=None):
@@ -93,15 +93,28 @@ def healthy(ep):
         return False
 
 
+def _metric_value(row):
+    if "{" in row:
+        if "}" not in row:
+            raise ValueError("unclosed metric labels")
+        return float(row.rsplit("}", 1)[1].split()[0])
+    return float(row.split()[1])
+
+
 def server_load(ep):
     """Requests the server now runs or queues, from /metrics, or None."""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with opener.open(ep["base_url"].removesuffix("/v1") + "/metrics", timeout=5) as response:
+        with opener.open(ep["base_url"].rstrip("/").removesuffix("/v1") + "/metrics", timeout=5) as response:
             rows = response.read().decode().splitlines()
-        names = ("vllm:num_requests_running{", "vllm:num_requests_waiting{")
-        return sum(float(row.rsplit(" ", 1)[1]) for row in rows if row.startswith(names))
-    except (OSError, ValueError, http.client.HTTPException):
+        names = ("vllm:num_requests_running{", "vllm:num_requests_waiting{",
+                 "vllm:num_requests_running ", "vllm:num_requests_waiting ")
+        matched = [row for row in rows if row.startswith(names)]
+        if not matched:
+            return None
+        total = sum(_metric_value(row) for row in matched)
+        return total if math.isfinite(total) else None
+    except (OSError, ValueError, IndexError, http.client.HTTPException):
         return None
 
 
@@ -131,37 +144,66 @@ class Job:
 
 
 class Queue:
-    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load):
+    def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load, reserve=0, min_limit=None):
         self.folder = Path(folder)
         for name in ("results", "items"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
         self.jobs, self.status_file, self.sleep, self.check = jobs, status_file, sleep, check
+        self.reserve = reserve  # Slots this queue leaves free for other clients (the backlog keeps some for people).
+        self.min_limit = max(0, (0 if reserve else 1) if min_limit is None else min_limit)
         self.lock = threading.Lock()
+        self._sample_lock = threading.Lock()
         self.state, self.current, self.started = "starting", None, now()
         self.table = {j.name: {"state": "pending", "note": j.note} for j in jobs}
         self.errors = []
         self.error_count = 0
         self.consecutive = 0
         self.done_now, self.t0 = 0, 0.0
-        self.load, self.active, self.sampled, self.others_seen, self.others = load, 0, None, None, None
+        self.load, self.active, self.sampled, self.others_seen, self.others, self.metrics_ok = load, 0, None, None, None, False
 
     def limit(self):
         """Requests the queue may have in flight now: the note in STATUS.json, the slots the other clients leave free."""
         allowed = concurrency(self.status_file)
         with self.lock:
             stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
-            if stale:
-                self.sampled = time.monotonic()
-            own = self.active
         if stale:
-            ep = read_status(self.status_file)
-            total = self.load(ep) if ep else None
-            self.others = None if total is None else max(0.0, total - own)
-            if self.others is not None and self.others > 1:
-                self.others_seen = time.monotonic()
-        if self.others is not None:  # Fill the slots that the other clients leave.
-            allowed = min(allowed, max(1, int((server_slots(self.status_file) or allowed) - self.others)))
-        elif self.others_seen is not None and time.monotonic() - self.others_seen < QUIET_SECONDS:
+            with self._sample_lock:
+                with self.lock:
+                    stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
+                    own = self.active
+                    if stale:
+                        # Clear prior load before scraping so failed or slow reads never leave stale capacity.
+                        self.others = None
+                        self.metrics_ok = False
+                if stale:
+                    total = None
+                    try:
+                        ep = read_status(self.status_file)
+                        total = self.load(ep) if ep else None
+                    except (OSError, ValueError, IndexError, http.client.HTTPException):
+                        total = None
+                    finally:
+                        sampled_at = time.monotonic()
+                        ok = isinstance(total, (int, float)) and not isinstance(total, bool) and math.isfinite(total)
+                        with self.lock:
+                            self.sampled = sampled_at
+                            if ok:
+                                self.others = max(0.0, float(total) - own)
+                                self.metrics_ok = True
+                                if self.others > 1:
+                                    self.others_seen = sampled_at
+                            else:
+                                self.others = None
+                                self.metrics_ok = False
+        with self.lock:
+            metrics_ok, others, others_seen = self.metrics_ok, self.others, self.others_seen
+        if self.reserve:
+            allowed = min(allowed, max(self.min_limit, (server_slots(self.status_file) or allowed) - self.reserve))
+        if metrics_ok and others is not None:  # Fill the slots that the other clients leave.
+            allowed = min(allowed, max(self.min_limit, int((server_slots(self.status_file) or allowed) - others - self.reserve)))
+        elif self.min_limit == 0:
+            return 0  # Backlog waits for a usable /metrics capacity reading instead of guessing.
+        elif others_seen is not None and time.monotonic() - others_seen < QUIET_SECONDS:
             allowed = min(allowed, SHARED_CONCURRENCY)  # Load unknown: keep to the shared limit after other clients.
         return allowed
 
@@ -427,8 +469,13 @@ class Queue:
                     row = self.table[job.name]
                     row["state"] = "running"
                     try:
-                        self.endpoint(job)
-                        self.run_job(job, loaded[job.name])
+                        log = serving.RunLog(f"queue job {job.name}", self.endpoint(job)["base_url"])
+                        self.done_now = 0
+                        try:
+                            self.run_job(job, loaded[job.name])
+                        finally:
+                            if self.done_now:  # One line per job (GR 61): items per hour and the prefix cache hit rate of the server.
+                                self.append(self.folder / "serve_stats.jsonl", {**log.finish(self.done_now), "at": now()})
                     except WindowClosed:
                         raise
                     except Exception as error:  # noqa: BLE001

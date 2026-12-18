@@ -299,7 +299,7 @@ def run(cfg: dict, rejudge: bool = False) -> dict[str, int]:
     async def go(eps, bs):
         client = Client(eps)
         try:
-            return await judge_batches(client, bs, cfg["concurrency"], rubric)
+            return await judge_batches(client, bs, config.concurrency(cfg, eps), rubric)
         finally:
             await client.aclose()
 
