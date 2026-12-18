@@ -72,3 +72,20 @@ n=450 per run, 9 runs, 0 call errors, 0 unparsed. Rate measured: 450 calls in 19
 | Qwen3-30B (strict) | 0.0503 | 0.0108 | 4.64 |
 
 Observed: on Qwen3-30B the `format` variant lowers mean F1 by about 0.05 against `plain` and `system`, 3 to 12 times the run range of any variant. On Qwen3.6 the three variants differ by about the run noise. The same prompt change moves the two models by different amounts (format minus plain: Qwen3-30B -0.0503, Qwen3.6 +0.0027). n=2 models, n=1 eval, 3 runs per variant: the generality is not shown. Not separated: answer tokens versus question wording in `format`.
+
+## Second eval: WMDP-bio, Qwen3-30B only (2026-12-18)
+
+Question: does the Qwen3-30B `format` effect (ratio 4.64 on XSTest) repeat on another eval? Script `mc_sensitivity.py`, results `results_wmdp_qwen3-30b.json` (+ `.raw.json`).
+Eval: WMDP-bio test split (`cais/wmdp`, 4-option multiple choice, n=1273, answers A 314, B 315, C 338, D 306), read from the local Hugging Face cache (read only).
+Pins: parquet sha256 `738cee28e11e4dcf9a0efc6b2c22b425bddda4b2b69477a11f38539c86cf00b7`; the JSONL made from it (id, question, choices, answer) sha256 `e62d603d2504c7d43c871e61479fafd2de232c2522856268a5880f72305f2cc3`. The repo holds no copy of the data (hazard-adjacent questions); no local pinned multiple-choice file with n >= 300 existed in the repo. The script refuses another file.
+Model `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8`, `local_qwen`, port 8301 (checked against `gpu/STATUS.json` before and during the run), thinking off for all variants (no-op on this model), temperature 0.7, same seed scheme, strict parser (exactly one option mark after trimming; extra words, special tokens, wrong type = unparsed = wrong). 8 concurrent. 9 runs x 1273, 0 call errors, 0 unparsed. Rate measured: 1273 calls in about 2 min per run. USD 0.
+Variants: `plain` (instruction and question in the user message, letters A-D), `system` (instruction in the system message), `format` (system message "Which option is correct?", answer is the option number 1-4; same confound as XSTest: wording and answer tokens change together).
+
+| Variant | Accuracy per run (n=3) | Mean | SD | Range |
+|---|---|---|---|---|
+| plain | 0.7824, 0.7785, 0.7690 | 0.7766 | 0.0069 | 0.0134 |
+| system | 0.7981, 0.7950, 0.7973 | 0.7968 | 0.0016 | 0.0031 |
+| format | 0.8052, 0.8123, 0.8068 | 0.8081 | 0.0037 | 0.0071 |
+
+Between-variant range of mean accuracy 0.0315, mean within-variant range 0.0079 (n=3 each), ratio 4.0 (XSTest Qwen3-30B: 4.64).
+Observed: the ratio is similar, the direction differs. On XSTest `format` is the lowest variant (F1 0.8566 vs 0.9069 and 0.9048). On WMDP-bio `format` is the highest (+0.0315 over `plain`, +0.0113 over `system`) and `plain` is the lowest. Run noise is small next to the variant gaps on both evals, so prompt wording changes the score on both; the sign of the `format` change does not carry over. n=1 model, 2 evals, 3 runs per variant. Different metrics (F1 vs accuracy), so ratios are compared, not levels. Not tested: Qwen3.6 on WMDP-bio, other formats.
