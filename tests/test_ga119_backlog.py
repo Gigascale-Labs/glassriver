@@ -86,18 +86,36 @@ def test_client_sends_priority_only_for_the_priority_policy(tmp_path, monkeypatc
     assert "priority" not in c.sent[0]
 
 
-def test_llm_chat_strips_caller_priority_when_policy_not_priority(tmp_path, monkeypatch):
+def test_llm_chat_keeps_a_priority_the_caller_set(tmp_path, monkeypatch):
     from test_llm_options import client_with, reply
     monkeypatch.delenv("GPU_PRIORITY", raising=False)
-    raw_reply = reply('{"ok": true}')
-    for policy, expected in (("fcfs", None), ("priority", 20)):
+    for policy in ("fcfs", "priority"):
         monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy))
-        c = client_with([raw_reply], base_url=URL)
+        c = client_with([reply('{"ok": true}')], base_url=URL)
         asyncio.run(c.chat({"messages": [{"role": "user", "content": "hi"}], "priority": -999}))
-        if expected is None:
-            assert "priority" not in c.sent[0]
-        else:
-            assert c.sent[0]["priority"] == expected
+        assert c.sent[0]["priority"] == -999  # the caller owns it; the client adds its own only when the caller set none
+    monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy="priority"))
+    c = client_with([reply('{"ok": true}')], base_url=URL)
+    asyncio.run(c.chat({"messages": [{"role": "user", "content": "hi"}]}))
+    assert c.sent[0]["priority"] == 20
+
+
+def test_complete_keeps_a_priority_from_body_extra_with_no_status_file(tmp_path, monkeypatch):
+    """GR 149: evaluator_fill sets `priority` in `_body_extra`. The client must not remove it."""
+    from test_llm_options import client_with, reply, run
+    monkeypatch.delenv("GPU_PRIORITY", raising=False)
+
+    for policy in (None, "fcfs", "priority"):  # None: no STATUS file at all
+        if policy:
+            monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy))
+        c = client_with([reply('{"ok": true}')], base_url=URL)
+        c._body_extra = lambda: {"priority": 30}
+        run(c)
+        assert c.sent[0]["priority"] == 30
+    c = client_with([reply('{"ok": true}')], base_url=URL)
+    c._body_extra = lambda: {}
+    run(c)
+    assert c.sent[0]["priority"] == 20  # priority policy, no caller value: the client's own
 
 
 def test_openrouter_local_body_strips_caller_priority_when_policy_not_priority(tmp_path, monkeypatch):
