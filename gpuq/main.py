@@ -6,6 +6,7 @@ It runs as the systemd user service in gpuq/gr66-queue.service (copy it to ~/.co
   status: DIR/status.json; pass verdicts: DIR/results/gb23-*.jsonl rows with "verdict": "in"
   scores: python -m gpuq.report --run-dir DIR
   scheduler: GPUQ_SCHED=1 makes the queue the gpusched job gr66-queue (GA 110 stage 5; tools/gpu/SCHEDULER.md section 3). Default off.
+  one job set at a fixed width (GB 23): GPU_PRIORITY=-30 python -m gpuq.main --run-dir DIR --only gb23-paper-release,gb23-rest --workers 24
 The environments job needs DIR/env-ledgers first (leads/catalog_collect.py, see leads/docs/discovery-environments.md)."""
 import argparse
 import os
