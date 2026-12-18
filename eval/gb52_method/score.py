@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from glassriver import extract, provenance, verify  # noqa: E402
+from glassriver import extract, provenance, verify
 
 HERE = Path(__file__).resolve().parent
 SAMPLE = ROOT / "eval" / "gb52_gate" / "samples" / "rows_to_label.jsonl"
