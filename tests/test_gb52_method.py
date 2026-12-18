@@ -87,3 +87,33 @@ def test_reply_cut_at_max_tokens_is_not_asked_again(tmp_path):
                  + json.dumps({"key": "b", "raw": []}) + "\n" + "{cut\n")
     assert run.read_lost(p) == {"a"}
     assert set(run.read_cache(p)) == {"b"}
+
+
+def test_reply_cut_at_max_tokens_is_asked_again_in_smaller_parts():
+    import asyncio
+
+    lines = [f"- m{i} | A > F1/AUC: 0.{i}1/0.{i}2 | B > F1/AUC: 0.{i}3/0.{i}4" for i in range(10)]
+    chunk = {**CHUNK, "text": "Caption: T.\nColumns: Model | A > F1/AUC | B > F1/AUC\nRows:\n" + "\n".join(lines)}
+    calls = []
+
+    class Fake:
+        async def json(self, system, user, schema, name, max_tokens=4096):
+            n = user.count("\n- ")
+            calls.append(n)
+            if n > 3:  # a reply for more than 3 table rows runs out of tokens
+                raise RuntimeError(f"{name}: output hit max_tokens={max_tokens}")
+            return {"rows": [{"model": f"r{k}"} for k in range(n)]}
+
+    out = asyncio.run(run.extract_chunk(Fake(), {False: "", True: ""}, chunk, False))
+    assert len(out["rows"]) == 10 and calls[0] == 10 and sum(n for n in calls if n <= 3) == 10
+
+    class Broken(Fake):
+        async def json(self, *a, **k):
+            raise RuntimeError("rows: output hit max_tokens=100")
+
+    try:
+        asyncio.run(run.extract_chunk(Broken(), {False: "", True: ""}, {**CHUNK, "kind": "text"}, False))
+    except RuntimeError as e:
+        assert "hit max_tokens" in str(e)
+    else:
+        raise AssertionError("a text chunk cannot be split, so the error stays")
