@@ -66,9 +66,22 @@ def jobs(folder):
     return listed
 
 
+def select(listed, only):
+    """The jobs named in `only` (comma-separated), in the order of `listed`. None keeps every job. A name that no job has is an error."""
+    if only is None:
+        return listed
+    names = [n.strip() for n in only.split(",")]
+    known = {j.name for j in listed}
+    bad = [n for n in names if n not in known]
+    if not only.strip() or bad:
+        raise SystemExit(f"--only: unknown job {', '.join(repr(n) for n in bad) or repr(only)}. Jobs: {', '.join(sorted(known))}")
+    return [j for j in listed if j.name in names]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-dir", type=Path, required=True, help="results, checkpoints and status.json; outside /tmp")
+    ap.add_argument("--only", help="run only these jobs (comma-separated names, GB 23: gb23-paper-release,gb23-rest); the order stays")
     ap.add_argument("--list", action="store_true", help="write the item lists and status.json, then stop")
     args = ap.parse_args()
     if not os.environ.get("GLASSBAY_DIR"):
@@ -80,7 +93,7 @@ def main():
     from gpuq import runner, sched
     # GA 110 stage 5: with GPUQ_SCHED=1 the queue is the gpusched job `gr66-queue` (priority GPU_PRIORITY, default -20).
     sch = sched.from_env("gr66-queue", -20, runner.concurrency(), est_h=24.0)
-    queue = Queue(folder, jobs(folder), sched=sch)
+    queue = Queue(folder, select(jobs(folder), args.only), sched=sch)
     if args.list:
         queue.refresh()
         queue.state = "listed"

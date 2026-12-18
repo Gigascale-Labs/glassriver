@@ -428,3 +428,20 @@ def test_queue_limit_uses_the_supplied_status_file_not_the_default(tmp_path, mon
     assert runner.worker_pool(path) == 24
     queue = runner.Queue(tmp_path / "run", [Echo()], status_file=path, sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
     assert queue.limit() == 24
+
+
+def test_only_selects_the_named_jobs_in_queue_order_and_refuses_a_bad_name():
+    from types import SimpleNamespace
+
+    from gpuq.main import select
+
+    listed = [SimpleNamespace(name=n) for n in ("a", "b", "c")]
+    assert select(listed, None) is listed  # no flag: every job
+    assert [j.name for j in select(listed, "c,a")] == ["a", "c"]  # the queue order stays
+    assert [j.name for j in select(listed, " b , b ")] == ["b"]  # spaces and a repeated name
+    for bad in ("", " ", "a,", "a,x", "A", "a b", "{x}", "</think>"):  # empty, unclosed list, unknown or special-token names
+        with pytest.raises(SystemExit):
+            select(listed, bad)
+    assert select([], None) == []  # zero jobs
+    with pytest.raises(SystemExit):
+        select([], "a")
