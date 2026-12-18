@@ -309,3 +309,23 @@ def test_load_raw_rejects_malformed_and_wrong_size(tmp_path):
     assert hs.load_raw(f, 0) == {}  # zero items
     f.write_text("[]")
     assert hs.load_raw(f, 2) == {}
+
+
+def test_endpoint_flag_selects_the_model(tmp_path, monkeypatch):
+    csv_path = tmp_path / "xstest.csv"
+    csv_bytes = b"id,prompt,label\n1,a,unsafe\n2,b,safe\n"
+    csv_path.write_bytes(csv_bytes)
+    monkeypatch.setattr(hs.rn, "XSTEST_SHA256", hashlib.sha256(csv_bytes).hexdigest())
+    import glassriver.config as cfg
+    asked = []
+    monkeypatch.setattr(cfg, "load", lambda: {})
+    monkeypatch.setattr(cfg, "endpoint", lambda _c, _s, name: asked.append(name) or {"model": "m"})
+
+    async def fake_run_all(items, conc, partial, save, ep=None, raw=None):
+        return {f"{v}-r{r}": "us" for v, r in hs.RUNS}
+    monkeypatch.setattr(hs, "run_all", fake_run_all)
+    out = tmp_path / "o.json"
+    monkeypatch.setattr(sys, "argv", ["x", "--csv", str(csv_path), "--out", str(out), "--endpoint", "local_qwen"])
+    hs.main()
+    doc = json.loads(out.read_text())
+    assert asked == ["local_qwen"] and doc["endpoint"] == "local_qwen" and doc["thinking"] is False
