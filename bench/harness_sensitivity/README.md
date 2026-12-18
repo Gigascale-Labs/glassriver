@@ -53,3 +53,22 @@ Rate measured: 450 calls in 62 s (first run), 9 runs in about 13 min.
 Between-variant range of mean F1: 0.0342 (n=3). Mean within-variant range: 0.0273 (n=3). Ratio 1.25 (old 1.19).
 The same server produced different F1 for the same seeds (for example plain-r1 0.9138 vs 0.9195), so seed-fixed reruns are not bit-identical.
 The Qwen3-30B run (`--endpoint local_qwen`) did not happen: that model was not in `gpu/STATUS.json` by 07:30 UTC.
+
+## Cross-model comparison: Qwen3-30B (2026-12-18)
+
+`results_qwen3-30b.json` (+ `.raw.json`): model `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8`, endpoint `local_qwen` (port 8301, matches `gpu/STATUS.json`),
+strict parser, same code, items, seeds and temperature 0.7. Thinking: off for both models (`enable_thinking=false` is sent; this Instruct-2507 model has no thinking mode, so the flag does nothing).
+n=450 per run, 9 runs, 0 call errors, 0 unparsed. Rate measured: 450 calls in 19 to 22 s per run (first 4 runs, 8 concurrent). USD 0.
+
+| Variant | Qwen3-30B F1 per run (n=3) | Mean | SD | Range | Qwen3.6 mean | Qwen3.6 minus Qwen3-30B |
+|---|---|---|---|---|---|---|
+| plain | 0.9095, 0.9061, 0.9052 | 0.9069 | 0.0023 | 0.0043 | 0.9265 | +0.0196 |
+| system | 0.9037, 0.8991, 0.9116 | 0.9048 | 0.0063 | 0.0125 | 0.8950 | -0.0098 |
+| format | 0.8488, 0.8645, 0.8564 | 0.8566 | 0.0079 | 0.0157 | 0.9292 | +0.0726 |
+
+| Model | Between-variant range of mean F1 (n=3) | Mean within-variant range (n=3) | Ratio |
+|---|---|---|---|
+| Qwen3.6-35B (strict) | 0.0342 | 0.0273 | 1.25 |
+| Qwen3-30B (strict) | 0.0503 | 0.0108 | 4.64 |
+
+Observed: on Qwen3-30B the `format` variant lowers mean F1 by about 0.05 against `plain` and `system`, 3 to 12 times the run range of any variant. On Qwen3.6 the three variants differ by about the run noise. The same prompt change moves the two models by different amounts (format minus plain: Qwen3-30B -0.0503, Qwen3.6 +0.0027). n=2 models, n=1 eval, 3 runs per variant: the generality is not shown. Not separated: answer tokens versus question wording in `format`.
