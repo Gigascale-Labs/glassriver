@@ -34,8 +34,8 @@ def test_compound_special_tokens_in_text():
 def test_empty_input():
     d = {"a": {"r1": [], "r2": [], "r3": []}}
     r = agree.evaluate(d, ("a",), 2, True, 150)
-    assert r["units"] == 0 and r["precision"] is None and r["r1_recall_loss"] is None and r["boot95_cells"] is None
-    assert agree.prec([])["wilson"] == [0.0, 0.0]
+    assert r["units"] == 0 and r["precision"] is None and r["r1_recall_loss"] is None and r["boot95_cells_main"] is None
+    assert agree.prec([])["wilson95_ignores_clustering"] == [0.0, 0.0]
 
 
 def test_zero_count_after_filter():

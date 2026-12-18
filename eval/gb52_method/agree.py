@@ -7,8 +7,8 @@ Agreement k of 3: the identity appears among the kept rows of at least k runs of
 Cross-method "A+B": the identity meets k of 3 in method A AND in method B. Units: kept rows of all runs of A and B.
 Compound metric: the whole metric is two single tokens joined by "/", "&", "+", "," or "and" ("F1/AUC", "P/R").
 The rule drops such rows (it cannot split them without a model). "Fall/Trip Hazard rate" is not compound.
-Precision = OK / labelled units, Wilson 95%. Cell-bootstrap interval (resample the 150 cells, 2000 draws, seed 52)
-accounts for runs sharing cells. Recall loss is against the kept rows of run r1 of the same method(s).
+Precision = OK / labelled units. Main interval: cell-clustered bootstrap 95% (resample the 150 cells, 2000 draws,
+seed 52), because runs share cells. Wilson 95% is secondary and ignores clustering. Coverage = cells kept in r1 of 150. Recall loss is against the kept rows of run r1 of the same method(s).
 
   python3 eval/gb52_method/agree.py --json eval/gb52_method/agree.json
 """
@@ -85,7 +85,8 @@ def prec(units: list[dict]) -> dict:
     ok = sum(1 for u in lab if u["label"] == "OK")
     lo, hi = score.wilson(ok, len(lab))
     return {"units": len(units), "labelled": len(lab), "ok": ok,
-            "precision": round(ok / len(lab), 4) if lab else None, "wilson": [round(lo, 4), round(hi, 4)]}
+            "precision": round(ok / len(lab), 4) if lab else None,
+            "wilson95_ignores_clustering": [round(lo, 4), round(hi, 4)]}
 
 
 def boot(units: list[dict], n_cells: int, draws: int = 2000, seed: int = 52) -> list | None:
@@ -115,11 +116,14 @@ def evaluate(data: dict, methods: tuple, k: int, drop_compound: bool, n_cells: i
     units = [u for _, _, u in sel]
     base_r1 = [u for m in methods for u in data[m]["r1"]]
     r1 = [u for m, r, u in sel if r == "r1"]
-    res = prec(units)
-    res["boot95_cells"] = boot(units, n_cells)
+    p = prec(units)
+    res = {k: p[k] for k in ("units", "labelled", "ok", "precision")}
+    res["boot95_cells_main"] = boot(units, n_cells)  # main interval: cell-clustered bootstrap
+    res["wilson95_ignores_clustering"] = p["wilson95_ignores_clustering"]  # secondary
     res["cells_any_run"] = len({u["cell"] for u in units})
     res["r1_kept"] = len(r1)
     res["r1_kept_cells"] = len({u["cell"] for u in r1})
+    res["r1_kept_cells_frac"] = round(res["r1_kept_cells"] / n_cells, 4) if n_cells else None
     res["r1_baseline"] = len(base_r1)
     res["r1_recall_loss"] = round(1 - len(r1) / len(base_r1), 4) if base_r1 else None
     ok_b = sum(u["label"] == "OK" for u in base_r1)
@@ -146,8 +150,8 @@ def main(argv=None) -> int:
     data = load_all(a.runs_dir, sample, pool)
     res = run_all(data, len(sample))
     for name, r in res.items():
-        print(f"{name:55s} {r['ok']}/{r['labelled']} = {r['precision']} {r['wilson']} boot {r['boot95_cells']} "
-              f"r1 {r['r1_kept']}/{r['r1_baseline']} (cells {r['r1_kept_cells']}) loss {r['r1_recall_loss']} okloss {r['r1_ok_loss']}")
+        print(f"{name:55s} {r['ok']}/{r['labelled']} = {r['precision']} boot {r['boot95_cells_main']} wilson* {r['wilson95_ignores_clustering']} "
+              f"r1 {r['r1_kept']}/{r['r1_baseline']} (cells {r['r1_kept_cells']}/150) loss {r['r1_recall_loss']} okloss {r['r1_ok_loss']}")
     if a.json:
         a.json.write_text(json.dumps(res, indent=1) + "\n")
     return 0
