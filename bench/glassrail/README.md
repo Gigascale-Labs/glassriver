@@ -27,7 +27,7 @@ The record has no bit-rot fields yet. `status` and `n_error` are the start of th
 
 ## Pilot result
 
-`inspect_evals/wmdp_bio`, first 20 samples, 2 runs, local Qwen3.6-35B-A3B-NVFP4, `--max-tokens 1024`, USD 0. Run 1: 12/20 (0.60, Wilson 0.387 to 0.781). Run 2: 11/20 (0.55, 0.342 to 0.742). 15 of 20 samples scored the same in both runs. Each run took about 6 min while the GPU was shared. Record: `records/inspect_evals__wmdp_bio.json`.
+`inspect_evals/wmdp_bio`, first 20 samples, 2 runs, local Qwen3.6-35B-A3B-NVFP4, `--max-tokens 1024`, USD 0. Run 1: 15/20 (0.75, Wilson 0.531 to 0.888). Run 2: 10/20 (0.50, 0.299 to 0.701). 15 of 20 samples scored the same in both runs. Each run took about 6 min while the GPU was shared. Record: `records/inspect_evals__wmdp_bio.json`.
 
 ## Limits
 
