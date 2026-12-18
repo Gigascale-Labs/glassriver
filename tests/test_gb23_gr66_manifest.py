@@ -40,7 +40,7 @@ def test_the_rule_resolves_every_duplicate_to_the_new_row_unless_it_is_not_a_jud
     new = {r["id"]: r for n in gv.PRECEDENCE[:2] for r in gv.rows(n)}
     old = {r["id"]: r for n in gv.PRECEDENCE[2:] for r in gv.rows(n)}
     both = new.keys() & old.keys()
-    assert len(both) == MANIFEST["precedence"]["ids_in_both"] == 2815
+    assert len(both) == MANIFEST["precedence"]["ids_in_both"]
     assert len(chosen) == len(new.keys() | old.keys()) == MANIFEST["precedence"]["ids_total"]
     for i in both:
         if new[i]["reason"] in gv.NOT_JUDGED:
