@@ -5,6 +5,7 @@ Usage (local endpoint from gpu/STATUS.json, at most 8 requests in flight):
   uv run --no-sync python eval/gb52_method/run.py --name roles-r1 --rules
   uv run --no-sync python eval/gb52_method/run.py --name colmap-r1 --colmap
   uv run --no-sync python eval/gb52_method/run.py --name rolecheck-r1 --rolecheck
+  uv run --no-sync python eval/gb52_method/run.py --name headerrole-r1 --headerrole --seed-text runs/control-r1
 
 Each run writes eval/gb52_method/runs/<name>/: extract.jsonl, verify.jsonl, rolecheck.jsonl (caches, one line per
 chunk or call; a rerun skips lines that hold no error) and rows.jsonl (every row with its verdicts).
@@ -31,6 +32,8 @@ from glassriver import extract, provenance, verify
 from glassriver.llm import Client, fill, gather_bounded, prompt, scope_with_interp
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import headerrole  # noqa: E402  (M1, GR 179: header-role map, rows built in code)
 SAMPLE = ROOT / "eval" / "gb52_gate" / "samples" / "rows_to_label.jsonl"
 STATUS = Path("/home/stephen/glassland/gpu/STATUS.json")
 CANON_DB = ROOT / "data" / "glassriver.sqlite"
@@ -180,7 +183,21 @@ def colmap_message(c: dict) -> str:
             f"<excerpt kind=\"table\" ref=\"{c['ref']}\">\n" + "\n".join(keep) + "\n</excerpt>")
 
 
-async def extract_chunk(client: Client, systems: dict, c: dict, use_colmap: bool) -> dict:
+async def headerrole_chunk(client: Client, c: dict) -> dict:
+    """M1: one header-role call for the table, rows built in code. A table the code cannot parse is an error."""
+    grids = headerrole.parse_grids(c["text"])
+    if not any(g["rows"] for g in grids):
+        raise ValueError("no parsed grid in the table chunk")
+    ans = await client.complete(local_text("headerrole.md"), headerrole.request_message(c, grids), headerrole.SCHEMA,
+                                "headerrole", max_tokens=3000)
+    rows, stats = headerrole.build_rows(grids, ans.data)
+    return {"rows": rows, "colmap": None, "headerrole": ans.data, "stats": stats,
+            "tokens": {"prompt": ans.prompt_tokens, "completion": ans.completion_tokens, "calls": ans.calls}}
+
+
+async def extract_chunk(client: Client, systems: dict, c: dict, use_colmap: bool, use_headerrole: bool = False) -> dict:
+    if use_headerrole and c["kind"] == "table":
+        return await headerrole_chunk(client, c)
     paper = {"title": c["title"], "abstract": c["abstract"]}
     system = systems[bool(extract.INTERP_PAPER.search(f"{c['title']} {c['abstract']}"))]
     cmap = None
@@ -288,11 +305,30 @@ def stage(name: str, ep: dict, todo: list, fn, cache: Path, key, record) -> int:
     return gave_up + len(todo)
 
 
+def seed_text(src: Path, out: Path, chunks: list[dict]) -> int:
+    """Copy the extract and verify lines of the text chunks from a control run. A text chunk goes through the
+    same prompt in every variant, so its rows do not change; the variant then differs from the control on tables
+    only. Lines already in the run are kept. Return the number of lines copied."""
+    keys = {ckey(c) for c in chunks if c["kind"] != "table"}
+    n = 0
+    for fname in ("extract.jsonl", "verify.jsonl"):
+        have = read_cache(out / fname)
+        for k, d in read_cache(src / fname).items():
+            if k.split("|", 2)[0] + "|" + k.split("|", 2)[1] in keys and k not in have:
+                append(out / fname, d)
+                n += 1
+    return n
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
     ap.add_argument("--rules", action="store_true", help="append prompts/roles.md to extract.md")
     ap.add_argument("--colmap", action="store_true", help="column map call before each table extraction")
+    ap.add_argument("--headerrole", action="store_true",
+                    help="M1 (GR 179): one header-role call per table, rows built in code; text chunks as the control")
+    ap.add_argument("--seed-text", type=Path, default=None,
+                    help="copy the extract and verify cache lines of the text chunks from this run (a control run)")
     ap.add_argument("--rolecheck", action="store_true", help="role check on the rows the judge passes")
     ap.add_argument("--retry-lost", action="store_true",
                     help="ask again for chunks whose reply hit max_tokens (now split into smaller parts)")
@@ -303,7 +339,8 @@ def main(argv=None) -> int:
 
     out = HERE / "runs" / a.name
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"name": a.name, "rules": a.rules, "colmap": a.colmap, "rolecheck": a.rolecheck, "judge": JUDGE}
+    meta = {"name": a.name, "rules": a.rules, "colmap": a.colmap, "rolecheck": a.rolecheck, "judge": JUDGE,
+            "headerrole": a.headerrole, "seed_text": str(a.seed_text) if a.seed_text else None}
     ep = endpoint(log=out / "calls.jsonl", priority=a.priority)
     ep["inflight"] = max(1, a.concurrency)
     meta["model"] = ep["model"]
@@ -314,13 +351,17 @@ def main(argv=None) -> int:
     systems = {False: fill("extract.md", scope=prompt("scope.md")) + extra,
                True: fill("extract.md", scope=scope_with_interp()) + extra}
 
+    if a.seed_text:
+        seed_text(a.seed_text, out, chunks)
+
     # 1. extract
     ex_path = out / "extract.jsonl"
     done = read_cache(ex_path)
     lost = set() if a.retry_lost else read_lost(ex_path)
     bad = len(lost) + stage("extract", ep, [c for c in chunks if ckey(c) not in done and ckey(c) not in lost],
-                lambda cl, c: extract_chunk(cl, systems, c, a.colmap), ex_path, ckey,
-                lambda c, o: {"raw": o["rows"], "colmap": o["colmap"]})
+                lambda cl, c: extract_chunk(cl, systems, c, a.colmap, a.headerrole), ex_path, ckey,
+                lambda c, o: {"raw": o["rows"], "colmap": o["colmap"],
+                              **{k: o[k] for k in ("headerrole", "stats", "tokens") if k in o}})
     done = read_cache(ex_path)
 
     # 2. filter and verify (checks, then judge_v4 in slices of 15)
