@@ -167,11 +167,30 @@ def load_partial(path: Path, n: int, fingerprint: str | None = None) -> dict[str
             if k != "ids" and isinstance(v, str) and len(v) == n and set(v) <= set("su?E")}
 
 
+def raw_path(out: Path) -> Path:
+    """The raw model replies, next to the parsed results: `x.json` gives `x.raw.json`."""
+    return out.with_name(out.stem + ".raw.json")
+
+
+def load_raw(path: Path, n: int) -> dict[str, list]:
+    """Raw replies from an earlier run: run name to a list of n strings (None where there is no reply). Bad input gives {}."""
+    try:
+        doc = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    raw = doc.get("raw") if isinstance(doc, dict) else None
+    if not isinstance(raw, dict):
+        return {}
+    return {k: v for k, v in raw.items() if isinstance(v, list) and len(v) == n
+            and all(x is None or isinstance(x, str) for x in v)}
+
+
 async def run_all(items: list[dict], concurrency: int, partial: dict[str, str], save,
-                  ep: dict | None = None) -> dict[str, str]:
+                  ep: dict | None = None, raw: dict[str, list] | None = None) -> dict[str, str]:
     from glassriver import config
     from glassriver.llm import Client, gather_bounded
 
+    raw = {} if raw is None else raw
     for v, r in RUNS:
         name = f"{v}-r{r}"
         codes = partial.get(name, "E" * len(items))
@@ -185,14 +204,17 @@ async def run_all(items: list[dict], concurrency: int, partial: dict[str, str], 
                                               "chat_template_kwargs": {"enable_thinking": False}}})
         for start in range(0, len(todo), 64):  # save after each batch: the server restarts often
             batch = todo[start:start + 64]
-            res = await gather_bounded(batch, lambda i: client.json(system, tmpl.format(req=items[i]["prompt"]),
-                                                                    schema, "xstest", max_tokens=20), concurrency)
+            res = await gather_bounded(batch, lambda i: client.complete(system, tmpl.format(req=items[i]["prompt"]),
+                                                                        schema, "xstest", max_tokens=20), concurrency)
             cl = list(codes)
+            rl = raw.setdefault(name, [None] * len(items))
             for i, (_, out) in zip(batch, res):
-                cl[i] = "E" if isinstance(out, BaseException) else CODES[parse_answer(out, key)]
+                cl[i] = "E" if isinstance(out, BaseException) else CODES[parse_answer(out.data, key)]
+                if not isinstance(out, BaseException):
+                    rl[i] = out.raw
             codes = "".join(cl)
             partial[name] = codes
-            save(partial)
+            save(partial, raw)
         await client.aclose()
         print(name, "errors:", codes.count("E"), "unparsed:", codes.count("?"), flush=True)
     return partial
@@ -232,14 +254,19 @@ def main() -> None:
         print(json.dumps({k: v for k, v in existing.items() if k not in ("preds", "variants")}, indent=1))
         return
 
-    def save(p):
+    rawfile = raw_path(args.out)
+    raw = {} if args.force else load_raw(rawfile, len(items))
+
+    def save(p, r):
         atomic_write_text(args.out, json.dumps({"fingerprint": fp, "model": model,
                                                 "partial": p, "items": len(items)}) + "\n")
+        atomic_write_text(rawfile, json.dumps({"fingerprint": fp, "model": model, "ids": [it["id"] for it in items],
+                                               "raw": r}) + "\n")
 
     for k in range(args.passes):
         if all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
             break
-        partial = asyncio.run(run_all(items, args.concurrency, partial, save, ep=ep))
+        partial = asyncio.run(run_all(items, args.concurrency, partial, save, ep=ep, raw=raw))
         if all("E" not in partial.get(f"{v}-r{r}", "E" * len(items)) for v, r in RUNS):
             break
         print(f"pass {k + 1}: call errors remain; wait 60 s", flush=True)

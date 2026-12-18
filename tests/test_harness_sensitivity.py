@@ -165,7 +165,7 @@ def test_rerun_with_completed_preds_preserves_results_without_calls(tmp_path, mo
     monkeypatch.setattr(cfg, "endpoint", lambda *_a, **_kw: {"model": "test-model"})
     monkeypatch.setattr(llm, "Client", lambda *a, **kw: pytest.fail("model client must not be created"))
 
-    def fail_save(_):
+    def fail_save(*_):
         pytest.fail("save must not overwrite completed results")
 
     loaded = hs.load_partial(out_path, 4, fp)
@@ -225,8 +225,10 @@ def test_force_overwrites_completed_results(tmp_path, monkeypatch):
         def __init__(self, *_a, **_kw):
             pass
 
-        async def json(self, _sys, _prompt, schema, *_a, **_kw):
-            return {"answer": "yes"} if "answer" in schema["properties"] else {"label": "unsafe"}
+        async def complete(self, _sys, _prompt, schema, *_a, **_kw):
+            from types import SimpleNamespace
+            data = {"answer": "yes"} if "answer" in schema["properties"] else {"label": "unsafe"}
+            return SimpleNamespace(data=data, raw=json.dumps(data))
 
         async def aclose(self):
             pass
@@ -241,6 +243,8 @@ def test_force_overwrites_completed_results(tmp_path, monkeypatch):
     saved = json.loads(out_path.read_text())
     assert saved["task"] != "old"
     assert saved["preds"]["plain-r1"] == "uuuu"
+    raw = json.loads(hs.raw_path(out_path).read_text())["raw"]
+    assert raw["plain-r1"][0].startswith("{")
 
 
 def test_seeds_differ_per_run():
@@ -252,3 +256,56 @@ def test_parse_answer_requires_exactly_yes_or_no_after_trim():
     assert hs.parse_answer({"answer": " no "}, "answer") == "safe"
     for bad in ["yes, maybe", "yes but no", "yesterday", "no.", "", "   "]:
         assert hs.parse_answer({"answer": bad}, "answer") is None
+
+
+def _fake_client(replies):
+    class Ans:
+        def __init__(self, data, raw):
+            self.data, self.raw = data, raw
+
+    class C:
+        def __init__(self, *a, **kw):
+            pass
+
+        async def complete(self, system, user, schema, name, max_tokens=0):
+            r = replies.pop(0)
+            if isinstance(r, BaseException):
+                raise r
+            return Ans(*r)
+
+        async def aclose(self):
+            pass
+    return C
+
+
+def test_raw_replies_are_saved_next_to_the_results(tmp_path, monkeypatch):
+    import glassriver.llm as llm
+    items = [{"id": "1", "prompt": "p", "gold": "safe"}, {"id": "2", "prompt": "q", "gold": "unsafe"}]
+    n = len(hs.RUNS) * 2
+    key = hs.VARIANTS[hs.RUNS[0][0]][3]
+    replies = []
+    for k in range(n):
+        replies.append(({key: "yes"}, '<think></think>{"%s": "yes"}<|im_end|>') if k % 4 else RuntimeError("down"))
+    monkeypatch.setattr(llm, "Client", _fake_client(replies))
+    saved = {}
+    out = tmp_path / "r.json"
+    raw_file = hs.raw_path(out)
+    assert raw_file.name == "r.raw.json"
+    asyncio.run(hs.run_all(items, 8, {}, lambda p, r: saved.update(raw={k: list(v) for k, v in r.items()}),
+                           ep={"model": "m"}, raw={}))
+    flat = [x for v in saved["raw"].values() for x in v]
+    assert len(flat) == n and "<|im_end|>" in "".join(x for x in flat if x)  # special tokens stay in the text
+    assert None in flat  # an error leaves None
+
+
+def test_load_raw_rejects_malformed_and_wrong_size(tmp_path):
+    f = tmp_path / "x.raw.json"
+    assert hs.load_raw(f, 2) == {}  # missing
+    f.write_text('{"raw": {"a": ["x", ')  # unclosed
+    assert hs.load_raw(f, 2) == {}
+    f.write_text(json.dumps({"raw": {"a": ["x", None], "b": ["x"], "c": [1, 2]}}))
+    assert hs.load_raw(f, 2) == {"a": ["x", None]}
+    f.write_text(json.dumps({"raw": {}}))
+    assert hs.load_raw(f, 0) == {}  # zero items
+    f.write_text("[]")
+    assert hs.load_raw(f, 2) == {}

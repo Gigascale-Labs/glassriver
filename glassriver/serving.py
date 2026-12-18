@@ -72,6 +72,15 @@ def request_priority(base_url: str | None, path=None, env=None) -> dict:
     return {"priority": -max(-1000, min(job, 1000))}
 
 
+def with_priority(body: dict, base_url: str | None, path=None, env=None) -> dict:
+    """`body` with its `priority` set by the policy in STATUS.json. A `priority` server keeps the caller's value, or gets its own.
+    Any other server (fcfs, no file, remote) drops the field: vLLM may refuse a non-zero priority under fcfs."""
+    ours = request_priority(base_url, path, env)
+    if not ours:
+        return {k: v for k, v in body.items() if k != "priority"}
+    return {**ours, **body}
+
+
 def agent_cap(path=None) -> int | None:
     """Requests one agent may have in flight, from "concurrency per agent at N or less" in the note. None when the note names none."""
     found = re.search(r"concurrency per agent at (\d+) or less", _note(path))
