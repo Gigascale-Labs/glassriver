@@ -77,6 +77,50 @@ def test_parse_run_skips_unclosed_json_line(tmp_path):
     assert set(P.parse_run(path)) == {"a"}
 
 
+def test_run_resume_skips_truncated_jsonl_line(tmp_path, monkeypatch):
+    import asyncio
+    from glassriver import config, llm, serving
+
+    items = tmp_path / "items.json"
+    items.write_text(json.dumps({"items": {"evals/done": {"name": "done"}, "evals/err": {"name": "err"}, "evals/cut": {"name": "cut"}}}))
+    out = tmp_path / "run.jsonl"
+    out.write_text(
+        json.dumps({"id": "evals/done", **GOOD, "evidence_notes": "ok"}) + "\n"
+        + json.dumps({"id": "evals/err", "error": "timeout"}) + "\n"
+        + '{"id": "evals/cut", "exists": tr\n'
+    )
+    called = []
+
+    class FakeClient:
+        def __init__(self, ep, timeout=900.0):
+            pass
+
+        async def complete(self, system, text, schema, name, max_tokens=900):
+            called.append(text)
+            return llm.Answer(data={**GOOD, "evidence_notes": "ok"}, seconds=0.1, completion_tokens=10)
+
+        async def aclose(self):
+            pass
+
+    monkeypatch.setattr(config, "load", lambda: {"endpoints": {"local": {"base_url": "http://localhost/v1"}}, "stage_endpoint": {"gate": "local"}})
+    monkeypatch.setattr(config, "endpoint", lambda cfg, stage, name=None: {"base_url": "http://localhost/v1", "model": "m"})
+    monkeypatch.setattr(serving, "agent_cap", lambda: 8)
+    monkeypatch.setattr(serving, "request_priority", lambda url: {})
+    monkeypatch.setattr(llm, "Client", FakeClient)
+
+    args = type("A", (), {
+        "items": str(items), "evidence": None, "prompt": "promote_v3.md", "out": str(out),
+        "endpoint": "local_qwen36", "concurrency": 8, "max_tokens": 900,
+        "no_evidence": True, "limit": None, "fresh": False,
+    })
+    asyncio.run(P.run(args))
+    assert len(called) == 2
+    parsed = P.parse_run(out)
+    assert set(parsed) == {"evals/done", "evals/err", "evals/cut"}
+    assert "error" not in parsed["evals/err"]
+    assert "error" not in parsed["evals/cut"]
+
+
 def test_wilson_interval_of_zero_count():
     lo, hi = P.wilson(0, 0)
     assert (lo, hi) == (0.0, 1.0)

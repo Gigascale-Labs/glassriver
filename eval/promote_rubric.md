@@ -50,7 +50,7 @@ Tuning set: `eval/candidate_gold.jsonl` (n=180, 130 promote, one Opus-low labell
 | Prompt | Set | n | Precision | Recall | Accuracy |
 |---|---|---|---|---|---|
 | promote_v1 | tuning | 180 | 78/88 = 0.886 (0.803 to 0.937) | 78/130 = 0.600 (0.514 to 0.680) | 0.656 |
-| promote_v2 | tuning | 179 | 113/131 = 0.863 (0.793 to 0.911) | 113/130 = 0.869 (0.801 to 0.917) | 0.804 |
+| promote_v2 | tuning | 180 | 113/132 = 0.856 (0.786 to 0.906) | 113/130 = 0.869 (0.801 to 0.917) | 0.800 |
 | promote_v3 | tuning | 180 | 119/139 = 0.856 (0.788 to 0.905) | 119/130 = 0.915 (0.855 to 0.952) | 0.828 |
 | promote_v3 | held-out | 90 | 54/66 = 0.818 (0.709 to 0.893) | 54/61 = 0.885 (0.782 to 0.943) | 0.789 |
 

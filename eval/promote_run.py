@@ -132,7 +132,7 @@ async def run(a):
     done = set()
     out = Path(a.out)
     if out.exists() and not a.fresh:
-        done = {r["id"] for r in map(json.loads, filter(str.strip, out.read_text().splitlines())) if "error" not in r}
+        done = {r["id"] for r in parse_run(out).values() if "error" not in r}
     todo = [k for k in keys if k not in done]
     print(f"{len(todo)} to run ({len(done)} done), concurrency {limit}, priority {serving.request_priority(ep['base_url'])}", flush=True)
 
