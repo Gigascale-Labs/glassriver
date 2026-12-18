@@ -145,12 +145,13 @@ class Job:
 
 class Queue:
     def __init__(self, folder, jobs, status_file=None, sleep=time.sleep, check=healthy, load=server_load, reserve=0, min_limit=None,
-                 sched=None):
+                 sched=None, fixed=None):
         self.folder = Path(folder)
         for name in ("results", "items"):
             (self.folder / name).mkdir(parents=True, exist_ok=True)
         self.jobs, self.status_file, self.sleep, self.check = jobs, status_file, sleep, check
         self.sched = sched  # gpuq.sched.Sched or None (GA 110 stage 5): the slots the scheduler gives this queue, and its heartbeat.
+        self.fixed = fixed  # Requests in flight, fixed by the caller (--workers). None: the note and the other clients set the limit.
         self.reserve = reserve  # Slots this queue leaves free for other clients (the backlog keeps some for people).
         self.min_limit = max(0, (0 if reserve else 1) if min_limit is None else min_limit)
         self.lock = threading.Lock()
@@ -165,6 +166,8 @@ class Queue:
 
     def limit(self):
         """Requests the queue may have in flight now: the note in STATUS.json, the slots the other clients leave free."""
+        if self.fixed and not self.sched:  # With the scheduler (GPUQ_SCHED=1) its grant rules, as before.
+            return self.fixed  # The caller chose it. vLLM priority, not the queue, lets other clients go first.
         allowed = concurrency(self.status_file)
         with self.lock:
             stale = self.sampled is None or time.monotonic() - self.sampled >= SAMPLE_SECONDS
