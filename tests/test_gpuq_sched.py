@@ -250,3 +250,50 @@ def test_the_backlog_pass_registers_the_job_once_and_survives_an_empty_folder(tm
         backlog.run_once(qdir, tmp_path / "run", status_file=status_file(tmp_path), sched=c, load=lambda ep: 0)
     assert [p.name for p in folder.glob("jobs/*")] == ["gr-backlog.json"]
     assert (folder / "hb/gr-backlog.json").exists() and not (folder / "ends/gr-backlog.json").exists()
+
+
+def test_heartbeats_from_many_threads_never_leave_a_bad_file(folder):
+    """The status loop and the main thread both send a heartbeat. 8 writers x 300 writes, 4 readers, no bad read."""
+    c = client(folder)
+    path = folder / "hb/gr66-queue.json"
+    c.heartbeat(1.0)
+    stop, bad, reads = threading.Event(), [], [0]
+
+    def write():
+        for n in range(300):
+            c.heartbeat(1.0 + n)
+
+    def read():
+        while not stop.is_set():
+            try:
+                json.loads(path.read_text())  # a plain reader, with no retry
+            except (ValueError, OSError) as error:
+                bad.append(repr(error))
+            reads[0] += 1
+
+    readers = [threading.Thread(target=read) for _ in range(4)]
+    writers = [threading.Thread(target=write) for _ in range(8)]
+    for t in readers + writers:
+        t.start()
+    for t in writers:
+        t.join()
+    stop.set()
+    for t in readers:
+        t.join()
+    assert reads[0] > 100 and bad == []
+    assert not list(path.parent.glob("*.tmp*"))  # no temp file stays
+
+
+def test_a_reader_retries_once_on_a_cut_file(folder):
+    path = folder / "alloc.json"
+    path.write_text('{"at": 1, "alloc": {"a')
+    calls = []
+
+    def heal(seconds):
+        calls.append(seconds)
+        path.write_text('{"ok": 1}')
+
+    assert sched._read(path, sleep=heal) == {"ok": 1} and len(calls) == 1
+    path.write_text("{cut")
+    assert sched._read(path, sleep=lambda s: None) is None  # still bad after the retry
+    assert sched._read(folder / "missing.json") is None

@@ -266,7 +266,7 @@ class Queue:
             left = sum(v.get("eta_h", v.get("est_h")) or 0 for v in table.values() if v["state"] in ("pending", "running"))
             data = {"updated": now(), "started": self.started, "pid": os.getpid(), "state": self.state, "current_job": current,
                     "concurrency": limit, "est_hours_left": round(left, 1), "errors_this_run": self.error_count, "last_errors": self.errors, "jobs": table}
-            part = self.folder / "status.json.part"
+            part = self.folder / f"status.json.part{os.getpid()}-{threading.get_ident()}"  # One temp file per thread.
             part.write_text(json.dumps(data, indent=1))
             part.replace(self.folder / "status.json")
         if self.sched:

@@ -5,9 +5,11 @@ This client submits the job, sends a heartbeat, reads its slots and ends the job
   jobs/<id>.json  spec, written here on start      hb/<id>.json  {"at", "remaining_h"}, written here
   ends/<id>.json  {"at", "reason"}, written here, or by an operator (`gpusched.py end`)   alloc.json  read only
 It never starts or stops a server. It is off unless GPUQ_SCHED=1 (`from_env`)."""
+import itertools
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -18,19 +20,34 @@ MODES = ("yield", "pause", "never")
 CANCEL = "cancelled"  # An operator's end marker (`gpusched.py end` default reason). It keeps the job at 0 slots.
 
 
+_counter = itertools.count()
+
+
 def _write(path, data):
+    """Atomic write. The temp name is unique for each call (pid, thread, counter): threads of one process that write the
+    same file (the status loop and the main thread both send a heartbeat) never share a temp file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.tmp{os.getpid()}")
-    tmp.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
-    os.replace(tmp, path)
-
-
-def _read(path):
+    tmp = path.with_name(f"{path.name}.tmp{os.getpid()}-{threading.get_ident()}-{next(_counter)}")
     try:
-        data = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
-        return None
-    return data if isinstance(data, dict) else None
+        tmp.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _read(path, sleep=time.sleep):
+    """The JSON object in `path`, or None. One retry on a parse error (a writer that does not use rename)."""
+    for attempt in (0, 1):
+        try:
+            data = json.loads(Path(path).read_text())
+        except OSError:
+            return None
+        except ValueError:
+            if attempt:
+                return None
+            sleep(0.02)
+            continue
+        return data if isinstance(data, dict) else None
 
 
 class Sched:
