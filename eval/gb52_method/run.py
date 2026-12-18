@@ -106,12 +106,14 @@ def ckey(c: dict) -> str:
     return f"{c['arxiv_id']}|{c['ref']}"
 
 
-def endpoint(status: Path = STATUS, log: Path | None = None) -> dict:
+def endpoint(status: Path = STATUS, log: Path | None = None, priority: int | None = None) -> dict:
     s = json.loads(status.read_text())
     if s.get("status") != "running":
         raise SystemExit(f"GPU server is not running (status {s.get('status')!r})")
     return {"model": s["model"], "base_url": s["base_url"], "api_key": "EMPTY", "usd_per_m": [0, 0],
-            "max_model_len": s.get("max_model_len"), "call_log": log}
+            "max_model_len": s.get("max_model_len"), "call_log": log,
+            # llm.py keeps a priority only when the server schedules by priority (serving.with_priority).
+            "extra_body": {} if priority is None else {"priority": priority}}
 
 
 def server_up(base_url: str) -> bool:
@@ -248,7 +250,7 @@ def rolecheck_message(c: dict, rows: list[dict]) -> str:
 async def run_calls(ep: dict, items: list, fn) -> list:
     client = Client(ep, timeout=READ_TIMEOUT_S)
     try:
-        return await gather_bounded(items, lambda it: fn(client, it), MAX_INFLIGHT)
+        return await gather_bounded(items, lambda it: fn(client, it), ep.get("inflight", MAX_INFLIGHT))
     finally:
         await client.aclose()
 
@@ -294,13 +296,16 @@ def main(argv=None) -> int:
     ap.add_argument("--rolecheck", action="store_true", help="role check on the rows the judge passes")
     ap.add_argument("--retry-lost", action="store_true",
                     help="ask again for chunks whose reply hit max_tokens (now split into smaller parts)")
+    ap.add_argument("--concurrency", type=int, default=MAX_INFLIGHT, help="requests in flight for this run")
+    ap.add_argument("--priority", type=int, default=None, help="vLLM request priority (sent only to a priority server)")
     ap.add_argument("--limit", type=int, default=None, help="first N chunks only (smoke test)")
     a = ap.parse_args(argv)
 
     out = HERE / "runs" / a.name
     out.mkdir(parents=True, exist_ok=True)
     meta = {"name": a.name, "rules": a.rules, "colmap": a.colmap, "rolecheck": a.rolecheck, "judge": JUDGE}
-    ep = endpoint(log=out / "calls.jsonl")
+    ep = endpoint(log=out / "calls.jsonl", priority=a.priority)
+    ep["inflight"] = max(1, a.concurrency)
     meta["model"] = ep["model"]
     chunks = load_chunks()[: a.limit] if a.limit else load_chunks()
 

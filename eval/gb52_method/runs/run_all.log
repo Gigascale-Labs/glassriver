@@ -50,3 +50,7 @@ extract: 2 ok, 0 failed
 verify: 14 ok, 0 failed
 {"name": "colmap-r1", "rules": false, "colmap": true, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 1126, "filtered": 21, "judge_pass": 1002, "final_pass": 1002, "failed_items": 0, "finished": "2026-12-18T03:41:21Z"}
 == 03:49:19 retry done
+== 03:52:11 start rolecheck-r2 --rolecheck --concurrency 6 --priority 10
+== 03:52:11 start rolecheck-r3 --rolecheck --concurrency 6 --priority 10
+== 03:52:11 start colmap-r2 --colmap --concurrency 6 --priority 10
+== 03:52:11 start colmap-r3 --colmap --concurrency 6 --priority 10
