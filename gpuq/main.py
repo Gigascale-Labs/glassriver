@@ -5,6 +5,7 @@ It runs as the systemd user service in gpuq/gr66-queue.service (copy it to ~/.co
   resume: systemctl --user start gr66-queue
   status: DIR/status.json; pass verdicts: DIR/results/gb23-*.jsonl rows with "verdict": "in"
   scores: python -m gpuq.report --run-dir DIR
+  scheduler: GPUQ_SCHED=1 makes the queue the gpusched job gr66-queue (GA 110 stage 5; tools/gpu/SCHEDULER.md section 3). Default off.
 The environments job needs DIR/env-ledgers first (leads/catalog_collect.py, see leads/docs/discovery-environments.md)."""
 import argparse
 import os
@@ -76,13 +77,23 @@ def main():
     from gpuq.runner import Queue
     folder = args.run_dir.resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    queue = Queue(folder, jobs(folder))
+    from gpuq import runner, sched
+    # GA 110 stage 5: with GPUQ_SCHED=1 the queue is the gpusched job `gr66-queue` (priority GPU_PRIORITY, default -20).
+    sch = sched.from_env("gr66-queue", -20, runner.concurrency(), est_h=24.0)
+    queue = Queue(folder, jobs(folder), sched=sch)
     if args.list:
         queue.refresh()
         queue.state = "listed"
         queue.write_status()
         return
-    queue.main()
+    try:
+        queue.main()
+    except BaseException as error:  # noqa: BLE001 - tell the scheduler why the job ended, then re-raise
+        if sch:
+            sch.finish(f"stopped: {type(error).__name__}")
+        raise
+    if sch:
+        sch.finish("done")
 
 
 if __name__ == "__main__":
