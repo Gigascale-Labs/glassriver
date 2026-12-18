@@ -1,6 +1,6 @@
 """GR 20: stratified precision of the pass rows, from a per-chunk labelled sample.
 
-  uv run python gr20_strat_score.py JUDGED.jsonl [--labels bench/labels_opus_v2.jsonl] [--label-name NAME]
+  uv run python gr20_strat_score.py JUDGED.jsonl [--labels bench/labels_opus_v2.jsonl]
 
 Rows of one chunk are alike, and one large table can hold hundreds of pass rows. So the estimate is
 stratified by chunk: precision = sum over chunks (pass rows in chunk x labelled OK share of the chunk) / all pass rows,
@@ -16,7 +16,6 @@ from bench_score import load_labels, rowkey
 ap = argparse.ArgumentParser()
 ap.add_argument("run")
 ap.add_argument("--labels", default="bench/labels_opus_v2.jsonl")
-ap.add_argument("--strict", action="store_true", default=True)
 a = ap.parse_args()
 labels = load_labels(a.labels)
 npass, lab = Counter(), defaultdict(list)
