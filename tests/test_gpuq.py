@@ -416,3 +416,15 @@ def test_the_report_extract_finds_catalog_gate_without_leads_on_the_path(tmp_pat
             "except Exception:\n    pass  # Other failures (no GLASSBAY_DIR) are not the import defect.\n")
     done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=tmp_path)
     assert done.returncode == 0, done.stderr
+
+
+def test_queue_limit_uses_the_supplied_status_file_not_the_default(tmp_path, monkeypatch):
+    # GA 119 review r4: the supplied path must reach worker_pool(); a missing default must not cap at 16.
+    monkeypatch.setattr(runner, "STATUS_FILE", tmp_path / "missing-default.json")
+    monkeypatch.setattr(runner.serving, "STATUS_FILE", tmp_path / "missing-default.json")
+    note = "Total concurrency 24. GR66 queue may use 24."
+    path = status_file(tmp_path, note)
+    assert runner.concurrency(path) == 24
+    assert runner.worker_pool(path) == 24
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=path, sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
+    assert queue.limit() == 24
