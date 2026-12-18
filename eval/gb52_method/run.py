@@ -27,8 +27,8 @@ import httpx
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from glassriver import extract, provenance, verify  # noqa: E402
-from glassriver.llm import Client, fill, gather_bounded, prompt, scope_with_interp  # noqa: E402
+from glassriver import extract, provenance, verify
+from glassriver.llm import Client, fill, gather_bounded, prompt, scope_with_interp
 
 HERE = Path(__file__).resolve().parent
 SAMPLE = ROOT / "eval" / "gb52_gate" / "samples" / "rows_to_label.jsonl"
@@ -40,6 +40,7 @@ MAX_INFLIGHT = 8  # STATUS.json note and the GB 52 brief: at most 8 requests per
 # A table reply of 40 rows is about 8000 tokens. Under shared load the default 300 s read timeout cut 34 of 78
 # calls in the first control attempt (2026-12-17), and each retry asked again from the start.
 READ_TIMEOUT_S = 1200.0
+MIN_CELLS = 5  # smallest table part asked again after a reply hits max_tokens
 
 _STR, _NSTR = {"type": "string"}, {"type": ["string", "null"]}
 _NBOOL = {"type": ["boolean", "null"]}
@@ -183,13 +184,27 @@ async def extract_chunk(client: Client, systems: dict, c: dict, use_colmap: bool
     cmap = None
     if use_colmap and c["kind"] == "table":
         cmap = await client.json(local_text("colmap.md"), colmap_message(c), COLMAP_SCHEMA, "colmap", max_tokens=3000)
-    rows: list[dict] = []
-    for part in extract.split_table(c):
+
+    async def one(part: dict) -> list[dict]:
         user = extract.user_message(paper, part)
         if cmap is not None:
             user = f"<column_map>\n{json.dumps(cmap, ensure_ascii=False)}\n</column_map>\n" + user
-        out = await client.json(system, user, extract.SCHEMA, "rows", max_tokens=12000)
-        rows += out["rows"]
+        try:
+            return (await client.json(system, user, extract.SCHEMA, "rows", max_tokens=12000))["rows"]
+        except RuntimeError as e:
+            if "hit max_tokens" not in str(e):
+                raise
+            # A cell can hold two numbers ("0.803/0.925"), so 40 cells can need 80 rows: more than the
+            # 16k context leaves for the reply. Ask again in parts of half the cells.
+            half = sum(extract._line_cells(ln) for ln in part["text"].split("\n") if ln.startswith("- ")) // 2
+            sub = extract.split_table(part, half) if part["kind"] == "table" and half >= MIN_CELLS else [part]
+            if len(sub) < 2:
+                raise
+            return [r for p in sub for r in await one(p)]
+
+    rows: list[dict] = []
+    for part in extract.split_table(c):
+        rows += await one(part)
     return {"rows": rows, "colmap": cmap}
 
 
@@ -277,6 +292,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rules", action="store_true", help="append prompts/roles.md to extract.md")
     ap.add_argument("--colmap", action="store_true", help="column map call before each table extraction")
     ap.add_argument("--rolecheck", action="store_true", help="role check on the rows the judge passes")
+    ap.add_argument("--retry-lost", action="store_true",
+                    help="ask again for chunks whose reply hit max_tokens (now split into smaller parts)")
     ap.add_argument("--limit", type=int, default=None, help="first N chunks only (smoke test)")
     a = ap.parse_args(argv)
 
@@ -286,7 +303,6 @@ def main(argv=None) -> int:
     ep = endpoint(log=out / "calls.jsonl")
     meta["model"] = ep["model"]
     chunks = load_chunks()[: a.limit] if a.limit else load_chunks()
-    by_key = {ckey(c): c for c in chunks}
 
     extra = local_text("roles.md") if a.rules else ""
     extra += COLMAP_RULE if a.colmap else ""
@@ -296,7 +312,7 @@ def main(argv=None) -> int:
     # 1. extract
     ex_path = out / "extract.jsonl"
     done = read_cache(ex_path)
-    lost = read_lost(ex_path)
+    lost = set() if a.retry_lost else read_lost(ex_path)
     bad = len(lost) + stage("extract", ep, [c for c in chunks if ckey(c) not in done and ckey(c) not in lost],
                 lambda cl, c: extract_chunk(cl, systems, c, a.colmap), ex_path, ckey,
                 lambda c, o: {"raw": o["rows"], "colmap": o["colmap"]})
@@ -333,7 +349,6 @@ def main(argv=None) -> int:
             batches.append({"key": f"{ckey(c)}|{j}", "chunk": c, "rows": keep[j:j + SLICE], "notes": notes[j:j + SLICE]})
     vpath = out / "verify.jsonl"
     vdone = read_cache(vpath)
-    system_v = {False: fill(JUDGE, scope=prompt("scope.md")), True: fill(JUDGE, scope=scope_with_interp())}
 
     async def judge(cl, b):
         ex = {"kind": b["chunk"]["kind"], "ref": b["chunk"]["ref"], "text": b["chunk"]["text"]}
@@ -348,7 +363,8 @@ def main(argv=None) -> int:
     vdone = read_cache(vpath)
     for b in batches:
         if b["key"] in vdone:
-            for i, v in zip(vdone[b["key"]]["ids"], vdone[b["key"]]["verdicts"]):
+            # Map by the batch's rows now, not the stored ids: ids shift when an earlier chunk gains rows.
+            for i, v in zip((r["id"] for r in b["rows"]), vdone[b["key"]]["verdicts"]):
                 verdict[i] = {"verdict": v["verdict"], "criterion": v.get("criterion"), "reason": v.get("reason", "")[:300]}
 
     # 3. optional role check on passed rows
@@ -374,9 +390,11 @@ def main(argv=None) -> int:
 
         bad += stage("rolecheck", ep, [b for b in rbatches if b["key"] not in rdone], check, rpath,
                      lambda b: b["key"], lambda b, v: {"ids": [r["id"] for r in b["rows"]], "checks": v})
-        for d in read_cache(rpath).values():
-            for i, v in zip(d["ids"], d["checks"]):
-                role[i] = v or {"verdict": "reject", "reason": "no answer"}  # a skipped row is not kept
+        rdone = read_cache(rpath)
+        for b in rbatches:
+            if b["key"] in rdone:
+                for r, v in zip(b["rows"], rdone[b["key"]]["checks"]):
+                    role[r["id"]] = v or {"verdict": "reject", "reason": "no answer"}  # a skipped row is not kept
 
     # 4. rows.jsonl
     n_final = 0

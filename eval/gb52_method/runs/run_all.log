@@ -1,0 +1,52 @@
+== 13:08:39 start control-r1 
+extract: 50 ok, 1 failed
+extract: 0 ok, 1 failed
+== 14:05:10 stopped control-r1 by hand (max_tokens retry), resume
+== 14:05:10 start control-r1 
+verify: 83 ok, 0 failed
+{"name": "control-r1", "rules": false, "colmap": false, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 50, "rows": 877, "filtered": 1, "judge_pass": 731, "final_pass": 731, "failed_items": 1, "finished": "2026-12-17T14:16:14Z"}
+== 14:16:14 end control-r1 exit 0
+== 14:16:14 start roles-r1 --rules
+extract: 1 hit max_tokens, not retried
+extract: 50 ok, 0 failed
+verify: 70 ok, 0 failed
+{"name": "roles-r1", "rules": true, "colmap": false, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 50, "rows": 748, "filtered": 1, "judge_pass": 649, "final_pass": 649, "failed_items": 1, "finished": "2026-12-17T14:56:24Z"}
+== 14:56:24 end roles-r1 exit 0
+== 14:56:24 start colmap-r1 --colmap
+extract: 2 hit max_tokens, not retried
+extract: 49 ok, 0 failed
+verify: 86 ok, 0 failed
+{"name": "colmap-r1", "rules": false, "colmap": true, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 49, "rows": 928, "filtered": 21, "judge_pass": 837, "final_pass": 837, "failed_items": 2, "finished": "2026-12-17T15:45:22Z"}
+== 15:45:22 end colmap-r1 exit 0
+== 15:45:45 start rolecheck-r1 --rolecheck
+rolecheck: 70 ok, 0 failed
+{"name": "rolecheck-r1", "rules": false, "colmap": false, "rolecheck": true, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 50, "rows": 877, "filtered": 1, "judge_pass": 731, "final_pass": 648, "failed_items": 1, "finished": "2026-12-17T15:56:23Z"}
+== 15:56:23 end rolecheck-r1 exit 0
+== 02:17:27 retry-lost --name control-r1 --retry-lost
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 5 items in 4106 s = 4 items/hour; prefix cache hit rate 25.3% (3743520 of 14822917 prompt tokens)
+extract: 1 ok, 0 failed
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 10 items in 121 s = 297 items/hour; prefix cache hit rate 53.8% (220704 of 410300 prompt tokens)
+verify: 10 ok, 0 failed
+{"name": "control-r1", "rules": false, "colmap": false, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 1039, "filtered": 1, "judge_pass": 830, "final_pass": 830, "failed_items": 0, "finished": "2026-12-18T03:27:54Z"}
+== 03:27:55 end control-r1 exit 0
+== 03:27:55 retry-lost --name rolecheck-r1 --rolecheck
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 10 items in 115 s = 312 items/hour; prefix cache hit rate 48.9% (119328 of 243895 prompt tokens)
+verify: 10 ok, 0 failed
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 7 items in 112 s = 226 items/hour; prefix cache hit rate 50.0% (120384 of 240969 prompt tokens)
+rolecheck: 7 ok, 0 failed
+{"name": "rolecheck-r1", "rules": false, "colmap": false, "rolecheck": true, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 1039, "filtered": 1, "judge_pass": 830, "final_pass": 711, "failed_items": 0, "finished": "2026-12-18T03:31:42Z"}
+== 03:31:42 end rolecheck-r1 exit 0
+== 03:31:42 retry-lost --name roles-r1 --rules --retry-lost
+== 03:49:19 stopped duplicate roles-r1 retry (raced a parallel run); rebuild from cache
+{"name": "roles-r1", "rules": true, "colmap": false, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 874, "filtered": 1, "judge_pass": 775, "final_pass": 775, "failed_items": 0, "finished": "2026-12-18T03:49:19Z"}
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 4 items in 2276 s = 6 items/hour; prefix cache hit rate 27.7% (2097216 of 7575093 prompt tokens)
+extract: 1 ok, 0 failed
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 9 items in 81 s = 398 items/hour; prefix cache hit rate 53.5% (149952 of 280428 prompt tokens)
+verify: 9 ok, 0 failed
+{"name": "roles-r1", "rules": true, "colmap": false, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 874, "filtered": 1, "judge_pass": 775, "final_pass": 775, "failed_items": 0, "finished": "2026-12-18T03:33:31Z"}
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 9 items in 2691 s = 12 items/hour; prefix cache hit rate 31.1% (2701248 of 8694189 prompt tokens)
+extract: 2 ok, 0 failed
+[serve-stats] llm nvidia/Qwen3.6-35B-A3B-NVFP4: 14 items in 136 s = 371 items/hour; prefix cache hit rate 56.2% (195360 of 347629 prompt tokens)
+verify: 14 ok, 0 failed
+{"name": "colmap-r1", "rules": false, "colmap": true, "rolecheck": false, "judge": "judge_v4.md", "model": "nvidia/Qwen3.6-35B-A3B-NVFP4", "chunks": 51, "chunks_extracted": 51, "rows": 1126, "filtered": 21, "judge_pass": 1002, "final_pass": 1002, "failed_items": 0, "finished": "2026-12-18T03:41:21Z"}
+== 03:49:19 retry done
