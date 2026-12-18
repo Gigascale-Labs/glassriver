@@ -58,11 +58,21 @@ def rows(tmp_path, name="echo"):
     ("Keep concurrency per agent at 8 or less.", 8),
     ("Keep concurrency per agent at 8 or less; the GR 66 queue may use 16.", 16),
     ("Keep concurrency per agent at 4 or less.", 4),
-    ("No limit here.", 8),
+    ("No limit here.", 16),  # GA 119: no cap and no slot count: the default
+    ("Total concurrency 30. No per-agent cap.", 30),  # GA 119: no cap: the server slots
+    ("Total concurrency 30. Keep concurrency per agent at 8 or less.", 8),  # a cap that the orchestrator writes still holds
+    ("Total concurrency 4. Keep concurrency per agent at 8 or less.", 4),  # slot count caps a larger note limit
     ("the GR 66 queue may use 99", 16),
 ])
 def test_concurrency_follows_the_note(tmp_path, note, expected):
     assert runner.concurrency(status_file(tmp_path, note)) == expected
+
+
+def test_concurrency_reads_the_slot_field_when_the_note_names_none(tmp_path):
+    assert runner.concurrency(status_file(tmp_path, "No limit here.", max_num_seqs=24)) == 24
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs=0)) is None
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs="many")) is None
+    assert runner.server_slots(status_file(tmp_path, "x", max_num_seqs=True)) is None
 
 
 @pytest.mark.parametrize("note,expected", [
@@ -71,7 +81,7 @@ def test_concurrency_follows_the_note(tmp_path, note, expected):
     ("Total concurrency 48.", 48),
     ("Total concurrency 64.", 48),
     ("Total concurrency 4.", 8),
-    ("Total concurrency 0.", 8),
+    ("Total concurrency 0.", 16),  # zero slots is no count: WORKERS
     ("No slot count here.", 16),
     ("", 16),
 ])
@@ -171,6 +181,7 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
         return {"choices": [{"message": {"content": "thinking"}, "finish_reason": "length"}], "usage": {"completion_tokens": 1000}}
 
     monkeypatch.setattr(openrouter, "post", post)
+    monkeypatch.setattr(catalog_gate, "SERVER_THINK_BUDGET", False)  # This test counts the two calls of the client-side bound.
     monkeypatch.setenv("LLM_TIMEOUT", "900")
     monkeypatch.setenv("GATE_LOCAL_MODELS", "")
     job = gate.GateJob("gb23-test", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw")
@@ -179,6 +190,12 @@ def test_the_gate_record_separates_a_bounded_thinking_cut_from_a_cut_answer(tmp_
     assert (row["calls"], row["think_cut"], row["cut"], row["output_tokens"]) == (2, 1, 0, 1050)
     assert row["think_tokens"] == catalog_gate.THINK_TOKENS[MODEL]
     assert row["code"] and len(bodies) == 2
+    assert row["think_cap"] == "client"
+    # No thinking cap (the no-thinking variant of the job): the row says "none", not "client".
+    bodies.clear()
+    plain = gate.GateJob("gb23-plain", list, pages.Pages(tmp_path / "p", fetch=lambda url: "a page", gaps={}), tmp_path, tmp_path / "raw2", thinking=False)
+    row = plain.run({"id": "evals|k", "catalog": "evals", "lead": lead}, {"model": MODEL, "base_url": "http://127.0.0.1:1/v1"})
+    assert row["think_cap"] == "none"
 
 
 def test_the_listed_passes_hold_each_lead_once(tmp_path, monkeypatch):
@@ -399,3 +416,15 @@ def test_the_report_extract_finds_catalog_gate_without_leads_on_the_path(tmp_pat
             "except Exception:\n    pass  # Other failures (no GLASSBAY_DIR) are not the import defect.\n")
     done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, cwd=tmp_path)
     assert done.returncode == 0, done.stderr
+
+
+def test_queue_limit_uses_the_supplied_status_file_not_the_default(tmp_path, monkeypatch):
+    # GA 119 review r4: the supplied path must reach worker_pool(); a missing default must not cap at 16.
+    monkeypatch.setattr(runner, "STATUS_FILE", tmp_path / "missing-default.json")
+    monkeypatch.setattr(runner.serving, "STATUS_FILE", tmp_path / "missing-default.json")
+    note = "Total concurrency 24. GR66 queue may use 24."
+    path = status_file(tmp_path, note)
+    assert runner.concurrency(path) == 24
+    assert runner.worker_pool(path) == 24
+    queue = runner.Queue(tmp_path / "run", [Echo()], status_file=path, sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 0.0)
+    assert queue.limit() == 24

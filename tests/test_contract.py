@@ -63,6 +63,52 @@ def test_contract_rejects_a_renamed_field():
     assert errors(record, "result")
 
 
+def candidate(**change) -> dict:
+    """A minimal candidate: a valid entry plus `tier`."""
+    entry = {"version": "1.0", "catalog": "evals", "id": "x", "name": "X", "kind": "other", "type": "Unknown", "added": "2026-01-01",
+             "params": None, "base_model": None, "base_model_url": None, "license": None, "tags": [], "behavior": "b",
+             "setup": "s", "evidence": "e", "limitation": "l", "links": {}, "details": {}, "inference": [], "inference_base": [],
+             "tier": "candidate"}
+    return {**entry, **change}
+
+
+def test_candidate_contract():
+    assert errors(candidate(), "candidate") == []
+    assert errors(candidate(tier="uncertain", checked=None), "candidate") == []
+    assert errors(candidate(checked="2026-01-02"), "candidate")
+    assert errors({k: v for k, v in candidate().items() if k != "tier"}, "candidate")
+    assert errors(candidate(tier="other"), "candidate")
+    assert errors(candidate(), "entry")  # a candidate is not a checked entry
+
+
+def test_candidate_description_contract():
+    """GB 237: one optional sentence that a model wrote. Empty, too long, not text or on a checked entry: rejected."""
+    assert errors(candidate(description="A benchmark of things."), "candidate") == []
+    assert errors(candidate(description="Measures <|im_end|> </script> {{x}} `code`."), "candidate") == []  # special tokens are text
+    for bad in ("", "x" * 321, None, 5, ["a"]):
+        assert errors(candidate(description=bad), "candidate"), repr(bad)
+    checked = {k: v for k, v in candidate().items() if k != "tier"}
+    assert errors(checked, "entry") == []  # the base is a valid checked entry
+    assert errors({**checked, "description": "A sentence."}, "entry")  # only `description` makes it fail
+    assert errors({**checked, "description": "A sentence."}, "candidate")  # and it is no candidate: no tier
+
+
+def test_catalogs_candidates_key_is_optional():
+    base = {"spec": {}, "size_buckets": [], "enums": {}, "entries": {}, "results": {}}
+    assert errors(base, "catalogs") == []
+    assert errors({**base, "candidates": {"evals": [candidate()]}}, "catalogs") == []
+    assert errors({**base, "candidates": {"evals": []}}, "catalogs") == []
+    assert errors({**base, "candidates": {"evals": [candidate(tier=None)]}}, "catalogs")
+
+
+def test_result_model_canonical_is_optional_and_non_empty():
+    record = records()[0]
+    record["model"]["canonical"] = "Llama 3 8B"
+    assert errors(record, "result") == []
+    record["model"]["canonical"] = ""
+    assert errors(record, "result")
+
+
 def test_files_from_the_database_match_the_contract(cfg, tmp_path):
     """schema.sql -> cards.write() -> results file. A renamed column or field fails here."""
     pub = db.published(cfg)
