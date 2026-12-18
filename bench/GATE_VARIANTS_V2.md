@@ -11,7 +11,7 @@ Command: `GLASSBAY_DIR=<glassbay checkout> python3 bench/gate_variants_v2.py run
 
 Observed: no variant differs from prod. Mean accuracy differs by at most 0.005, and the run range inside one arm is 0.007 to 0.027. Output tokens per lead are 1237, 1234 and 1247. Speed: 730 to 896 items per hour at concurrency 24 (one run per arm and run, shared server, not a timing test).
 Observed: the 25 published leads that the labels call out (17 name a copy) get a false "in" in 5, 4, 5 runs (prod), 5, 5, 4 (dupcheck) and 4, 4, 3 (dupcheck-field) of 25. The local model already rejects about 80% of them, so the copy rule has little to fix.
-Observed (prod, majority of 3 runs): 17 leads are false in (evals 8, interp 4, others 5; 6 of 17 are published or gated-out leads) and 8 are missed in (evals 5).
+Observed (prod, majority of 3 runs): 17 leads are false in (evals 8, interp 4, others 5; 9 of 17 are published or gated-out leads) and 8 are missed in (evals 5).
 Inferred: the remaining error is about scope (useful, credible) and label noise, not copies. Per-lead label noise is not measured: the labeller repeat check on 100 leads agreed on 91.
 Not checked: variants that change the other questions, a second-pass judge, thinking caps other than 1000, label accuracy against a human. The GR 61 speed PR (141) is not merged; the run uses `main` as it is.
 
