@@ -250,3 +250,13 @@ def test_v2_empty_zero_malformed_and_special_tokens():
     out = cp.internal(rows)  # rows 2 and 3 lack table_id and the v2 fields: no crash
     assert out["counts"] == {"unit_error": 1}
     assert cp.macro_papers([{"arxiv_id": "a", "metric": "macro (unclosed", "setting": None}]) == {"a"}
+
+
+def test_cluster_ci_empty_zero_and_special_tokens():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench" / "metareview_cross"))
+    import cluster_ci as cc
+    assert cc.cluster_ci([]) == ({}, {})
+    out, per = cc.cluster_ci([("a", "<|im_end|> x"), ("b", "x")], draws=200)
+    assert per == {"a": 1, "b": 1} and out["x"][0] == 0.5 and out["<|im_end|> x"][1] == 0.0
+    out, _ = cc.cluster_ci([("a", "y")] * 3, draws=100)  # one cluster, zero spread
+    assert out["y"] == (1.0, 1.0, 1.0)

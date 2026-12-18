@@ -149,11 +149,16 @@ New sample from the 89 remaining discrepancy flags (unit_error excluded): `rando
 sorted(random.sample(range(89), 20))`, `bound, key_collision, f1_harmonic` flags in file order. One labeller, paper
 HTML by HTTP GET. Labels and excerpts: `labels_v2.csv`.
 
-| Label | n=20 | Share (Wilson 95%) |
-|---|---|---|
-| Real discrepancy (1: Agreement -50.8, which the authors footnote as abnormal) | 1 | 0.05 (0.01 to 0.24) |
-| Setting or subset mismatch | 17 | 0.85 (0.64 to 0.95) |
-| Extraction error | 2 | 0.10 (0.03 to 0.30) |
+| Label | n=20 | Share | Cluster 95% (primary) | Wilson 95% (secondary, ignores clustering) |
+|---|---|---|---|---|
+| Real discrepancy (1: Agreement -50.8, which the authors footnote as abnormal) | 1 | 0.05 | 0.00 to 0.20 | 0.01 to 0.24 |
+| Setting or subset mismatch | 17 | 0.85 | 0.56 to 1.00 | 0.64 to 0.95 |
+| Extraction error | 2 | 0.10 | 0.00 to 0.36 | 0.03 to 0.30 |
+
+Clustering: 20 flags from 9 papers. Flags per paper: 2605.05277 6, 2406.18510 3, 2308.01263 2, 2308.13387 2,
+2312.06674 2, 2608.21278 2, 2406.14598 1, 2501.09004 1, 2501.18492 1. Cluster interval: bootstrap over papers
+(resample 9 papers with replacement, share = labelled flags / flags drawn), 10,000 draws, seed 54, percentile
+interval (`cluster_ci.py`). The Wilson interval treats the 20 flags as independent and is too narrow.
 
 If the author-acknowledged row does not count as real: 0 of 20 (0.00 to 0.16). Flags 52 also holds an extraction
 error (`rta` read as response time accuracy).
