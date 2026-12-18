@@ -1,0 +1,36 @@
+# Glassrail runner: interface and Docker-free tier (GR 49)
+
+Glassrail runs official evals and writes one run record per eval. This folder holds tier 0: Inspect tasks with no sandbox, on the local GPU endpoint. Isolation tiers that need a VM (option B, after the demo) are out of scope.
+
+## Interface
+
+`python bench/glassrail/run.py --eval <inspect task id> --endpoint local --limit N --runs R --out <dir>`
+
+| Step | Behaviour |
+|---|---|
+| Preflight | Loads the task. Refuses if the task or any of the first 50 samples names a sandbox. |
+| Endpoint | Reads `base_url` and model from `gpu/STATUS.json`. Refuses if status is not `running`. |
+| Run | `inspect eval` as a subprocess, `--max-connections 4` (cap 8 per agent), R times. |
+| Record | `<out>/<task>.json`, schema `glassrail-run/1`. |
+
+Record fields: `eval`, `model`, `base_url`, `limit`, `status` (`ok`, `failed`, `sample_errors`, `no_runs`), `usd`, `runs[]` (task_version, n_scored, n_error, n_correct, accuracy, wilson95, model_usage, per-sample scores), `run_agreement` (samples scored in all runs, samples with the same score in all runs).
+
+The record has no bit-rot fields yet. `status` and `n_error` are the start of them: a dead dataset or broken scorer shows as `failed` or `sample_errors`.
+
+## Tiers
+
+| Tier | Content | Needs | State |
+|---|---|---|---|
+| 0 | Inspect task, no sandbox, local model | venv | This folder. |
+| 1 | Sandboxed Inspect task (HumanEval, Harbor) | rootful Docker today, hardened by `bench/inspect_pilot/compose.yaml` | Pilot only (PR 73, 98). |
+| 2 | Untrusted code or cyber tasks | rootless Docker, gVisor, Firecracker or Proxmox | Blocked on the agent VM (GA 44). |
+
+## Pilot result
+
+`inspect_evals/wmdp_bio`, first 20 samples, 2 runs, local Qwen3.6-35B-A3B-NVFP4, `--max-tokens 1024`, USD 0. Run 1: 12/20 (0.60, Wilson 0.387 to 0.781). Run 2: 11/20 (0.55, 0.342 to 0.742). 15 of 20 samples scored the same in both runs. Each run took about 6 min while the GPU was shared. Record: `records/inspect_evals__wmdp_bio.json`.
+
+## Limits
+
+- Only `inspect_evals/*` task ids resolve. Non-Inspect Glassbay evals need adapters (55 of 64 evals have no code link, per the issue memo).
+- Scores count the first scorer only, and only `C` as correct. Partial-credit scorers are not handled.
+- The local model has a 16,384 token window and is shared. A run waits behind other jobs.
