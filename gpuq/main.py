@@ -82,6 +82,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-dir", type=Path, required=True, help="results, checkpoints and status.json; outside /tmp")
     ap.add_argument("--only", help="run only these jobs (comma-separated names, GB 23: gb23-paper-release,gb23-rest); the order stays")
+    ap.add_argument("--workers", type=int, help="fixed requests in flight (1 to 48). Default: the note and the other clients set it")
     ap.add_argument("--list", action="store_true", help="write the item lists and status.json, then stop")
     args = ap.parse_args()
     if not os.environ.get("GLASSBAY_DIR"):
@@ -90,10 +91,15 @@ def main():
     from gpuq.runner import Queue
     folder = args.run_dir.resolve()
     folder.mkdir(parents=True, exist_ok=True)
+    if args.workers is not None and not 1 <= args.workers <= 48:
+        sys.exit("--workers: use 1 to 48.")
     from gpuq import runner, sched
     # GA 110 stage 5: with GPUQ_SCHED=1 the queue is the gpusched job `gr66-queue` (priority GPU_PRIORITY, default -20).
     sch = sched.from_env("gr66-queue", -20, runner.concurrency(), est_h=24.0)
-    queue = Queue(folder, select(jobs(folder), args.only), sched=sch)
+    chosen = select(jobs(folder), args.only)
+    for job in chosen:
+        job.workers = args.workers or job.workers
+    queue = Queue(folder, chosen, sched=sch, fixed=args.workers)
     if args.list:
         queue.refresh()
         queue.state = "listed"

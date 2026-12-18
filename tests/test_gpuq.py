@@ -445,3 +445,24 @@ def test_only_selects_the_named_jobs_in_queue_order_and_refuses_a_bad_name():
     assert select([], None) == []  # zero jobs
     with pytest.raises(SystemExit):
         select([], "a")
+
+
+def test_a_fixed_limit_holds_whatever_the_note_and_the_load_say(tmp_path):
+    job = Echo(n=40)
+    job.workers = 5
+    queue = runner.Queue(tmp_path / "run", [job], status_file=status_file(tmp_path, "Keep concurrency per agent at 2 or less."),
+                         sleep=lambda s: None, check=lambda ep: True, load=lambda ep: 100.0, fixed=5)
+    assert queue.limit() == 5  # not the note's 2, and not 0 slots left by a loaded server
+    queue.main()
+    assert 2 < job.peak <= 5
+    assert sorted(int(r["id"]) for r in rows(tmp_path)) == list(range(40))
+
+
+@pytest.mark.parametrize("workers", ["0", "-1", "49", "x", ""])
+def test_main_refuses_a_bad_workers_value(workers, tmp_path, monkeypatch):
+    from gpuq import main as gpuq_main
+
+    monkeypatch.setenv("GLASSBAY_DIR", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["gpuq.main", "--run-dir", str(tmp_path / "run"), "--workers", workers])
+    with pytest.raises(SystemExit):
+        gpuq_main.main()
