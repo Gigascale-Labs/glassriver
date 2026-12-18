@@ -137,7 +137,7 @@ def test_dev_and_test_first_rows_empty_when_missing(tmp_path):
 def test_report_skips_an_incomplete_second_judge_and_counts_a_complete_one(tmp_path, monkeypatch, capsys):
     items = [item(f"l{i}", label="in" if i < 3 else "out", links={"Code": "x"}) for i in range(6)]
     monkeypatch.setattr(gp, "test_items", lambda: items)
-    monkeypatch.setattr(gp, "first_rows", lambda which, run, root=None: {f"l{i}": "in" for i in range(6)})
+    monkeypatch.setattr(gp, "first_rows", lambda which, run, root=None, first="prod": {} if first == "strict" else {f"l{i}": "in" for i in range(6)})
     monkeypatch.setattr(gp, "OUT", tmp_path)
     args = type("A", (), {"set": "test", "half": "all"})()
     for run in (1, 2, 3):  # rows for half of the first-pass "in" leads only
@@ -150,3 +150,39 @@ def test_report_skips_an_incomplete_second_judge_and_counts_a_complete_one(tmp_p
     gp.report(args)
     out = capsys.readouterr().out
     assert "| prod+check | 1.000" in out and "skipped, incomplete: none" in out
+
+
+def test_strict_rubric_adds_two_rules_before_the_verdict_line_and_keeps_the_rest():
+    import catalog_gate
+    strict = gp.strict_rubric(catalog_gate.RUBRIC)
+    assert strict.count(gp.STRICT_RULES) == 1 and strict.index(gp.STRICT_RULES) < strict.index(gp.STRICT_ANCHOR)
+    assert strict.replace(gp.STRICT_RULES, "") == catalog_gate.RUBRIC
+    strict.format(catalog="evals", use="u", scope="s", extra="e", listed="l", lead="x", pages="p")  # still formats: no stray braces
+    with pytest.raises(AssertionError):
+        gp.strict_rubric("no anchor here")
+    with pytest.raises(AssertionError):
+        gp.strict_rubric(catalog_gate.RUBRIC + gp.STRICT_ANCHOR)  # anchor twice
+
+
+def test_strict_paths_and_empty_strict_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(gp, "OUT", tmp_path)
+    assert gp.check_path("test", "check", 2).name == "test-check-run2.jsonl"
+    assert gp.check_path("test", "check", 2, "strict").name == "test-strict-check-run2.jsonl"
+    assert gp.first_rows("test", 1, first="strict") == {}  # no strict rows yet
+    (tmp_path / "strict-run1.jsonl").write_text(json.dumps({"id": "a", "verdict": "in"}) + "\n")
+    assert gp.first_rows("test", 1, first="strict") == {"a": "in"}
+
+
+def test_run_strict_wires_prompt_priority_and_folder(monkeypatch, tmp_path):
+    import catalog_gate
+    import gate_bakeoff as b
+    seen = {}
+    monkeypatch.setattr(catalog_gate, "RUBRIC", catalog_gate.RUBRIC)
+    monkeypatch.setattr(b, "call_local", b.call_local)
+    monkeypatch.setattr(gp.gv, "OUT", gp.gv.OUT)
+    monkeypatch.setattr(gp.gv, "variant", gp.gv.variant)
+    monkeypatch.setenv("GPU_PRIORITY", "0")
+    monkeypatch.setattr(gp.gv, "run", lambda args: seen.update(arm=args.arm, rubric=catalog_gate.RUBRIC, out=gp.gv.OUT, call=b.call_local, prio=gp.os.environ["GPU_PRIORITY"]))
+    gp.run_strict(type("A", (), {"arm": "prod"})())
+    assert seen["arm"] == "strict" and gp.STRICT_RULES in seen["rubric"] and seen["out"] == gp.OUT
+    assert seen["call"] is gp.post and seen["prio"] == "-30"

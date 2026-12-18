@@ -67,3 +67,20 @@ Paired against prod (same leads, same runs; leads by majority verdict; exact two
 - Whether the second judge carries over to leads outside this sample (n=225).
 - Order of design. I read the test label counts by lead kind (paper-only or not) before the `nolink` run, so `nolink` is not a clean pre-registered arm. `check` is the GR 65 text, unchanged. `check2` was shaped on half A after the first result of `check`, and half B confirms it.
 - The dev rows of the GR 65 branch (`wt/gr65-gate-accuracy` at 5932a4c) are an input of `--set dev` only.
+
+## Pre-registration: the strict-prompt arm (written before any strict run)
+
+Written 2026-12-18, before any call with the strict prompt. The code that runs it is in this commit (`strict_rubric`, `STRICT_RULES`, command `strict`).
+No strict row exists when this section is committed (`bench/results/gr168/strict-run*.jsonl` is absent).
+
+- Prompt: `catalog_gate.RUBRIC` plus two rules before the line `verdict is "in" only when all four are yes.`, text in `STRICT_RULES` of `bench/gate_precision.py`:
+  - original is no for a layer, site, size or subset variant of an entry in the list of listed names.
+  - useful is no when the release is a method, attack or defence paper and the pages show no benchmark, dataset, classifier or tool for the use above.
+- Arms: `strict` (the first pass only) and `strict+check` (the second judge `check`, unchanged, on the "in" rows of `strict`).
+- Data: the same 225 labels, 3 runs, Qwen3.6-35B-A3B-NVFP4, thinking cap 1000, temperature 0, request priority 30, 8 concurrent requests, USD 0.
+  Commands: `GLASSBAY_DIR=<glassbay checkout> python3 bench/gate_precision.py strict --run k --concurrency 8`, then `check --first strict --run k --concurrency 8`, then `report`.
+- Success rule: an arm succeeds when the mean of the 3 runs gives precision at least 0.80 and recall at least 0.75. Two arms are tested, so I report both, whatever the result.
+- Secondary: the paired table against `prod` and against `prod+check` (the report prints the first). A claim of "better than `prod+check`" needs the 95% bootstrap interval of the precision difference above 0 and of the recall difference above -0.05.
+- Failure: if neither arm succeeds, I do not change the prompt and run again on these labels. A new prompt needs new labels.
+- Rows with an error are run again. An arm with more than 5% error rows after two retries is reported as incomplete, not scored.
+- Known weakness: the two rules were written after I saw the first result of `check` on half A of the 225 leads, and `check2` (similar rules, in the second judge) did not help on half B. I expect little gain. The rules are not tuned on the full set.

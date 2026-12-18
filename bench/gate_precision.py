@@ -97,6 +97,19 @@ CHECK2 = amend(CHECK2, "or an artifact only for images, audio, protein, DNA or R
 PROMPTS = {"check": CHECK, "check2": CHECK2}  # name -> second-judge prompt
 
 
+# Pre-registered first-pass arm "strict" (registered in the PR before any run). RUBRIC plus two rules, placed before the line 'verdict is "in" only when all four are yes.'
+STRICT_ANCHOR = 'verdict is "in" only when all four are yes.\n'
+STRICT_RULES = (
+    "  - original is no for a layer, site, size or subset variant of an entry in the list of listed names. Compare the lead with that list.\n"
+    "  - useful is no when the release is a method, attack or defence paper and the pages show no benchmark, dataset, classifier or tool for the use above.\n"
+)
+
+
+def strict_rubric(rubric):
+    assert rubric.count(STRICT_ANCHOR) == 1
+    return rubric.replace(STRICT_ANCHOR, STRICT_RULES + STRICT_ANCHOR)
+
+
 def half(item_id):
     """"A" (design half) or "B" (confirm half) of the 225 test leads, by a hash of the id: a fixed split of about 50 / 50.
     A prompt designed after the first test result may be shaped on half A only. Half B confirms it."""
@@ -188,10 +201,10 @@ def dev_items(root=DEV_ROOT):
     return list(items.values())
 
 
-def first_rows(which, run, root=DEV_ROOT):
-    """{id: verdict} of first-pass run `run` (1-based)."""
+def first_rows(which, run, root=DEV_ROOT, first="prod"):
+    """{id: verdict} of first-pass run `run` (1-based). `first` "strict" reads the strict arm rows (test set only)."""
     if which == "test":
-        path = FIRST_TEST / f"prod-run{run}.jsonl"
+        path = (OUT if first == "strict" else FIRST_TEST) / f"{first}-run{run}.jsonl"
         return {r["id"]: r["verdict"] for r in map(json.loads, path.read_text().splitlines())} if path.exists() else {}
     rows = {}
     for name in ("tune-prod", "heldout-prod"):
@@ -203,8 +216,9 @@ def first_rows(which, run, root=DEV_ROOT):
     return rows
 
 
-def check_path(which, name, run):
-    return OUT / f"{which}-{name}-run{run}.jsonl"
+def check_path(which, name, run, first="prod"):
+    """Rows of the second judge. After the strict first pass the file is test-strict-<name>-run<k>.jsonl."""
+    return OUT / (f"{which}-{name}-run{run}.jsonl" if first == "prod" else f"{which}-{first}-{name}-run{run}.jsonl")
 
 
 def read_jsonl(path):
@@ -237,9 +251,9 @@ def run_check(args):
     from glassriver import serving
     print(f"{args.set} {args.check} run {args.run}: {model} at {base_url}, request priority {serving.request_priority(base_url)}", flush=True)
     items = {r["id"]: r for r in (test_items() if args.set == "test" else dev_items())}
-    first = first_rows(args.set, args.run)
+    first = first_rows(args.set, args.run, first=args.first)
     read = b.cached_read(args.cache)
-    path = check_path(args.set, args.check, args.run)
+    path = check_path(args.set, args.check, args.run, args.first)
     OUT.mkdir(parents=True, exist_ok=True)
     kept = [r for r in read_jsonl(path) if r["verdict"] != "error"]  # An error row is dropped, so this run retries it.
     path.write_text("".join(json.dumps(r) + "\n" for r in kept))
@@ -272,7 +286,21 @@ def run_check(args):
     wall = time.monotonic() - t0
     errs = sum(r["verdict"] == "error" for r in rows)
     print(f"done {len(rows)} leads in {wall:.0f} s at concurrency {args.concurrency}; errors {errs}; no-answer {sum(r['fault'] == 'no-answer' for r in rows)}")
-    (OUT / f"{args.set}-{args.check}-run{args.run}.time.json").write_text(json.dumps({"leads": len(rows), "wall_s": wall, "concurrency": args.concurrency, "errors": errs}))
+    check_path(args.set, args.check, args.run, args.first).with_suffix(".time.json").write_text(json.dumps({"leads": len(rows), "wall_s": wall, "concurrency": args.concurrency, "errors": errs}))
+
+
+def run_strict(args):
+    """First pass with the strict prompt on the 225 leads: the GR 65 runner (gate_variants_v2.run) with the strict RUBRIC, the priority-30 call and
+    the output folder of this module. Rows: bench/results/gr168/strict-run<k>.jsonl. Resumes a cut run."""
+    import catalog_gate
+    import gate_bakeoff as b
+    os.environ["GPU_PRIORITY"] = str(PRIORITY)
+    catalog_gate.RUBRIC = strict_rubric(catalog_gate.RUBRIC)
+    b.call_local = post  # the GR 65 runner calls b.call_local(base_url, body, timeout); this one sends the priority
+    gv.OUT = OUT
+    gv.variant = lambda arm: None  # the RUBRIC is already patched
+    args.arm = "strict"
+    gv.run(args)
 
 
 # ---- scoring
@@ -357,6 +385,18 @@ def report(args):
     for name, which, nolink, check_on in arms:
         runs = [arm_verdicts(items, firsts[k], checks[which][k] if which else {}, nolink, check_on) for k in runs_n]
         results[name] = (runs, *counts(labels, runs))
+    strict = {k: first_rows(args.set, k, first="strict") for k in runs_n}
+    if args.set == "test" and runs_n and all(len(strict[k]) == len(test_items()) for k in runs_n):  # a complete strict first pass: 225 rows in every run
+        arms_strict = [("strict", False)]
+        sc = {k: {r["id"]: r["verdict"] for r in read_jsonl(check_path(args.set, "check", k, "strict"))} for k in runs_n}
+        gap = sum(1 for k in runs_n for i, v in strict[k].items() if v == "in" and i in labels and i not in sc[k])
+        if gap == 0:
+            arms_strict.append(("strict+check", True))
+        else:
+            skipped.append(f"strict+check ({gap} strict 'in' rows have no check row)")
+        for name, check_on in arms_strict:
+            runs = [arm_verdicts(items, strict[k], sc[k], False, check_on) for k in runs_n]
+            results[name] = (runs, *counts(labels, runs))
     base_runs, ids, _, base_maj = results["prod"][0], results["prod"][1], results["prod"][2], results["prod"][3]
     n_in = sum(v == "in" for v in labels.values())
     print(f"Set {args.set}, half {args.half if args.set == 'test' else '-'}: n={len(ids)} leads ({n_in} in, {len(ids) - n_in} out), {len(runs_n)} runs. Second judge skipped, incomplete: {', '.join(skipped) or 'none'}.\n")
@@ -389,7 +429,8 @@ def report(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["prefetch", "check", "report"])
+    ap.add_argument("cmd", choices=["prefetch", "check", "strict", "report"])
+    ap.add_argument("--first", choices=["prod", "strict"], default="prod", help="for `check`: which first pass the second judge reads")
     ap.add_argument("--set", choices=["test", "dev"], default="test")
     ap.add_argument("--run", type=int, default=1)
     ap.add_argument("--check", choices=sorted(PROMPTS), default="check")
@@ -403,4 +444,4 @@ if __name__ == "__main__":
         ap.error(f"--concurrency must be 1 to {MAX_CONCURRENCY}")
     if a.cmd != "report" and not os.environ.get("GLASSBAY_DIR"):
         ap.error("set GLASSBAY_DIR to a glassbay checkout (not the working tree)")
-    {"prefetch": prefetch, "check": run_check, "report": report}[a.cmd](a)
+    {"prefetch": prefetch, "check": run_check, "strict": run_strict, "report": report}[a.cmd](a)
