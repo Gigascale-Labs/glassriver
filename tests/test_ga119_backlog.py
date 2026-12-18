@@ -86,32 +86,31 @@ def test_client_sends_priority_only_for_the_priority_policy(tmp_path, monkeypatc
     assert "priority" not in c.sent[0]
 
 
-def test_llm_chat_keeps_a_priority_the_caller_set(tmp_path, monkeypatch):
+def test_llm_chat_keeps_a_caller_priority_only_under_the_priority_policy(tmp_path, monkeypatch):
     from test_llm_options import client_with, reply
     monkeypatch.delenv("GPU_PRIORITY", raising=False)
-    for policy in ("fcfs", "priority"):
+    for policy, expected in (("fcfs", None), ("priority", -999)):
         monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy))
         c = client_with([reply('{"ok": true}')], base_url=URL)
         asyncio.run(c.chat({"messages": [{"role": "user", "content": "hi"}], "priority": -999}))
-        assert c.sent[0]["priority"] == -999  # the caller owns it; the client adds its own only when the caller set none
+        assert c.sent[0].get("priority") == expected  # fcfs may refuse a non-zero priority: dropped
     monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy="priority"))
     c = client_with([reply('{"ok": true}')], base_url=URL)
     asyncio.run(c.chat({"messages": [{"role": "user", "content": "hi"}]}))
     assert c.sent[0]["priority"] == 20
 
 
-def test_complete_keeps_a_priority_from_body_extra_with_no_status_file(tmp_path, monkeypatch):
-    """GR 149: evaluator_fill sets `priority` in `_body_extra`. The client must not remove it."""
+def test_complete_drops_a_body_extra_priority_unless_the_policy_is_priority(tmp_path, monkeypatch):
+    """GR 149 sets `priority` in `_body_extra`. The client sends it only when STATUS.json says `priority`."""
     from test_llm_options import client_with, reply, run
     monkeypatch.delenv("GPU_PRIORITY", raising=False)
 
-    for policy in (None, "fcfs", "priority"):  # None: no STATUS file at all
-        if policy:
-            monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy))
+    for policy, expected in ((None, None), ("fcfs", None), ("priority", 30)):  # None: no STATUS file at all
+        monkeypatch.setattr(serving, "STATUS_FILE", status(tmp_path, policy=policy) if policy else tmp_path / "none.json")
         c = client_with([reply('{"ok": true}')], base_url=URL)
         c._body_extra = lambda: {"priority": 30}
         run(c)
-        assert c.sent[0]["priority"] == 30
+        assert c.sent[0].get("priority") == expected
     c = client_with([reply('{"ok": true}')], base_url=URL)
     c._body_extra = lambda: {}
     run(c)
@@ -562,3 +561,17 @@ def test_server_load_rejects_empty_and_malformed_metrics():
         srv.server_close()
 
     assert runner.server_load({"base_url": f"http://127.0.0.1:{port}/v1"}) is None
+
+
+def test_with_priority_edge_cases(tmp_path):
+    (tmp_path / "f").mkdir()
+    ok, fcfs = status(tmp_path), status(tmp_path / "f", policy="fcfs")
+    assert serving.with_priority({}, URL, ok, env={}) == {"priority": 20}
+    assert serving.with_priority({"priority": 0}, URL, ok, env={}) == {"priority": 0}  # zero count: the caller's 0 stays
+    assert serving.with_priority({"priority": 5, "a": 1}, URL, fcfs, env={}) == {"a": 1}
+    assert serving.with_priority({"priority": 5}, URL, tmp_path / "missing.json", env={}) == {}
+    assert serving.with_priority({"priority": 5}, None, ok, env={}) == {}  # empty base_url
+    assert serving.with_priority({"priority": 5}, "https://openrouter.ai/api/v1", ok, env={}) == {}
+    (tmp_path / "bad.json").write_text('{"policy": "prio')  # unclosed
+    assert serving.with_priority({"priority": 5}, URL, tmp_path / "bad.json", env={}) == {}
+    assert serving.with_priority({"priority": "<|im_start|>"}, URL, fcfs, env={}) == {}  # special token in a value

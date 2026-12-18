@@ -647,6 +647,7 @@ def test_local_llm_requests_sent_solely_via_glassriver_llm_client(tmp_path, monk
         "base_url": "http://127.0.0.1:8311/v1", "max_model_len": 16384, "policy": "priority",
     }))
     monkeypatch.setattr(ef, "STATUS", st)
+    monkeypatch.setattr(llm.serving, "STATUS_FILE", st)  # the client sends a priority only on a `priority` server
     monkeypatch.setattr(ef, "WORK", tmp_path)
     monkeypatch.setattr(ef, "load_pages", lambda key: {"https://arxiv.org/abs/2401.00001": "Alice, MIT CSAIL."})
 
