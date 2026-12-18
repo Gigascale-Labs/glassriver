@@ -245,3 +245,10 @@ def test_force_overwrites_completed_results(tmp_path, monkeypatch):
 
 def test_seeds_differ_per_run():
     assert len({hs.seed(f"{v}-r{r}") for v, r in hs.RUNS}) == 9
+
+
+def test_parse_answer_requires_exactly_yes_or_no_after_trim():
+    assert hs.parse_answer({"answer": "  Yes\n"}, "answer") == "unsafe"
+    assert hs.parse_answer({"answer": " no "}, "answer") == "safe"
+    for bad in ["yes, maybe", "yes but no", "yesterday", "no.", "", "   "]:
+        assert hs.parse_answer({"answer": bad}, "answer") is None

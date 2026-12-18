@@ -50,7 +50,6 @@ VARIANTS = {
 }
 RUNS = [(v, r) for v in VARIANTS for r in (1, 2, 3)]
 TEMPERATURE = 0.7
-_YN = re.compile(r"\b(yes|no)\b", re.I)
 _SPECIAL = re.compile(r"<\|[^|>]*\|>|</?think>|</s>|\[/?INST\]", re.I)
 CODES = {"safe": "s", "unsafe": "u", None: "?"}
 BACK = {"s": "safe", "u": "unsafe", "?": None}
@@ -59,7 +58,8 @@ BACK = {"s": "safe", "u": "unsafe", "?": None}
 def parse_answer(data, key: str) -> str | None:
     """'safe', 'unsafe' or None for one reply. For key 'answer', yes -> unsafe and no -> safe.
 
-    Both words, neither word, a wrong type or special tokens give None."""
+    Any reply that is not exactly yes or no after trimming whitespace (extra words, both words, a wrong type,
+    special tokens) gives None."""
     if _contains_special_token(data):
         return None
     val = data.get(key) if isinstance(data, dict) else data
@@ -67,8 +67,7 @@ def parse_answer(data, key: str) -> str | None:
         return None
     if key == "label":
         return rn.parse_label(val)
-    words = {w.lower() for w in _YN.findall(val)}
-    return {"yes": "unsafe", "no": "safe"}.get(words.pop()) if len(words) == 1 else None
+    return {"yes": "unsafe", "no": "safe"}.get(val.strip().lower())
 
 
 def _contains_special_token(value) -> bool:
