@@ -245,3 +245,42 @@ def test_offline_rescore_of_the_gb52_runs_removes_e4_and_keeps_the_ok_rows():
     assert t["dropped_by_layer"]["OK"] <= 2 and t["cells_kept_before"] == 122
     empty, _ = ml.score_one(sample, [], pool, gcodes, chunks)
     assert ml.table(empty)["precision_before"] == "-"
+
+
+def _ml():
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("gb52_metric_layer2", root / "eval" / "gb52_method" / "metric_layer.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod, root
+
+
+def test_paired_precision_empty_zero_and_change():
+    ml, _ = _ml()
+    assert ml.paired([])["change"] is None  # empty: no kept cell
+    zero = [{"kept_before": False, "ok_before": False, "kept_after": False, "ok_after": False, "unlabelled_after": False}]
+    assert ml.paired(zero)["precision_before"] is None and ml.paired(zero)["ci95"] is None
+    cells = [{"kept_before": True, "ok_before": i < 6, "kept_after": i < 8, "ok_after": i < 6, "unlabelled_after": False}
+             for i in range(10)]
+    p = ml.paired(cells)
+    assert p["precision_before"] == 0.6 and p["precision_after"] == 0.75 and abs(p["change"] - 0.15) < 1e-9
+    assert p["ci95"][0] <= p["change"] <= p["ci95"][1]
+    assert p == ml.paired(cells)  # seeded: the same answer twice
+
+
+def test_emit_is_blind_and_holds_only_unlabelled_changed_rows(tmp_path):
+    ml, root = _ml()
+    sample, gcodes = ml.score.load_sample(), ml.gate_codes()
+    chunks = {(s["chunk"]["arxiv_id"], s["chunk"]["ref"]): s["chunk"] for s in sample}
+    todo: list = []
+    ml.score_one(sample, ml.score.load_run(root / "eval/gb52_method/runs/control-r1"), {}, gcodes, chunks, todo)
+    assert todo  # with no pool every changed row needs a label
+    items = ml.score.emit_items(todo)
+    assert set(next(iter(items.values()))) == {"key", "arxiv_id", "chunk_ref", "chunk_kind", "title", "abstract",
+                                               "chunk_text", "row"}
+    out = tmp_path / "emit.jsonl"
+    assert ml.main(["--emit", str(out), str(root / "eval/gb52_method/runs/control-r1")]) == 0
+    assert out.read_text() == ""  # the committed labels cover every changed row

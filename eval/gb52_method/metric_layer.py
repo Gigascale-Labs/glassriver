@@ -79,7 +79,8 @@ def run_layer(rows: list[dict], chunks: dict) -> tuple[list[dict], dict[int, dic
     return out, parent, failed
 
 
-def score_one(sample, rows, pool, gcodes, chunks):
+def score_one(sample, rows, pool, gcodes, chunks, todo=None, cells=None):
+    """`todo` collects (chunk, row) of changed rows with no label; `cells` collects per-cell outcomes."""
     before = score.match(sample, rows)
     new_rows, parent, failed = run_layer(rows, chunks)
     after = score.match(sample, new_rows)
@@ -128,6 +129,8 @@ def score_one(sample, rows, pool, gcodes, chunks):
                 res["changed_with_label"] += 1
             continue
         res["changed"] += 1
+        if todo is not None:
+            todo.append((sample[i]["chunk"], r))
         ev = {"cell": sample[i]["id"], "old": old_lab, "codes": old_codes, "event": "changed",
               "metric": [p["metric"], r["metric"]], "value_text": [p["value_text"], r["value_text"]],
               "higher_is_better": [hib(p.get("higher_is_better")), hib(r.get("higher_is_better"))]}
@@ -143,6 +146,13 @@ def score_one(sample, rows, pool, gcodes, chunks):
                             and hib(p.get("higher_is_better")) != hib(r.get("higher_is_better")))
         res["hib_to_null"] += hib(p.get("higher_is_better")) is not None and hib(r.get("higher_is_better")) is None
         res["split"] += r["metric"] != p["metric"]
+    if cells is not None:
+        for i, (b, a) in enumerate(zip(before, after)):
+            kb, ka = b["status"] == "kept", a["status"] == "kept"
+            lb = score.label_of(sample[i], b["row"], pool) if kb else None
+            la = score.label_of(sample[i], a["row"], pool) if ka else None
+            cells.append({"kept_before": kb, "ok_before": lb == "OK", "kept_after": ka, "ok_after": la == "OK",
+                          "unlabelled_after": ka and la is None})
     # rows with a new part that matches no labelled cell
     res["rows_before"] = sum(1 for r in rows if r.get("final_pass"))
     res["rows_after"] = sum(1 for r in new_rows if r.get("final_pass"))
@@ -183,11 +193,43 @@ def table(res: Counter) -> dict:
     return out
 
 
+def paired(cells: list[dict], boot: int = 2000, seed: int = 178) -> dict:
+    """Precision (OK / kept) before and after over the same cells, and the paired change with a 95% interval.
+
+    The interval is a percentile bootstrap that resamples cells (n = len(cells)) and keeps each cell's before and
+    after outcome together. It treats the cells as independent draws and the run as fixed (one run, not the
+    run-to-run spread). A cell with an unlabelled kept row after the layer counts as not OK (floor)."""
+    import random
+
+    def prec(cs, key_k, key_ok):
+        k = sum(c[key_k] for c in cs)
+        return (sum(c[key_ok] for c in cs) / k) if k else None
+
+    pb, pa = prec(cells, "kept_before", "ok_before"), prec(cells, "kept_after", "ok_after")
+    out = {"n_cells": len(cells), "kept_before": sum(c["kept_before"] for c in cells),
+           "kept_after": sum(c["kept_after"] for c in cells), "unlabelled_after": sum(c["unlabelled_after"] for c in cells),
+           "ok_before": sum(c["ok_before"] for c in cells), "ok_after": sum(c["ok_after"] for c in cells),
+           "precision_before": pb, "precision_after": pa}
+    if pb is None or pa is None:
+        return {**out, "change": None, "ci95": None}
+    rng, diffs = random.Random(seed), []
+    for _ in range(boot):
+        cs = [cells[rng.randrange(len(cells))] for _ in cells]
+        x, y = prec(cs, "kept_before", "ok_before"), prec(cs, "kept_after", "ok_after")
+        if x is not None and y is not None:
+            diffs.append(y - x)
+    diffs.sort()
+    lo, hi = (diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]) if diffs else (None, None)
+    return {**out, "change": pa - pb, "ci95": [lo, hi],
+            "yield_before": out["ok_before"] / len(cells), "yield_after": out["ok_after"] / len(cells)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="*", type=Path)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--detail", action="store_true")
+    ap.add_argument("--emit", type=Path, help="write the changed rows that have no label (JSONL, blind: no run, no old label)")
     ap.add_argument("--named", choices=("all", "any"), default=metrics.NAMED,
                     help="metric check: all tokens or any token of the metric must be in the header path or caption")
     a = ap.parse_args(argv)
@@ -195,16 +237,23 @@ def main(argv=None) -> int:
     runs = a.runs or [HERE / "runs" / n for n in DEFAULT_RUNS]
     sample, pool, gcodes = score.load_sample(), score.load_pool(), gate_codes()
     chunks = {(s["chunk"]["arxiv_id"], s["chunk"]["ref"]): s["chunk"] for s in sample}
-    allres, alldetail = {}, {}
+    allres, alldetail, todo = {}, {}, []
     for d in runs:
-        res, detail = score_one(sample, score.load_run(d), pool, gcodes, chunks)
-        allres[d.name] = table(res)
+        cells: list[dict] = []
+        res, detail = score_one(sample, score.load_run(d), pool, gcodes, chunks, todo, cells)
+        allres[d.name] = {**table(res), "paired": paired(cells)}
         alldetail[d.name] = detail
         print(d.name, json.dumps(allres[d.name]))
     if a.detail:
         for name, det in alldetail.items():
             for ev in det:
                 print(name, json.dumps(ev, ensure_ascii=False))
+    if a.emit:
+        items = score.emit_items(todo)
+        with a.emit.open("w") as f:
+            for it in items.values():
+                f.write(json.dumps(it, ensure_ascii=False) + "\n")
+        print(f"emit: {len(items)} distinct rows need a label -> {a.emit}")
     if a.json:
         a.json.write_text(json.dumps(allres, indent=1) + "\n")
     return 0
