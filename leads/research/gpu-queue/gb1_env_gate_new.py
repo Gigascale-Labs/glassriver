@@ -25,7 +25,6 @@ def main(folder):
     from gpuq.pages import Pages
     from gpuq.runner import Queue
     gate.register_environments()
-    os.environ.pop("OPENROUTER_API_KEY", None)
     job = gate.GateJob("env-new", lambda: new_leads(folder), Pages(folder / "pages"), folder, folder / "raw",
                        note="GB 1: environment leads collected after the first gate run", sec_per_item=2.7,
                        rate_source="GR 61 bench think1000: 85 leads in 227 s at 8 in flight on a shared server (2.7 s per lead)")
