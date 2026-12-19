@@ -3,7 +3,7 @@
   python3 eval/gb52_method/merge_labels.py emit.jsonl new_labels.jsonl "<labeller description>"
 
 `emit.jsonl` is the output of `score.py --emit`. `new_labels.jsonl` holds one {key, label, codes, note} line per row.
-A row whose key is in the pool already is skipped. A label line with no emitted row, or an unknown label, is an error.
+A row whose key is in the pool already, or repeats an earlier line of the file, is skipped. A label line with no emitted row, or an unknown label, is an error.
 """
 import json
 import sys
@@ -26,8 +26,9 @@ def main(emit: Path, new: Path, labeller: str, pool: Path = HERE / "labels.jsonl
                 raise SystemExit(f"label for unknown key {d['key']}")
             if d["label"] not in CODES:
                 raise SystemExit(f"unknown label {d['label']!r} for key {d['key']}")
-            if d["key"] in have:
+            if d["key"] in have:  # in the pool already, or earlier in this file
                 continue
+            have.add(d["key"])
             r = rows[d["key"]]
             f.write(json.dumps({"key": d["key"], "arxiv_id": r["arxiv_id"], "chunk_ref": r["chunk_ref"], "row": r["row"],
                                 "label": d["label"], "codes": d.get("codes", []), "note": d.get("note", ""),

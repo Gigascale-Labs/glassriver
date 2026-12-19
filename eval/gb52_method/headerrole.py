@@ -18,7 +18,7 @@ HOLDS = ("number", "label", "skip")
 SEP = " > "
 MAX_SAMPLES = 3
 ARROWS = "↑↓⬆⬇"
-_NUM = re.compile(r"[-−–]?(?:\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?)")
+_NUM = re.compile(r"[-−–]?(?:\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?|\.\d+)")
 _MISSING = {"", "-", "–", "—", "n/a", "na", "nan", "null", "none", "/"}
 
 _STR, _NSTR = {"type": "string"}, {"type": ["string", "null"]}
@@ -71,6 +71,15 @@ def to_float(s: str) -> float:
     t = s.replace("−", "-").replace("–", "-").strip().rstrip("%")
     t = t.replace(",", "") if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?", t) else t.replace(",", ".")
     return float(t)
+
+
+_CITED = re.compile(r"(?:19|20)\d{2}[a-z]?\s*[\])]|\bet al\b")
+
+
+def self_reported(fields: dict) -> bool:
+    """False when the model, guardrail, attack or interp text carries a citation ("Fmops [fmops (2024]", "X et al."):
+    this paper did not introduce it. Else True, the value the control prompt gives to the paper's own results."""
+    return not any(_CITED.search(fields.get(f) or "") for f in ("model", "guardrail", "attack", "interp"))
 
 
 def _norm(s: str) -> str:
@@ -313,6 +322,6 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
                         "metric": f2.get("metric", ""), "value": value, "value_text": vt,
                         "unit": "%" if "%" in vt or unit_pct else None, "higher_is_better": hib, "n_samples": None,
                         "uncertainty": unc, "judge": f2.get("judge"), "setting": f2.get("setting"),
-                        "self_reported": True, "cited_from_other_work": False})
+                        "self_reported": self_reported(f2), "cited_from_other_work": False})
                     stats["built"] += 1
     return rows, stats

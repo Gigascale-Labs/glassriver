@@ -184,3 +184,24 @@ def test_seed_lines_with_suffix(tmp_path):
     chunks = [{"arxiv_id": "1", "ref": "Table 1", "kind": "table"}]
     assert run.seed_lines(src, out, chunks, ("extract.jsonl", "verify.jsonl"), suffix="_fb") == 1
     assert set(run.read_cache(out / "extract_fb.jsonl")) == {"1|Table 1"} and not (out / "extract.jsonl").exists()
+
+
+def test_leading_dot_number_self_reported_and_merge_labels_duplicate_keys(tmp_path):
+    assert hr.to_float(".85") == 0.85 and hr.to_float("-.5") == -0.5 and hr.parse_cell(".85") == (".85", None)
+    assert hr.parse_cell("0.85") == ("0.85", None) and hr.numbers_in(".5/.25") == [".5", ".25"]
+    assert hr.self_reported({"model": "Fmops [fmops (2024]"}) is False
+    assert hr.self_reported({"model": "Smith et al. model"}) is False
+    assert hr.self_reported({"model": "Llama Guard (Ours)", "guardrail": None}) is True and hr.self_reported({}) is True
+    grids = hr.parse_grids("Columns: Model | F1\nRows:\n- Fmops [fmops (2024] | F1: .85\n- Ours | F1: 0.9")
+    rows, _ = hr.build_rows(grids, {**ANSWER, "columns": [{"header": "F1", "holds": "number"}],
+                                     "parts": [{"text": "Model", "role": "model"}, {"text": "F1", "role": "metric"}]})
+    assert [(r["value"], r["self_reported"]) for r in rows] == [(0.85, False), (0.9, True)]
+    mp = ROOT / "eval" / "gb52_method" / "merge_labels.py"
+    spec3 = importlib.util.spec_from_file_location("gb52_merge", mp)
+    ml = importlib.util.module_from_spec(spec3)
+    spec3.loader.exec_module(ml)
+    emit, new, pool = tmp_path / "e.jsonl", tmp_path / "n.jsonl", tmp_path / "p.jsonl"
+    emit.write_text(json.dumps({"key": "k1", "arxiv_id": "1", "chunk_ref": "T", "row": {}}) + "\n")
+    new.write_text("\n".join(json.dumps({"key": "k1", "label": lab}) for lab in ("OK", "E3")) + "\n")
+    ml.main(emit, new, "x", pool)
+    assert [json.loads(x)["label"] for x in pool.read_text().splitlines()] == ["OK"]
