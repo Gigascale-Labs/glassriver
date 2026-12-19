@@ -190,6 +190,78 @@ def test_label_with_unknown_id_or_cut_line_is_rejected(tmp_path, monkeypatch):
     assert set(rows) == {"evals/a"} and len(bad) == 2
 
 
+# ---- GR 185 PR 192 review: URL safety, failed card fetch, atomic cache write -----------------------------------------------------
+
+def test_get_refuses_other_schemes_and_private_hosts():
+    for url in ("file:///etc/passwd", "ftp://example.org/x", "gopher://example.org", "javascript:alert(1)", "http://127.0.0.1/x", "http://localhost:8311/v1",
+                "http://10.0.0.5/", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data", "http://[::1]/", "http://0.0.0.0/", "https:///nohost"):
+        status, _, raw, err = E.get(url)
+        assert (status, raw) == (0, b"") and err.startswith("refused:"), url
+
+
+def test_refuse_checks_every_resolved_address(monkeypatch):
+    def fake(host, port, type=0):
+        return [(2, 1, 6, "", ("93.184.216.34", port)), (2, 1, 6, "", ("10.0.0.9", port))]  # one public, one private: refuse
+    monkeypatch.setattr(E.socket, "getaddrinfo", fake)
+    assert "not public" in E.refuse("https://rebind.example.org/")
+    monkeypatch.setattr(E.socket, "getaddrinfo", lambda h, p, type=0: [(2, 1, 6, "", ("93.184.216.34", p))])
+    assert E.refuse("https://example.org/") is None
+    monkeypatch.setattr(E.socket, "getaddrinfo", lambda h, p, type=0: (_ for _ in ()).throw(E.socket.gaierror("no")))
+    assert "does not resolve" in E.refuse("https://nope.invalid/")
+
+
+def test_redirect_is_capped_at_five_and_each_target_is_checked(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    handler = E._SafeRedirect()
+    assert handler.max_redirections == 5 == E.MAX_REDIRECTS
+    req = urllib.request.Request("https://example.org/a")
+    real = E.socket.getaddrinfo
+    monkeypatch.setattr(E.socket, "getaddrinfo", lambda h, p, type=0: real(h, p, type=type) if h.replace(".", "").isdigit() else [(2, 1, 6, "", ("93.184.216.34", p))])
+    assert handler.redirect_request(req, None, 302, "Found", {}, "https://example.org/b").full_url == "https://example.org/b"
+    for target in ("http://127.0.0.1:8311/v1", "http://169.254.169.254/", "file:///etc/passwd", "ftp://example.org/y"):
+        try:
+            handler.redirect_request(req, None, 302, "Found", {}, target)
+        except urllib.error.URLError as e:
+            assert "redirect refused" in str(e)
+        else:
+            raise AssertionError(target)
+
+
+def test_failed_readme_fetch_is_recorded_in_the_evidence(monkeypatch):
+    api = json.dumps({"id": "o/m", "createdAt": "2025-01-02T00:00:00Z", "cardData": {"license": "mit"}, "tags": ["x"]}).encode()
+
+    def fake(url, timeout=25, limit=300_000):
+        return (200, "", api, None) if "/api/" in url else (404, "", b"", "HTTP 404")
+
+    monkeypatch.setattr(E, "get", fake)
+    monkeypatch.setattr(E.time, "sleep", lambda s: None)
+    out = E.hf("https://huggingface.co/o/m")
+    assert out["license"] == "mit" and out["card"] == "" and out["card_error"] == "HTTP 404" and out["card_status"] == 404
+    ev = P.describe("huggingface", "Weights", {**out, "kind": "huggingface"})
+    assert "CARD FETCH FAILED (HTTP 404)" in ev
+    monkeypatch.setattr(E, "get", lambda url, timeout=25, limit=300_000: (200, "", api, None) if "/api/" in url else (200, "", b"A card.", None))
+    assert "card_error" not in E.hf("https://huggingface.co/o/m")
+
+
+def test_cache_write_is_atomic(tmp_path, monkeypatch):
+    path = tmp_path / "cache.json"
+    E.write_atomic(path, '{"a": 1}')
+    assert json.loads(path.read_text()) == {"a": 1} and [p.name for p in tmp_path.iterdir()] == ["cache.json"]
+
+    def boom(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(E.os, "replace", boom)
+    try:
+        E.write_atomic(path, '{"a": 2, "cut')
+    except OSError:
+        pass
+    assert json.loads(path.read_text()) == {"a": 1}  # the old file is intact
+    assert [p.name for p in tmp_path.iterdir()] == ["cache.json"]  # no temp file is left
+
+
 def test_consensus_promotes_only_when_every_run_promotes(tmp_path, capsys):
     gold = tmp_path / "gold.jsonl"
     gold.write_text("".join(json.dumps({"id": i, "correct": c, "clearly_wrong": False}) + "\n" for i, c in (("a", True), ("b", False), ("c", True))))
