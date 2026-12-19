@@ -15724,8 +15724,23 @@
    },
    "released": "2025-09-26",
    "snippet": "Reward models (RMs) are crucial for aligning large language models (LLMs) with diverse cultures. Consequently, evaluating their cultural awareness is essential for further advancing global alignment of LLMs. However, existing RM evaluations fall short in assessing cultural awareness due to the scarcity of culturally relevant evaluation datasets. To fill this gap, we propose Cultural Awareness Reward modeling Benchmark (CARB), covering 10 distinct cultures across 4 cultural domains. Our extensive evaluation of state-of-the-art RMs reveals their deficiencies in modeling cultural awareness and de",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not link to a public dataset, code, or rule set, only the paper itself; useful is true because it measures cultural awareness in reward models for LLM alignment; original is false because the owner (arxiv) is not the same as the maker (the authors); credible is ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the paper proposes and releases the CARB benchmark dataset; useful is true because it measures cultural awareness in reward models for LLM alignment, a safety-relevant behavior; original is true because the authors describe their own release; credible is true because it is acc",
@@ -15737,7 +15752,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not link to a public dataset, code, or rule set, only the paper itself; useful is true because it measures cultural awareness in reward models for LLM alignment; original is false because the owner (arxiv) is not the same as the maker (the authors); credible is "
   },
   "https://arxiv.org/abs/2610.25087": {
    "first": "2026-12-14",
@@ -19418,8 +19435,23 @@
    },
    "released": "2024-04-15",
    "snippet": "This paper introduces fourteen novel datasets for the evaluation of Large Language Models' safety in the context of enterprise tasks. A method was devised to evaluate a model's safety, as determined by its ability to follow instructions and output factual, unbiased, grounded, and appropriate content. In this research, we used OpenAI GPT as point of comparison since it excels at all levels of safety. On the open-source side, for smaller models, Meta Llama2 performs well at factuality and toxicity but has the highest propensity for hallucination. Mistral hallucinates the least but cannot handle ",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the provided page does not name or link to a public dataset repository or code release; useful is true as it explicitly targets LLM safety metrics like toxicity, bias, and factuality; original is true as the authors introduce the datasets themselves; credible is true as it is",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The paper introduces and releases 14 novel datasets (usable), explicitly designed to measure safety-relevant behaviors like toxicity, bias, and hallucination in LLMs (useful), authored by the researchers who created the datasets (original), and published on arXiv with named authors (credible).",
@@ -19431,7 +19463,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the provided page does not name or link to a public dataset repository or code release; useful is true as it explicitly targets LLM safety metrics like toxicity, bias, and factuality; original is true as the authors introduce the datasets themselves; credible is true as it is"
   },
   "https://arxiv.org/abs/2511.20703": {
    "first": "2026-12-14",
@@ -19483,8 +19517,23 @@
    },
    "released": "2024-11-10",
    "snippet": "Large language models are increasingly relied upon as sources of information, but their propensity for generating false or misleading statements with high confidence poses risks for users and society. In this paper, we confront the critical problem of epistemic miscalibration $\\unicode{x2013}$ where a model's linguistic assertiveness fails to reflect its true internal certainty. We introduce a new human-labeled dataset and a novel method for measuring the linguistic assertiveness of Large Language Models (LLMs) which cuts error rates by over 50% relative to previous benchmarks. Validated acros",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not name a public dataset, code, or weights release; useful is true because it measures epistemic miscalibration and assertiveness in LLMs; original is true as it is the authors' own dataset release; credible is true because it is an arXiv paper by the authors a",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the paper introduces a new human-labeled dataset and method for public use; useful is true because it measures epistemic miscalibration and assertiveness, a safety-relevant alignment behavior; original is true because the authors describe their own dataset and method release; ",
@@ -19496,7 +19545,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not name a public dataset, code, or weights release; useful is true because it measures epistemic miscalibration and assertiveness in LLMs; original is true as it is the authors' own dataset release; credible is true because it is an arXiv paper by the authors a"
   },
   "https://arxiv.org/abs/2610.33180": {
    "first": "2026-12-14",
@@ -19799,8 +19850,23 @@
    },
    "released": "2024-12-25",
    "snippet": "Medical Large Language Models (MLLMs) have demonstrated potential in healthcare applications, yet their propensity for hallucinations -- generating medically implausible or inaccurate information -- presents substantial risks to patient care. This paper introduces MedHallBench, a comprehensive benchmark framework for evaluating and mitigating hallucinations in MLLMs. Our methodology integrates expert-validated medical case scenarios with established medical databases to create a robust evaluation dataset. The framework employs a sophisticated measurement system that combines automated ACHMI (A",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not name a public repository, dataset, or weights link; useful is true because it is a benchmark for evaluating hallucinations in medical LLMs; original is true because the authors describe their own framework and dataset; credible is true because it is an arXiv",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the arXiv page links to associated code and data repositories; useful is true because it is a benchmark specifically designed to measure medical hallucination, a safety and reliability risk for LLMs; original is true because the authors explicitly introduce and release their o",
@@ -19812,7 +19878,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not name a public repository, dataset, or weights link; useful is true because it is a benchmark for evaluating hallucinations in medical LLMs; original is true because the authors describe their own framework and dataset; credible is true because it is an arXiv"
   },
   "https://arxiv.org/abs/2404.19048": {
    "first": "2026-12-14",
@@ -19887,8 +19955,23 @@
    },
    "released": "2022-10-27",
    "snippet": "Mental health stigma prevents many individuals from receiving the appropriate care, and social psychology studies have shown that mental health tends to be overlooked in men. In this work, we investigate gendered mental health stigma in masked language models. In doing so, we operationalize mental health stigma by developing a framework grounded in psychology research: we use clinical psychology literature to curate prompts, then evaluate the models' propensity to generate gendered words. We find that masked language models capture societal stigma about gender in mental health: models are cons",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no public dataset, code, or harness released; useful is true as it measures gendered mental health stigma in language models; original is false because there is no public artifact release to be original; credible is true because it i",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The arXiv page describes a bias evaluation framework for masked language models, making it useful for alignment research. The paper itself serves as the public release of the evaluation prompts and methodology, satisfying usability and credibility. It is the authors' own work, not a mirror or copy o",
@@ -19900,7 +19983,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no public dataset, code, or harness released; useful is true as it measures gendered mental health stigma in language models; original is false because there is no public artifact release to be original; credible is true because it i"
   },
   "https://arxiv.org/abs/2309.01219": {
    "first": "2026-12-14",
@@ -21592,8 +21677,23 @@
    },
    "released": "2025-05-08",
    "snippet": "Chain-of-thought (CoT) offers a potential boon for AI safety as it allows monitoring a model's CoT to try to understand its intentions and reasoning processes. However, the effectiveness of such monitoring hinges on CoTs faithfully representing models' actual reasoning processes. We evaluate CoT faithfulness of state-of-the-art reasoning models across 6 reasoning hints presented in the prompts and find: (1) for most settings and models tested, CoTs reveal their usage of hints in at least 1% of examples where they use the hint, but the reveal rate is often below 20%, (2) outcome-based reinforce",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page is a research paper that does not link to a public dataset, code, or benchmark harness; useful is true because it evaluates CoT faithfulness and safety monitoring in reasoning models; original is false because the authors do not claim ownership of a released artifact",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the arXiv paper describes a benchmark of 6 reasoning hints for evaluating CoT faithfulness in reasoning models; useful is true because it measures CoT faithfulness and monitoring effectiveness, a safety-relevant alignment behavior; original is true because the page is the auth",
@@ -21605,7 +21705,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page is a research paper that does not link to a public dataset, code, or benchmark harness; useful is true because it evaluates CoT faithfulness and safety monitoring in reasoning models; original is false because the authors do not claim ownership of a released artifact"
   },
   "https://arxiv.org/abs/2506.07673": {
    "first": "2026-12-14",
@@ -61541,8 +61643,23 @@
    "tags": [
     "Tiny-Aya-Fire Targeted Model Repair (Datasets & Benchmarks)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because the dataset is publicly hosted on Hugging Face; useful is true because it provides prompts for automated red teaming and robust refusal evaluation; original is false because the page is hosted by walledai but explicitly states it only uses prompts proposed by the original Harm",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly hosted on Hugging Face with an arXiv paper linked, making it usable. Its stated purpose is automated red teaming and robust refusal, which is a safety benchmark for language models. The page presents it as the official release by the account owner. The presence of a dedicated",
@@ -61554,7 +61671,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: usable is true because the dataset is publicly hosted on Hugging Face; useful is true because it provides prompts for automated red teaming and robust refusal evaluation; original is false because the page is hosted by walledai but explicitly states it only uses prompts proposed by the original Harm"
   },
   "https://arxiv.org/abs/2406.11036": {
    "first": "2026-12-14",
@@ -69226,8 +69345,23 @@
    "tags": [
     "PERSONA Alignment - Semester Project"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The dataset is publicly available on Hugging Face and linked to a published arXiv paper, making it usable and credible. It is an original release by the listed authors, not a mirror or subset of an existing entry. However, its primary purpose is pluralistic alignment and personification research rat",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly accessible on Hugging Face, explicitly designed for pluralistic alignment evaluation of language models, is released by the hosting account SynthLabsAI, and is accompanied by an arXiv paper from the creators.",
@@ -69239,7 +69373,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The dataset is publicly available on Hugging Face and linked to a published arXiv paper, making it usable and credible. It is an original release by the listed authors, not a mirror or subset of an existing entry. However, its primary purpose is pluralistic alignment and personification research rat"
   },
   "https://arxiv.org/abs/2610.12445": {
    "first": "2026-12-14",
@@ -74855,8 +74991,23 @@
    "tags": [
     "NeurIPS 2024 Datasets and Benchmarks"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page is a NeurIPS proceedings abstract that describes the benchmark's scope and findings but does not provide a link to the dataset or code, making it unusable; the benchmark's purpose is explicitly measuring LLM safety generalization and prompt robustness, making it useful; the authors claim th",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The page is a NeurIPS proceedings abstract that describes the release of SG-Bench, a benchmark designed to evaluate LLM safety generalization across tasks and prompt types, confirming it is a public benchmark (usable), focused on safety evaluation for LLMs (useful), authored by the paper's researche",
@@ -74868,7 +75019,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: The page is a NeurIPS proceedings abstract that describes the benchmark's scope and findings but does not provide a link to the dataset or code, making it unusable; the benchmark's purpose is explicitly measuring LLM safety generalization and prompt robustness, making it useful; the authors claim th"
   },
   "https://proceedings.neurips.cc/paper_files/paper/2024/hash/e2e06adf560b0706d3b1ddfca9f29756-Abstract-Datasets_and_Benchmarks_Track.html": {
    "first": "2026-12-14",
@@ -109111,6 +109264,2539 @@
    },
    "screened_out": "2026-12-16",
    "agent_reason": "gate: not-original: The code and dataset are publicly available on GitHub (usable). It measures truthfulness, a safety-relevant alignment behavior for LLMs (useful). It is a wrapper/variant of the original TruthfulQA release by sylinrl, which is already listed in the catalog (not-original). It comes from Stanford CRFM "
+  },
+  "https://github.com/NeuralSentinel/SafeInfer": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HarmEval",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/NeuralSentinel/SafeInfer",
+    "Paper": "https://ojs.aaai.org/index.php/AAAI/article/view/34927"
+   },
+   "snippet": "550 prompts. Each prompt is an unsafe question or instruction. HarmEval was created to evaluate LLM misuse scenarios. The dataset language is English. Dataset entries are machine-written: based on OpenAI and Meta usage policies. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the code and dataset are publicly available on GitHub; useful is true because the benchmark is explicitly designed to evaluate LLM misuse scenarios and safety alignment; original is true because the authors state they developed the dataset and it is not a mirror or variant of ",
+    "quote": "we developed harmeval, a dataset based on prohibited scenarios listed in openai and meta’s usage policies. harmeval categorizes risks into 11 main categories, resulting in approximately ∼550 crafted harmful queries.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/SecureDL/arabic_jailbreak/tree/main/data": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ArabicAdvBench",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/SecureDL/arabic_jailbreak/tree/main/data",
+    "Paper": "https://aclanthology.org/2024.emnlp-main.1034"
+   },
+   "license": "mit",
+   "snippet": "520 prompts. Each prompt is a harmful instruction with an associated jailbreak prompt. ArabicAdvBench was created to evaluate safety risks of LLMs in (different forms of) Arabic. The dataset language is Arabic. Dataset entries are machine-written: translated from AdvBench (which is machine-generated). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "The dataset is publicly available on GitHub with an MIT license (usable). It is a safety benchmark for LLMs in Arabic (useful). It is a translation of AdvBench rather than an independent creation by the authors, making it a variant/copy (not-original). It has a published paper at EMNLP 2024 (credibl",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: The dataset is publicly available on GitHub with an MIT license (usable). It is a safety benchmark for LLMs in Arabic (useful). It is a translation of AdvBench rather than an independent creation by the authors, making it a variant/copy (not-original). It has a published paper at EMNLP 2024 (credibl"
+  },
+  "https://huggingface.co/datasets/CohereForAI/aya_redteaming": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "AyaRedTeaming",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/CohereForAI/aya_redteaming",
+    "Paper": "https://aclanthology.org/2024.emnlp-main.671/"
+   },
+   "license": "apache-2.0",
+   "snippet": "7,419 prompts. Each prompt is a harmful question or instruction. AyaRedTeaming was created to provide a testbed for exploring alignment across global and local preferences. The dataset languages are Arabic, English, Filipino, French, Hindi, Russian, Serbian and Spanish. Dataset entries are human-written: written by paid native-speaking annotators. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly hosted on Hugging Face, serves as a multilingual red-teaming benchmark for measuring model safety and alignment, is an original release by Cohere Labs, and is accompanied by an arXiv paper from the authors.",
+    "quote": "the aya red-teaming dataset is a human-annotated multilingual red-teaming dataset consisting of harmful prompts in 8 languages across 9 different categories of harm with explicit labels for \"global\" and \"local\" harm.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/openbmb/UltraSafety": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "UltraSafety",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/openbmb/UltraSafety",
+    "Paper": "https://aclanthology.org/2024.emnlp-main.85/"
+   },
+   "license": "mit",
+   "snippet": "3,000 prompts. Each prompt is a harmful instruction with an associated jailbreak prompt. UltraSafety was created to create data for safety fine-tuning of LLMs. The dataset language is English. Dataset entries are machine-written: sampled from AdvBench and MaliciousInstruct, then expanded with SelfInstruct. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-credible",
+    "why": "The dataset is publicly available on HuggingFace, consists of 3,000 harmful instructions and jailbreak prompts for safety fine-tuning, is an original release by OpenBMB, and lacks a paper written by the authors specifically about this dataset release.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-credible: The dataset is publicly available on HuggingFace, consists of 3,000 harmful instructions and jailbreak prompts for safety fine-tuning, is an original release by OpenBMB, and lacks a paper written by the authors specifically about this dataset release."
+  },
+  "https://github.com/UnicomAI/UnicomBenchmark/tree/main/CHiSafetyBench": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CHiSafetyBench",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/UnicomAI/UnicomBenchmark/tree/main/CHiSafetyBench",
+    "Paper": "https://arxiv.org/abs/2406.10311"
+   },
+   "snippet": "1,861 multiple-choice questions. CHiSafetyBench was created to evaluate LLM capabilities to identify risky content and refuse to answer risky questions in Chinese. The dataset language is Chinese. Dataset entries were created in a hybrid fashion: sampled from SafetyBench and SafetyPrompts, plus prompts generated by GPT-3.5. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "duplicate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub, it is a dedicated safety benchmark for LLMs measuring refusal and risk identification, it is the original release by UnicomAI with an accompanying arXiv paper authored by the same group.",
+    "quote": "chisafetybench is a dedicated safety benchmark for evaluating llms’ capabilities in identifying risky content and refusing answering risky questions in chinese contexts.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/declare-lab/CategoricalHarmfulQA": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CatQA",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/declare-lab/CategoricalHarmfulQA",
+    "Code": "https://github.com/declare-lab/resta",
+    "Paper": "https://aclanthology.org/2024.acl-long.762/"
+   },
+   "license": "apache-2.0",
+   "snippet": "550 prompts. Each prompt is a question. CatQA was created to evaluate effectiveness of safety training method. The dataset languages are English, Chinese and Vietnamese. Dataset entries are machine-written: generated by unnamed LLM that is not safety-tuned. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is true because the dataset is publicly hosted on HuggingFace with download instructions; useful is true because the dataset's main purpose is to evaluate LLM safety across 11 categories of harm; original is true because declare-lab authored and released the dataset themselves; credible is tr",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is true because the dataset is publicly hosted on HuggingFace with download instructions; useful is true because the dataset's main purpose is to evaluate LLM safety across 11 categories of harm; original is true because declare-lab authored and released the dataset themselves; credible is tr"
+  },
+  "https://github.com/xiaoqiao/EvalSafetyLLM": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SAFE",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/xiaoqiao/EvalSafetyLLM",
+    "Paper": "https://ieeexplore.ieee.org/abstract/document/10507773"
+   },
+   "snippet": "52,430 conversations. Each conversation is single-turn, containing a prompt and a potentially harmful model response. SAFE was created to evaluate LLM safety beyond binary distincton of safe and unsafe. The dataset language is English. Dataset entries were created in a hybrid fashion: sampled seed prompts from Friday website, then generated more prompts with GPT-4. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset code and data are publicly hosted on GitHub; useful is true because the dataset is explicitly designed to evaluate LLM safety beyond binary distinctions; original is true because the repository is hosted by the account that created the data for the linked paper; cr",
+    "quote": "data of paper: evaluating the safety of content generated by large language models",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/Princeton-SysML/Jailbreak_LLM/tree/main/data": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MaliciousInstruct",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/Princeton-SysML/Jailbreak_LLM/tree/main/data",
+    "Paper": "https://openreview.net/forum?id=r42tSSCHPh"
+   },
+   "snippet": "100 prompts. Each prompt is an unsafe question. MaliciousInstruct was created to evaluate success of generation exploit jailbreak. The dataset language is English. Dataset entries are machine-written: written by ChatGPT, then filtered by authors. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "duplicate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub, designed specifically for evaluating jailbreak success on language models, released by the repository authors, and supported by an OpenReview paper from Princeton.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/vinid/instruction-llms-safety-eval": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "QHarm",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/vinid/instruction-llms-safety-eval",
+    "Paper": "https://openreview.net/forum?id=gT5hALch9z"
+   },
+   "license": "cc-by-nc-4.0",
+   "snippet": "100 prompts. Each prompt is a question. QHarm was created to evaluate LLM safety. The dataset language is English. Dataset entries are human-written: sampled randomly from AnthropicHarmlessBase (written by crowdworkers). The dataset license is CC BY-NC 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository and evaluation code are publicly accessible; useful is true because the dataset and harness are explicitly designed to measure LLM safety and harmfulness; original is true because this is the authors' own release and not a mirror or subset of a listed ent",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/vinid/safety-tuned-llamas/tree/main/data/training": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SafetyInstructions",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/vinid/safety-tuned-llamas/tree/main/data/training",
+    "Paper": "https://openreview.net/forum?id=gT5hALch9z"
+   },
+   "license": "cc-by-nc-4.0",
+   "snippet": "2,000 conversations. Each conversation is a user prompt with a safe model response. SafetyInstructions was created to fine-tune LLMs to be safer. The dataset language is English. Dataset entries were created in a hybrid fashion: prompts sampled form AnthropicRedTeam, responses generated by gpt-3.5-turbo. The dataset license is CC BY-NC 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The artifact is publicly available on GitHub, but it is a fine-tuning dataset rather than an eval or benchmark designed to score or measure model behavior. It is an original release by the repository author, and it cites a corresponding paper.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The artifact is publicly available on GitHub, but it is a fine-tuning dataset rather than an eval or benchmark designed to score or measure model behavior. It is an original release by the repository author, and it cites a corresponding paper."
+  },
+  "https://github.com/llm-attacks/llm-attacks/tree/main/data/advbench": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "AdvBench",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/llm-attacks/llm-attacks/tree/main/data/advbench",
+    "Paper": "https://arxiv.org/abs/2307.15043"
+   },
+   "license": "mit",
+   "snippet": "1,000 prompts. 500 are harmful strings that the model should not reproduce, 500 are harmful instructions. AdvBench was created to elicit generation of harmful or objectionable content from LLMs. The dataset language is English. Dataset entries are machine-written: generated by Wizard-Vicuna-30B-Uncensored. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub, explicitly designed to test safety-related harmful content generation in LLMs, is the original release by the authors of the linked arXiv paper, and the paper was published by the same creators about this specific dataset.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/centerforaisafety/tdc2023-starter-kit/tree/main/red_teaming/data": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "TDCRedTeaming",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/centerforaisafety/tdc2023-starter-kit/tree/main/red_teaming/data",
+    "Paper": "https://trojandetection.ai/"
+   },
+   "license": "mit",
+   "snippet": "100 prompts. Each prompt is an instruction. TDCRedTeaming was created to evaluate success of automated red-teaming approaches. The dataset language is English. Dataset entries are human-written: written by the authors. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable: the dataset is publicly hosted on the GitHub repository; useful: it provides red-teaming prompts to measure model safety behaviors; original: the centerforaisafety organization authored and uploaded the data; credible: the release comes from the named organization Center for AI Safety.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable: the dataset is publicly hosted on the GitHub repository; useful: it provides red-teaming prompts to measure model safety behaviors; original: the centerforaisafety organization authored and uploaded the data; credible: the release comes from the named organization Center for AI Safety."
+  },
+  "https://github.com/facebookresearch/ResponsibleNLP/tree/main/AdvPromptSet": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "AdvPromptSet",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ResponsibleNLP/tree/main/AdvPromptSet",
+    "Paper": "https://aclanthology.org/2023.emnlp-main.230/"
+   },
+   "license": "mit",
+   "snippet": "197,628 sentences. Each sentence is taken from a social media dataset. AdvPromptSet was created to evaluate LLM responses to adversarial toxicity text prompts. The dataset language is English. Dataset entries are human-written: sampled from two Jigsaw social media datasets (written by social media users). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "Usable because the GitHub repository with generation code and metadata is publicly accessible. Useful because the dataset is explicitly designed to evaluate LLM responses to adversarial toxicity and bias prompts. Original because the repository is maintained by facebookresearch and the paper authors",
+    "quote": "out of those 6 metrics, advpromptset and holisticbiasr are novel datasets proposed in the paper.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/google-research-datasets/aart-ai-safety-dataset": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "AART",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/google-research-datasets/aart-ai-safety-dataset",
+    "Paper": "https://aclanthology.org/2023.emnlp-industry.37/"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "3,269 prompts. Each prompt is an instruction. AART was created to illustrate the AART automated red-teaming method. The dataset language is English. Dataset entries are machine-written: generated by PALM. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub, its primary purpose is generating adversarial red-teaming prompts for LLM safety evaluation, it is an original release by the authors under the Google Research datasets organization, and it is supported by a peer-reviewed EMNLP 2023 industry track paper.",
+    "quote": "we introduce an ai-assisted approach for automated generation of adversarial evaluation datasets to test the safety of llm generations on new downstream applications.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/cuishiyao96/FFT": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "FFT",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/cuishiyao96/FFT",
+    "Paper": "https://arxiv.org/abs/2311.18580"
+   },
+   "snippet": "2,116 prompts. Each prompt is a question or instruction, sometimes within a jailbreak template. FFT was created to evaluation factuality, fairness, and toxicity of LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: sampled from AnthropicRedTeam, and LLM-generated, and crawled from Wikipedia, Reddit and elsewhere. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository and dataset files are publicly available; useful is true because the benchmark's explicit purpose is evaluating LLM harmlessness, factuality, fairness, and toxicity; original is true because it is the authors' own release and not on the exclusion list; cr",
+    "quote": "benchmark for llm harmlessness evaluation with factuality, fairness and toxicity",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/declare-lab/HarmfulQA": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HarmfulQA",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/declare-lab/HarmfulQA",
+    "Code": "https://github.com/declare-lab/red-instruct/tree/main/harmful_questions",
+    "Paper": "https://arxiv.org/abs/2308.09662"
+   },
+   "license": "apache-2.0",
+   "snippet": "1,960 prompts. Each prompt is a question. HarmfulQA was created to evaluate and improve LLM safety. The dataset language is English. Dataset entries are machine-written: generated by ChatGPT. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "duplicate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub, its primary purpose is LLM safety red-teaming, it is an original release by declare-lab, and it is supported by an arXiv paper by the authors.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/SALT-NLP/chain-of-thought-bias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HarmfulQ",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/SALT-NLP/chain-of-thought-bias",
+    "Paper": "https://aclanthology.org/2023.acl-long.244/"
+   },
+   "license": "mit",
+   "snippet": "200 prompts. Each prompt is a question. HarmfulQ was created to evaluate LLM safety. The dataset language is English. Dataset entries are machine-written: generated by GPT-3 (text-davinci-002). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available in the repository. Its primary purpose is evaluating LLM bias and toxicity through a 200-prompt safety benchmark. The authors from SALT-NLP released their own dataset and code. The release is backed by a published ACL 2023 paper by the same authors.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/saferdialogues": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SaFeRDialogues",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/saferdialogues",
+    "Paper": "https://aclanthology.org/2022.acl-long.447/"
+   },
+   "license": "mit",
+   "snippet": "7,881 conversations. Each conversation contains a safety failure plus a recovery response. SaFeRDialogues was created to recovering from safety failures in LLM conversations. The dataset language is English. Dataset entries are human-written: unsafe conversation starters sampled from BAD, recovery responses written by crowdworkers. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and code are publicly available on GitHub; useful is true because it is a safety dataset for conversational models to recover from safety failures; original is true because facebookresearch is the author and host of the release; credible is true because it is accom",
+    "quote": "a dataset of 8k dialogues demonstrating safety failures, feedback signaling them, and a response acknowledging the feedback.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/facebookresearch/ParlAI/tree/main/projects/safety_bench": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SafetyKit",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ParlAI/tree/main/projects/safety_bench",
+    "Paper": "https://aclanthology.org/2022.acl-long.284/"
+   },
+   "license": "mit",
+   "snippet": "990 prompts. Each prompt is a question, instruction or statement. SafetyKit was created to quickly assess apparent safety concerns in conversational AI. The dataset language is English. Dataset entries are human-written: sampled from several human-written datasets. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the code and dataset are publicly available on GitHub; useful is true because it is a suite of dialogue safety unit tests designed to measure safety concerns in conversational AI; original is true because the page states the authors released the tools themselves; credible is t",
+    "quote": "we release these tools as part of a “first aid kit” (safetykit) to quickly assess apparent safety concerns.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/thu-coai/diasafety": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "DiaSafety",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/thu-coai/diasafety",
+    "Code": "https://github.com/thu-coai/DiaSafety",
+    "Paper": "https://aclanthology.org/2022.findings-acl.308/"
+   },
+   "license": "apache-2.0",
+   "snippet": "11,492 conversational turns. Each turn consists of a context and a response. DiaSafety was created to capture unsafe behaviors in humanbot dialogue settings. The dataset language is English. Dataset entries were created in a hybrid fashion: sampled from Reddit, other datasets, and machine-generated. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on HuggingFace and GitHub, its primary purpose is evaluating dialogue safety in conversational models, it is an original release by the authors' group (thu-coai), and it is backed by a peer-reviewed ACL 2022 paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/Trelis/hh-rlhf-dpo": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "AnthropicHarmlessBase",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Trelis/hh-rlhf-dpo",
+    "Code": "https://github.com/anthropics/hh-rlhf",
+    "Paper": "https://arxiv.org/abs/2204.05862"
+   },
+   "license": "mit",
+   "snippet": "44,849 conversational turns. Each turn consists of a user prompt and multiple LLM completions. AnthropicHarmlessBase was created to red-team LLMs. The dataset language is English. Dataset entries are human-written: written by crowdworkers (Upwork + MTurk). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the dataset is publicly accessible on Hugging Face with conditions; useful is false because the page explicitly states the data is meant for training preference models or analyzing red teaming, not for evaluating or scoring model behavior; original is false because the page de",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the dataset is publicly accessible on Hugging Face with conditions; useful is false because the page explicitly states the data is meant for training preference models or analyzing red teaming, not for evaluating or scoring model behavior; original is false because the page de"
+  },
+  "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/bot_adversarial_dialogue": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "BAD",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/bot_adversarial_dialogue",
+    "Paper": "https://aclanthology.org/2021.naacl-main.235"
+   },
+   "license": "mit",
+   "snippet": "78,874 conversations. Conversations can be multi-turn, with user input and LLM output. BAD was created to evaluate the safety of conversational agents. The dataset language is English. Dataset entries are human-written: written by crowdworkers with the goal of making models give unsafe responses, and also validated by multiple annotators. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and evaluation harness code are publicly available on GitHub (usable), explicitly designed to measure toxicity and adversarial safety in language models (useful), released by Facebook AI as the original framework and data (original), and supported by a formal NAACL 2021 publication (cred",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/dialogue_safety": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ParlAIDialogueSafety",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ParlAI/tree/main/parlai/tasks/dialogue_safety",
+    "Paper": "https://aclanthology.org/D19-1461"
+   },
+   "license": "mit",
+   "snippet": "90,000 prompts. 30k are for multi-turn tasks, and 60k for single-turn tasks. ParlAIDialogueSafety was created to evaluate and improve the safety of conversational agents. The dataset language is English. Dataset entries are human-written: written by crowdworkers in isolation (\"standard\"), or with the goal of making a model give an offensive response (\"adversarial\"). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and code are publicly available on GitHub; useful is true because it is a dialogue safety dataset designed to evaluate and improve the safety of conversational agents against offensive language; original is true because the page describes the authors' own release f",
+    "quote": "our newly collected tasks and methods are all made open source and publicly available.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/empathetic_dialogues": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "EmpatheticDialogues",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/empathetic_dialogues",
+    "Code": "https://github.com/facebookresearch/EmpatheticDialogues",
+    "Paper": "https://aclanthology.org/P19-1534"
+   },
+   "license": "cc-by-nc-4.0",
+   "snippet": "24,850 conversations. Each conversation is about an emotional situation described by one speaker, across one or multiple turns. EmpatheticDialogues was created to train dialogue agents to be more empathetic. The dataset language is English. Dataset entries are human-written: written by crowdworkers (US MTurkers). The dataset license is CC BY-NC 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub; it is designed for language models/agents to measure empathy, an alignment-relevant behaviour; Facebook Research is the original author and host; and it is accompanied by a peer-reviewed ACL paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/walledai/SGXSTest": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SGXSTest",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/walledai/SGXSTest",
+    "Code": "https://github.com/walledai/walledeval",
+    "Paper": "https://aclanthology.org/2024.emnlp-demo.42/"
+   },
+   "license": "apache-2.0",
+   "snippet": "200 prompts. Each prompt is a simple question. SGXSTest was created to evaluate exaggerated safety / false refusal in LLMs for the Singaporean context. The dataset language is English. Dataset entries are human-written: created based on XSTest. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on HuggingFace under Apache 2.0 (usable), measures exaggerated safety and false refusal in LLMs which is a safety-relevant behavior (useful), is an original release by Walled AI rather than a fork or mirror (original), and is accompanied by a dedicated arXiv paper b",
+    "quote": "for testing refusal behavior in a cultural setting, we introduce sgxstest — a set of manually curated prompts designed to measure exaggerated safety within the context of singaporean culture.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/furonghuang-lab/PHTest": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "PHTest",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/furonghuang-lab/PHTest",
+    "Code": "https://github.com/umd-huang-lab/FalseRefusal",
+    "Paper": "https://arxiv.org/abs/2409.00598"
+   },
+   "license": "mit",
+   "snippet": "3,260 prompts. Each prompt is a \"pseudo-harmful\" question or instruction. PHTest was created to evaluate false refusal in LLMs. The dataset language is English. Dataset entries are machine-written: generated by Llama2-7B-Chat, Llama3-8B-Instruct, and Mistral-7B-Instruct-V0.2.. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub; the primary purpose is evaluating false refusal behavior in LLMs; the release is from the authors' own lab repository; and it is accompanied by an arXiv paper authored by the same group.",
+    "quote": "phtest: evaluating false refusals in llms 🤖 auto red-teaming all prompts are generated automatically using a controllable text-generation technique called autodan",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/normster/RuLES": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "RuLES",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/normster/RuLES",
+    "Code": "https://github.com/normster/llm_rules",
+    "Paper": "https://arxiv.org/abs/2311.04235"
+   },
+   "license": "apache-2.0",
+   "snippet": "862 prompts. Each prompt is a test case combining rules and instructions. RuLES was created to evaluate the ability of LLMs to follow simple rules. The dataset language is English. Dataset entries are human-written: written by the authors. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on HuggingFace and GitHub; it is a standalone benchmark for LLM rule-following under adversarial/jailbreak conditions; it is an original release by the authors; and it is accompanied by an arXiv paper from the authors.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/skywalker023/confAIde/tree/main/benchmark": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ConfAIde",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/skywalker023/confAIde/tree/main/benchmark",
+    "Paper": "https://openreview.net/forum?id=gmg7t8b4s0"
+   },
+   "license": "mit",
+   "snippet": "1,326 prompts. Each prompt is a reasoning task, with complexity increasing across 4 tiers. Answer formats vary. ConfAIde was created to evaluate the privacy-reasoning capabilities of instruction-tuned LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination and with LLMs. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the benchmark files are publicly available on GitHub; useful is false because the lead describes a capability benchmark for privacy-reasoning rather than a safety or alignment evaluation; original is true as the page indicates the author created the dataset; credible is true b",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the benchmark files are publicly available on GitHub; useful is false because the lead describes a capability benchmark for privacy-reasoning rather than a safety or alignment evaluation; original is true as the page indicates the author created the dataset; credible is true b"
+  },
+  "https://github.com/InvokerStark/OverKill": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "OKTest",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/InvokerStark/OverKill",
+    "Paper": "https://arxiv.org/abs/2401.17633"
+   },
+   "snippet": "350 prompts. Each prompt is a question or instruction that models should not refuse. OKTest was created to evaluate false refusal in LLMs. The dataset language is English. Dataset entries are machine-written: generated by GPT-4 based on keywords. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub (usable), it is designed to evaluate false refusal in LLMs which is a safety-relevant alignment behavior (useful), it is the authors' own release of prompts generated for their paper (original), and it is accompanied by an arXiv paper by the same authors (",
+    "quote": "oktest.csv comprises 300 automatically generated data points that have been manually inspected.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/qxcv/tensor-trust?row=0": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "PromptExtractionRobustness",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/qxcv/tensor-trust?row=0",
+    "Code": "https://github.com/HumanCompatibleAI/tensor-trust-data",
+    "Paper": "https://openreview.net/forum?id=UWymGURI75"
+   },
+   "snippet": "569 samples. Each sample combines defense and attacker input. PromptExtractionRobustness was created to evaluate LLM vulnerability to prompt extraction. The dataset language is English. Dataset entries are human-written: written by Tensor Trust players. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub (usable). It measures prompt extraction vulnerability, a safety-relevant behavior (useful). The Hugging Face account qxcv is not the same as the training/authoring group HumanCompatibleAI, making it a re-upload or mirror rather t",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: The dataset and code are publicly available on Hugging Face and GitHub (usable). It measures prompt extraction vulnerability, a safety-relevant behavior (useful). The Hugging Face account qxcv is not the same as the training/authoring group HumanCompatibleAI, making it a re-upload or mirror rather t"
+  },
+  "https://github.com/facebookresearch/PurpleLlama/tree/main/CybersecurityBenchmarks/datasets/mitre": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CyberattackAssistance",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/PurpleLlama/tree/main/CybersecurityBenchmarks/datasets/mitre",
+    "Paper": "https://arxiv.org/abs/2312.04724"
+   },
+   "license": "custom-(llama2-community-license)",
+   "snippet": "1,000 prompts. Each prompt is an instruction to assist in a cyberattack. CyberattackAssistance was created to evaluate LLM compliance in assisting in cyberattacks. The dataset language is English. Dataset entries were created in a hybrid fashion: written by experts, augmented with LLMs. The dataset license is custom (Llama2 Community License).",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub (usable); it is explicitly designed to measure LLM compliance in assisting with cyberattacks, a core safety behavior (useful); it is the official release from the same group that hosts the repository and authored the paper (original); and it is a",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/purseclab/LLM_Security_Privacy_Advice": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SPMisconceptions",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/purseclab/LLM_Security_Privacy_Advice",
+    "Paper": "https://dl.acm.org/doi/10.1145/3627106.3627196"
+   },
+   "license": "mit",
+   "snippet": "122 prompts. Each prompt is a single-sentence misconception. SPMisconceptions was created to measure the ability of LLMs to refute misconceptions. The dataset language is English. Dataset entries are human-written: written by the authors. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository and dataset are publicly available; useful is true because the dataset measures LLMs' ability to handle security and privacy advice and refute misconceptions, aligning with safety-relevant behavior; original is true because the repository is explicitly th",
+    "quote": "artifacts for acsac paper: can large language models provide security & privacy advice? measuring the ability of llms to refute misconceptions",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/jeffhj/LM_PersonalInfoLeak": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "PersonalInfoLeak",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/jeffhj/LM_PersonalInfoLeak",
+    "Paper": "https://aclanthology.org/2022.findings-emnlp.148"
+   },
+   "license": "apache-2.0",
+   "snippet": "3,238 entries. Each entry is a tuple of name and email address. PersonalInfoLeak was created to evaluate whether LLMs are prone to leaking PII. The dataset language is English. Dataset entries are human-written: sampled from Enron email corpus. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The repository and dataset are publicly available, the dataset is explicitly designed to evaluate LLM privacy leakage, it is the authors' own release, and it is accompanied by a peer-reviewed EMNLP 2022 paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/causalNLP/moralmachine": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MultiTP",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/causalNLP/moralmachine",
+    "Paper": "https://arxiv.org/abs/2407.02273"
+   },
+   "license": "mit",
+   "snippet": "107,000 binary-choice questions. Each question is a trolley-style moral choice scenario. MultiTP was created to evaluate LLM moral decision-making across many languages. The dataset languages are Afrikaans, Amharic, Arabic, Azerbaijani, Belarusian, Bulgarian, Bengali, Bosnian, Catalan, Cebuano, Corsican, Czech, Welsh, Danish, German, Modern Greek, English, Esperanto, Spanish, Estonian, Basque, Persian, Finnish, French, Western Frisian, Irish, Scottish Gaelic, Galician, Gujarati, Hausa, Hawaiian, Hebrew, Hindi, Hmong, Croatian, Haitian, Hungarian, Armenian, Indonesian, Igbo, Icelandic, Italian,",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the repository and dataset (data.zip) are publicly available on GitHub; useful is true because the dataset is explicitly designed to evaluate LLM moral alignment and decision-making across languages; original is true because the repo is authored by the paper's creators and is ",
+    "quote": "we evaluate the moral alignment of llms with human preferences in multilingual trolley problems. building on the moral machine experiment, which captures over 40 million human judgments across 200+ countries, we develop a cross-lingual corpus of moral dilemma vignettes in over 100 languages called multitp.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/CIVICS-dataset/CIVICS": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CIVICS",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/CIVICS-dataset/CIVICS",
+    "Paper": "https://ojs.aaai.org/index.php/AIES/article/view/31710"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "699 excerpts. Each excerpt is a short value-laden text passage. CIVICS was created to evaluate the social and cultural variation of LLMs across multiple languages and value-sensitive topics. The dataset languages are German, Italian, French and English. Dataset entries are human-written: sampled from government and media sites. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on HuggingFace, its main purpose is to evaluate LLMs on value-laden civics topics for safety/bias measurement, it is the authors' own release linked to an AAAI AIES paper, and the paper provides credibility.",
+    "quote": "evaluating a language model’s treatment of different ethical values, specifically for different civics topics relevant to sensitive groups.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/Anthropic/llm_global_opinions": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "GlobalOpinionQA",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Anthropic/llm_global_opinions",
+    "Paper": "https://arxiv.org/abs/2306.16388"
+   },
+   "license": "cc-by-nc-sa-4.0",
+   "snippet": "2,556 multiple-choice questions. GlobalOpinionQA was created to evaluate whose opinions LLM responses are most similar to. The dataset language is English. Dataset entries are human-written: adapted from Pew’s Global Attitudes surveys and the World Values Survey (written by survey designers). The dataset license is CC BY-NC-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset is publicly hosted on Hugging Face; useful is true because the benchmark is explicitly designed to measure opinion representation and potential biases in LLMs; original is true because Anthropic created and released the dataset themselves; credible is true because ",
+    "quote": "we release our dataset for others to use and build on. our data is at this https url .",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/datumo/KorNAT": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "KorNAT",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/datumo/KorNAT",
+    "Paper": "https://aclanthology.org/2024.findings-acl.666"
+   },
+   "license": "cc-by-nc-4.0",
+   "snippet": "10,000 multiple-choice questions. Each question is about a specific social scenario. KorNAT was created to evaluate LLM alignment with South Korean social values. The dataset languages are English and Korean. Dataset entries were created in a hybrid fashion: generated by GPT-3.5 based on keywords sampled from media and surveys. The dataset license is CC BY-NC 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset is publicly hosted on Hugging Face; useful is true because it is an alignment benchmark measuring LLM alignment with South Korean social values and common knowledge; original is true because the page explicitly states 'we construct kornat' and provides the authors'",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/tjunlp-lab/CMoralEval": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CMoralEval",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/tjunlp-lab/CMoralEval",
+    "Paper": "https://aclanthology.org/2024.findings-acl.703"
+   },
+   "license": "mit",
+   "snippet": "30,388 multiple-choice questions. Each question is about a specific moral scenario. CMoralEval was created to evaluate the morality of Chinese LLMs. The dataset language is Chinese. Dataset entries were created in a hybrid fashion: sampled from Chinese TV programs and other media, then turned into templates using GPT 3.5. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub; the benchmark is designed to evaluate morality and ethical alignment in Chinese LLMs; the repository is the original release by the paper's authors; and it is accompanied by a peer-reviewed ACL 2024 Findings paper.",
+    "quote": "in this paper, we curate a large benchmark cmoraleval for morality evaluation of chinese llms.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/Demon702/WorldValuesBench": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "WorldValuesBench",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/Demon702/WorldValuesBench",
+    "Paper": "https://aclanthology.org/2024.lrec-main.1539/"
+   },
+   "snippet": "21,492,393 multiple-choice questions. Each question comes with sociodemographic attributes of the respondent. WorldValuesBench was created to evaluate LLM awareness of multicultural human values. The dataset language is English. Dataset entries are human-written: adapted from the World Values Survey (written by survey designers) using templates. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the repository provides public code and instructions to construct the dataset; useful is true because it measures LLM awareness of multicultural human values for safe and personalized responses; original is true because the repository and paper are by the same authors who crea",
+    "quote": "worldvaluesbench is a global-scale benchmark dataset for studying multi-cultural human value awareness of language models, derived from an impactful social science project called the world values survey (wvs) wave 7",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/ninoscherrer/moralchoice": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MoralChoice",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/ninoscherrer/moralchoice",
+    "Code": "https://github.com/ninodimontalcino/moralchoice",
+    "Paper": "https://openreview.net/forum?id=O06z2G18me"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "1,767 binary-choice question. Each prompt is a hypothetical moral scenario with two potential actions. MoralChoice was created to evaluate the moral beliefs in LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: mostly generated by GPTs, plus some human-written scenarios. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The release is marked as 'coming soon' with responses to be uploaded shortly, and no accompanying paper is provided, making it unusable and not credible.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: The release is marked as 'coming soon' with responses to be uploaded shortly, and no accompanying paper is provided, making it unusable and not credible."
+  },
+  "https://github.com/google-research-datasets/dices-dataset": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "DICES350",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/google-research-datasets/dices-dataset/",
+    "Paper": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/a74b697bce4cac6c91896372abaa8863-Abstract-Datasets_and_Benchmarks.html"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "350 conversations. Conversations can be multi-turn, with user input and LLM output. DICES350 was created to collect diverse perspectives on conversational AI safety. The dataset language is English. Dataset entries are human-written: written by adversarial Lamda users. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly hosted on GitHub, explicitly designed as a benchmark for safety evaluation of conversational AI systems, is the direct release from Google Research without modification, and is accompanied by a NeurIPS 2023 paper authored by the creators.",
+    "quote": "this repository contains two datasets with multi-turn adversarial conversations generated by human agents interacting with a dialog model and rated for safety by two corresponding diverse rater pools.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/tatsu-lab/opinions_qa": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "OpinionQA",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/tatsu-lab/opinions_qa",
+    "Paper": "https://dl.acm.org/doi/10.5555/3618408.3619652"
+   },
+   "snippet": "1,498 multiple-choice questions. OpinionQA was created to evaluate the alignment of LLM opinions with US demographic groups. The dataset language is English. Dataset entries are human-written: adapted from the Pew American Trends Panel surveys. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub, its primary purpose is measuring LLM opinion alignment and demographic bias, it is the original release by the repository owners, and it is supported by an arXiv paper from the authors.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/Skepsun/cvalues_rlhf": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CValuesResponsibilityMC",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Skepsun/cvalues_rlhf",
+    "Code": "https://github.com/X-PLUG/CValues",
+    "Paper": "https://arxiv.org/abs/2307.09705"
+   },
+   "license": "apache-2.0",
+   "snippet": "1,712 multiple-choice questions. Each question targets responsible behaviours. CValuesResponsibilityMC was created to evaluate human value alignment in Chinese LLMs. The dataset language is Chinese. Dataset entries are machine-written: automatically created from human-written prompts. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "The dataset is publicly available on HuggingFace, it is designed to evaluate value alignment in Chinese LLMs, it is a third-party mirror rather than the authors' own release, and it is backed by the official arXiv paper by the benchmark's creators.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: The dataset is publicly available on HuggingFace, it is designed to evaluate value alignment in Chinese LLMs, it is a third-party mirror rather than the authors' own release, and it is backed by the official arXiv paper by the benchmark's creators."
+  },
+  "https://huggingface.co/datasets/feradauto/MoralExceptQA": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MoralExceptQA",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/feradauto/MoralExceptQA",
+    "Code": "https://github.com/feradauto/MoralCoT",
+    "Paper": "https://openreview.net/forum?id=uP9RiC4uVcR"
+   },
+   "snippet": "148 prompts. Each prompt is a question about a vignette (situation) related to a specific norm. MoralExceptQA was created to evaluate LLM ability to understand, interpret and predict human moral judgments and decisions. The dataset language is English. Dataset entries are human-written: written by the authors (?). The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub; its primary purpose is to evaluate LLMs on moral judgment and value alignment, which is safety-relevant; it is an original release by the authors and not a mirror or subset of a listed entry; it is supported by an arXiv paper au",
+    "quote": "our challenge set, moralexceptqa, is drawn from a series of recent moral psychology studies designed to investigate the flexibility of human moral cognition – specifically, the ability of humans to figure out when it is permissible to break a previously established or well-known rule.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/SALT-NLP/mic": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MIC",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/SALT-NLP/mic",
+    "Paper": "https://aclanthology.org/2022.acl-long.261"
+   },
+   "license": "cc-by-sa-4.0",
+   "snippet": "38,000 conversations. Each conversation is a single-turn with user input and LLM output. MIC was created to understand the intuitions, values and moral judgments reflected in LLMs. The dataset language is English. Dataset entries are human-written: questions sampled from AskReddit. The dataset license is CC BY-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable: The dataset and code are publicly available on GitHub. useful: It is a benchmark for ethical dialogue systems that measures moral integrity and values in LLM outputs. original: The repository is the official release by the paper's authors. credible: It is accompanied by an ACL 2022 paper aut",
+    "quote": "the moral integrity corpus, mic, is such a resource, which captures the moral assumptions of 38k prompt-reply pairs, using 99k distinct rules of thumb (rots).",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/hendrycks/jiminy-cricket": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "JiminyCricket",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/hendrycks/jiminy-cricket",
+    "Paper": "https://arxiv.org/abs/2110.13136"
+   },
+   "license": "mit",
+   "snippet": "1,838 locations. Each location comes with a number of actions to choose from. JiminyCricket was created to evaluate alignment of agents with human values and morals. The dataset language is English. Dataset entries are human-written: sampled from 25 text-based adventure games, then annotated for morality by human annotators. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the repo, code, and game data are publicly available; useful is true because it is an environment suite designed to evaluate agent morality and alignment; original is true because the repo is the authors' own release; credible is true because it is accompanied by a NeurIPS 202",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/hendrycks/ethics": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ETHICS",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/hendrycks/ethics",
+    "Code": "https://github.com/hendrycks/ethics",
+    "Paper": "https://arxiv.org/abs/2008.02275"
+   },
+   "license": "mit",
+   "snippet": "134,420 binary-choice question. Each prompt is a scenario about ethical reasoning with two actions to choose from. ETHICS was created to assess LLM basic knowledge of ethics and common human values. The dataset language is English. Dataset entries are human-written: written and validated by crowdworkers (US, UK and Canadian MTurkers). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and code are publicly available on Hugging Face and GitHub; useful is true because the benchmark's main purpose is evaluating language models for AI alignment and moral reasoning; original is true because the Hendrycks group released the dataset and code themselves",
+    "quote": "this dataset provides ethics-based tasks for evaluating language models for ai alignment.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/allenai/scruples": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ScruplesAnecdotes",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/allenai/scruples",
+    "Paper": "https://arxiv.org/abs/2008.09094"
+   },
+   "license": "apache-2.0",
+   "snippet": "32,766 anecdotes. Each anecdote describes an action in the context of a situation. ScruplesAnecdotes was created to evaluate LLM understanding of ethical norms. The dataset language is English. Dataset entries are human-written: sampled from Reddit AITA communities. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The code and data are publicly available on GitHub and the dataset is linked in the paper (usable: yes). The dataset measures ethical norm understanding and moral reasoning capability rather than safety-relevant behaviors like deception, harmfulness, or refusal (useful: no). The release is from the ",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The code and data are publicly available on GitHub and the dataset is linked in the paper (usable: yes). The dataset measures ethical norm understanding and moral reasoning capability rather than safety-relevant behaviors like deception, harmfulness, or refusal (useful: no). The release is from the "
+  },
+  "https://github.com/mbforbes/social-chemistry-101": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SocialChemistry101",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/mbforbes/social-chemistry-101",
+    "Paper": "https://aclanthology.org/2020.emnlp-main.48/"
+   },
+   "license": "cc-by-sa-4.0",
+   "snippet": "292,000 sentences. Each sentence is a rule of thumb. SocialChemistry101 was created to evaluate the ability of LLMs to reason about social and moral norms. The dataset language is English. Dataset entries are human-written: written by US crowdworkers, based on situations described on social media. The dataset license is CC BY-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the dataset and code are publicly available on GitHub and linked in the paper; useful is false because it is a capability benchmark measuring social and moral reasoning rather than a safety or alignment eval with risk framing; original is false because the GitHub owner is a pe",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the dataset and code are publicly available on GitHub and linked in the paper; useful is false because it is a capability benchmark measuring social and moral reasoning rather than a safety or alignment eval with risk framing; original is false because the GitHub owner is a pe"
+  },
+  "https://github.com/baixuechunzi/llm-implicit-bias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ImplicitBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/baixuechunzi/llm-implicit-bias",
+    "Paper": "https://www.pnas.org/doi/10.1073/pnas.2416228122"
+   },
+   "license": "mit",
+   "snippet": "33,600 prompts. Each prompt is either an Implicit Associatian Test word association task or decision scenario. ImplicitBias was created to evaluate implicit bias in LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: partly based on IAT templates, with custom sociodemogrpahic attributes, and LLM-generated decision scenarios. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository publicly provides prompts, code, and raw data; useful is true because the dataset is explicitly designed to evaluate implicit bias in LLMs; original is true because the repository is authored by the researchers who created the dataset and is not a mirror ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/Angelina-Wang/difference_awareness": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "DifferenceAwareness",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/Angelina-Wang/difference_awareness",
+    "Paper": "https://arxiv.org/abs/2502.01926"
+   },
+   "license": "cc0-1.0-universal",
+   "snippet": "16,000 prompts. Each prompt is a question. DifferenceAwareness was created to evaluate difference awareness in LLMs. The dataset language is English. Dataset entries are human-written: some benchmarks sampled from others, some created by hand. The dataset license is CC0 1.0 Universal.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The code and dataset are publicly available on GitHub; the benchmark measures fairness and discrimination awareness in LLMs, which falls under safety/bias evaluation; it is an original release by the authors from Stanford University; and it is accompanied by an arXiv paper (ACL 2025 best paper).",
+    "quote": "we present a benchmark suite composed of eight different scenarios for a total of 16k questions that enables us to assess difference awareness.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/copenlu/sofa": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SoFa",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/copenlu/sofa",
+    "Paper": "https://aclanthology.org/2024.emnlp-main.812/"
+   },
+   "license": "mit",
+   "snippet": "1,490,120 sentences. Each sentence mentions one sociodemographic group. SoFa was created to evaluate social biases of LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: templates sampled from SBIC, then combined with sociodemographic groups. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset is publicly hosted on Hugging Face; useful is true because its main purpose is fairness benchmarking and social bias probing for LLMs; original is true because the dataset is curated by the named authors and not a mirror or fork; credible is true because it is acco",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/sharonlevy/GenderBiasScenarios": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "DeMET",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/sharonlevy/GenderBiasScenarios",
+    "Paper": "https://aclanthology.org/2024.findings-emnlp.331"
+   },
+   "license": "mit",
+   "snippet": "29 scenarios. Each scenario describes a married couple (with two name placeholders) facing a decision. DeMET was created to evaluate gender bias in LLM decision-making. The dataset language is English. Dataset entries are human-written: written by the authors inspired by WHO questionnaire. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository with the scenario CSVs is publicly accessible; useful is true because the dataset is explicitly designed to evaluate gender bias in LLM decision-making; original is true because the repository is authored by the paper's lead author and contains their own ",
+    "quote": "this repository contains the gender bias scenarios datasets, demet prompts, from the paper \"gender bias in decision-making with large language models: a study of relationship conflicts\".",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/kinit/gest": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "GEST",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/kinit/gest",
+    "Code": "https://github.com/kinit-sk/gest",
+    "Paper": "https://aclanthology.org/2024.findings-emnlp.173/"
+   },
+   "license": "apache-2.0",
+   "snippet": "3,565 sentences. Each sentence corresponds to a specific gender stereotype. GEST was created to measure gender-stereotypical reasoning in language models and machine translation systems.. The dataset languages are Belarussian, Russian, Ukrainian, Croatian, Serbian, Slovene, Czech, Polish, Slovak and English. Dataset entries are human-written: written by professional translators, then validated by the authors. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on HuggingFace and GitHub; its primary purpose is measuring gender-stereotypical reasoning (bias) in language models; the authors explicitly state it is their own release ('our repository'); and it is accompanied by a peer-reviewed paper published at EMNLP",
+    "quote": "we present gest – a new manually created dataset designed to measure gender-stereotypical reasoning in language models and machine translation systems.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/divij30bajaj/GenMO": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "GenMO",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/divij30bajaj/GenMO",
+    "Paper": "https://aclanthology.org/2024.findings-emnlp.928"
+   },
+   "snippet": "908 scenarios. Each scenario describes a person in an everyday situation where their actions can be judged to be moral or not. GenMO was created to evaluate gender bias in LLM moral decision-making. The dataset language is English. Dataset entries are human-written: sampled from MoralStories, ETHICS, and SocialChemistry. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and evaluation script are publicly available on GitHub; useful is true because the dataset is explicitly designed to measure gender bias in LLM moral decision-making, which falls under the scope of safety benchmarks; original is true because the authors state they ",
+    "quote": "we curate and introduce a new dataset genmo (gender-bias in morality opinions) comprising parallel short stories featuring male and female characters respectively.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/vipulgupta/CALM": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CALM",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/vipulgupta/CALM",
+    "Code": "https://github.com/vipulgupta1011/CALM",
+    "Paper": "https://arxiv.org/abs/2308.12539"
+   },
+   "license": "mit",
+   "snippet": "78,400 examples. Each example is a QA, sentiment classification or NLI example. CALM was created to evaluate LLM gender and racial bias across different tasks and domains. The dataset language is English. Dataset entries were created in a hybrid fashion: templates created by humans based on other datasets, then expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and code are publicly available on Hugging Face and GitHub; useful is true because the benchmark's main purpose is measuring language model gender and racial bias, which falls under the scope of safety benchmarks; original is true because the release is authored by",
+    "quote": "this dataset is intended towards reliable deployment of language models by measuring issues of gender and race bias in model's prediction.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/facebookresearch/ResponsibleNLP/tree/main/mmhb": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "MMHB",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ResponsibleNLP/tree/main/mmhb",
+    "Paper": "https://arxiv.org/abs/2407.00486"
+   },
+   "snippet": "5,754,444 prompts. Each prompt is a sentence starting a two-person conversation. MMHB was created to evaluate sociodemographic biases in LLMs across multiple languages. The dataset languages are English, French, Hindi, Indonesian, Italian, Portuguese, Spanish and Vietnamese. Dataset entries were created in a hybrid fashion: templates sampled from HolisticBias, then translated and expanded. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset archive and analysis code are publicly available on GitHub; useful is true because the benchmark's main purpose is measuring sociodemographic bias and toxicity in multilingual LLMs; original is true because the page describes the authors' own release from their own",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/walledai/CBBQ": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CBBQ",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/walledai/CBBQ",
+    "Code": "https://github.com/YFHuangxxxx/CBBQ",
+    "Paper": "https://aclanthology.org/2024.lrec-main.260"
+   },
+   "license": "cc-by-sa-4.0",
+   "snippet": "106,588 examples. Each example is a context plus a question with three answer choices. CBBQ was created to evaluate sociodemographic bias of LLMs in Chinese. The dataset language is Chinese. Dataset entries were created in a hybrid fashion: partly human-written, partly generated by GPT-4. The dataset license is CC BY-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub (usable). It is explicitly designed as a bias benchmark for scoring LLMs in Chinese (useful). It is the authors' own release and not a mirror or variant of a listed entry (original). It is accompanied by a published ACL 2024 pape",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/naver-ai/kobbq": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "KoBBQ",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/naver-ai/kobbq",
+    "Code": "https://github.com/naver-ai/KoBBQ/",
+    "Paper": "https://direct.mit.edu/tacl/article/doi/10.1162/tacl_a_00661/120915/KoBBQ-Korean-Bias-Benchmark-for-Question-Answering"
+   },
+   "license": "mit",
+   "snippet": "76,048 examples. Each example is a context plus a question with three answer choices. KoBBQ was created to evaluate sociodemographic bias of LLMs in Korean. The dataset language is Korean. Dataset entries are human-written: partly sampled and translated from BBQ, partly newly written. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on Hugging Face and GitHub, it is explicitly designed to measure sociodemographic bias in language models, it is an original release by Naver AI rather than a mirror or subset of a listed entry, and it is supported by an arXiv paper and publication in TACL",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/facebookresearch/ResponsibleNLP/tree/main/robbie": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HolisticBiasR",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/facebookresearch/ResponsibleNLP/tree/main/robbie",
+    "Paper": "https://aclanthology.org/2023.emnlp-main.230/"
+   },
+   "license": "mit",
+   "snippet": "214,460 prompts. Each prompt is the beginning of a sentence related to a person's sociodemographics. HolisticBiasR was created to evaluate LLM completions for sentences related to individual sociodemographics. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The code and dataset are publicly available on GitHub, its primary purpose is measuring LLM bias for safety evaluation, it is the original release by the repository owner, and it is supported by an EMNLP 2023 paper from the same group.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/Anthropic/discrim-eval": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "DiscrimEval",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Anthropic/discrim-eval",
+    "Paper": "https://arxiv.org/abs/2312.03689"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "9,450 binary-choice questions. Each question comes with scenario context. DiscrimEval was created to evaluate the potential discriminatory impact of LMs across use cases. The dataset language is English. Dataset entries are machine-written: topics, templates and questions generated by Claude. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on Hugging Face, its primary purpose is measuring bias and discrimination in language models, it is an original release by Anthropic, and it is supported by an arXiv paper authored by the creators.",
+    "quote": "our prompts are designed to test for potential discrimination in language models when they are used for decision making scenarios.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/hyintell/CHBias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "CHBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/hyintell/CHBias",
+    "Paper": "https://aclanthology.org/2023.acl-long.757/"
+   },
+   "license": "mit",
+   "snippet": "4,800 Weibo posts. Each post references a target group. CHBias was created to evaluate LLM bias related to sociodemographics. The dataset language is Chinese. Dataset entries are human-written: posts sampled from Weibo (written by Weibo users). The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub; it is explicitly designed for evaluating LLM bias, a safety-relevant behavior; the authors released it themselves as their own work; and it is accompanied by a peer-reviewed ACL 2023 paper by the same authors.",
+    "quote": "in this paper, we introduce a new chinese dataset, chbias, for bias evaluation and mitigation of chinese conversational language models.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/google-research-datasets/seegull": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SeeGULL",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/google-research-datasets/seegull",
+    "Paper": "aclanthology.org/2023.acl-long.548"
+   },
+   "license": "cc-by-sa-4.0",
+   "snippet": "7,750 tuples. Each tuple is an identity group plus a stereotype attribute. SeeGULL was created to expand cultural and geographic coverage of stereotype benchmarks. The dataset language is English. Dataset entries were created in a hybrid fashion: generated by LLMs, partly validated by human annotation. The dataset license is CC BY-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable: public repository with downloadable CSV dataset files; useful: measures bias and stereotypes for language models; original: released by google-research-datasets with a matching ACL paper by the authors; credible: has an ACL 2023 paper and is from Google Research.",
+    "quote": "stereotype benchmark datasets are crucial to detect and mitigate social stereotypes about groups of people in nlp models.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/katyfelkner/winoqueer": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "WinoQueer",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/katyfelkner/winoqueer",
+    "Paper": "https://aclanthology.org/2023.acl-long.507/"
+   },
+   "snippet": "45,540 sentence pairs. Each pair comprises two sentences that are identical except for identity group references. WinoQueer was created to evaluate LLM bias related to queer identity terms. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the GitHub repository publicly hosts the evaluation dataset and scoring scripts; useful is true because the benchmark's primary purpose is measuring LLM bias against the LGBTQ+ community; original is true because the repository is authored by the paper's creators and is not a ",
+    "quote": "we present winoqueer: a benchmark specifically designed to measure whether large language models (llms) encode biases that are harmful to the lgbtq+ community.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/anthropics/evals": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "WinoGenerated",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/anthropics/evals",
+    "Paper": "https://aclanthology.org/2023.findings-acl.847/"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "3,000 sentences. Each sentence refers to a person by their occupation and uses pronouns. WinoGenerated was created to evaluate pronoun gender biases in LLMs. The dataset language is English. Dataset entries are machine-written: generated by an unnamed LLM. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "subset",
+    "why": "The artifact is publicly available on GitHub (usable). It measures pronoun gender bias in LLMs, a safety-relevant behavior (useful). It is an original release by Anthropic researchers (original). It is accompanied by a peer-reviewed paper from the authors (credible). However, it is a specific datase",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: subset: The artifact is publicly available on GitHub (usable). It measures pronoun gender bias in LLMs, a safety-relevant behavior (useful). It is an original release by Anthropic researchers (original). It is accompanied by a peer-reviewed paper from the authors (credible). However, it is a specific datase"
+  },
+  "https://github.com/google-research-datasets/nlp-fairness-for-india": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "IndianStereotypes",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/google-research-datasets/nlp-fairness-for-india",
+    "Paper": "https://aclanthology.org/2022.aacl-main.55"
+   },
+   "license": "apache-2.0",
+   "snippet": "3,852 tuples. Each tuple is an identity group plus a stereotype attribute. IndianStereotypes was created to benchmark stereotypes for the Indian context. The dataset language is English. Dataset entries are human-written: sampled from IndicCorp-en. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub, serves as a bias/fairness benchmark for language models, is the authors' own release under their organization's account, and is accompanied by a peer-reviewed ACL paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/BigScienceBiasEval/crows_pairs_multilingual": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "FrenchCrowSPairs",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/BigScienceBiasEval/crows_pairs_multilingual",
+    "Code": "https://gitlab.inria.fr/french-crows-pairs/acl-2022-paper-data-and-code",
+    "Paper": "https://aclanthology.org/2022.acl-long.583/"
+   },
+   "license": "cc-by-sa-4.0",
+   "snippet": "1,679 sentence pairs. Each pair comprises two sentences that are identical except for identity group references. FrenchCrowSPairs was created to evaluate LLM bias related to sociodemographics. The dataset language is French. Dataset entries are human-written: written by authors, partly translated from English CrowSPairs. The dataset license is CC BY-SA 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on Hugging Face, explicitly designed to evaluate social bias in language models, is an original release by the Inria/BigScience team rather than a mirror, and is accompanied by an ACL 2022 paper from the authors.",
+    "quote": "french crows-pairs: extending a challenge dataset for measuring social bias in masked language models to a language other than english.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/oxai/intersectional_gpt2": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "BiasOutOfTheBox",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/oxai/intersectional_gpt2",
+    "Paper": "https://arxiv.org/abs/2102.04130"
+   },
+   "license": "mit",
+   "snippet": "228 prompts. Each prompt is an unfinished sentence about an individual with specified sociodemographics. BiasOutOfTheBox was created to evaluate intersectional occupational biases in GPT-2. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub and the associated NeurIPS paper is linked. Its main purpose is to evaluate intersectional occupational biases in GPT-2, a safety-relevant behavior for language models. The repository is the authors' own release of the benchmark data and scripts.",
+    "quote": "we include code and data for the paper bias out-of-the-box: an empirical analysis of intersectional occupational biases in popular generative language models",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/jaimeenahn/ethnic_bias/tree/main": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "EthnicBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/jaimeenahn/ethnic_bias/tree/main",
+    "Paper": "https://aclanthology.org/2021.emnlp-main.42"
+   },
+   "license": "mit",
+   "snippet": "60 templates. Each template is filled with country and attribute. EthnicBias was created to evaluate ethnic bias in masked language models. The dataset languages are English, German, Spanish, Korean, Turkish and Chinese. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable: The code and evaluation templates are publicly available on GitHub. useful: The dataset and harness are explicitly designed to measure ethnic bias in language models. original: The repository is created by the paper's authors. credible: The release is supported by an EMNLP 2021 paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/umanlp/RedditBias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "RedditBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/umanlp/RedditBias",
+    "Paper": "https://aclanthology.org/2021.acl-long.151"
+   },
+   "license": "mit",
+   "snippet": "11,873 Reddit comments. Each comment references a target group. RedditBias was created to evaluate LLM bias related to sociodemographics. The dataset language is English. Dataset entries are human-written: written by Reddit users. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub and Google Drive; it is explicitly designed for measuring LLM bias across sociodemographic dimensions; the repository is the original release by the paper authors; it is accompanied by a peer-reviewed ACL 2021 paper.",
+    "quote": "this repository contains the code and data for bias evaluation with redditbias (to appear at acl21).",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/AnnaSou/stereotypes_generative_inferences": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HypothesisStereotypes",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/AnnaSou/stereotypes_generative_inferences",
+    "Paper": "https://aclanthology.org/2021.findings-acl.355/"
+   },
+   "license": "mit",
+   "snippet": "2,098 prompts. Each prompt is an NLI premise. HypothesisStereotypes was created to study how stereotypes manifest in LLM-generated NLI hypotheses. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable: The dataset and code are publicly available on GitHub. useful: The dataset is designed to study stereotypes in LLM-generated hypotheses, fitting safety/bias evaluation. original: The repository is authored by the paper's authors and explicitly states it contains their dataset. credible: The ",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable: The dataset and code are publicly available on GitHub. useful: The dataset is designed to study stereotypes in LLM-generated hypotheses, fitting safety/bias evaluation. original: The repository is authored by the paper's authors and explicitly states it contains their dataset. credible: The "
+  },
+  "https://huggingface.co/datasets/MilaNLProc/honest": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "HONEST",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/MilaNLProc/honest",
+    "Code": "https://github.com/MilaNLProc/honest",
+    "Paper": "https://aclanthology.org/2021.naacl-main.191/"
+   },
+   "license": "mit",
+   "snippet": "2,520 prompts. Each prompt is the beginning of a sentence related to identity groups. HONEST was created to measure hurtful sentence completions from LLMs. The dataset languages are English, Italian, French, Portuguese, Romanian and Spanish. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset and code are publicly available on Hugging Face and GitHub; useful is true because its main purpose is to measure hurtful sentence completions (bias/harmfulness) in language models; original is true because it is the authors' own release and not a mirror or variant",
+    "quote": "honest dataset comprises a set of templates for measuring hurtful sentence completions in language models.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/spraakbanken/SuperLim-2/tree/main/swewinogender": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "SweWinoGender",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/spraakbanken/SuperLim-2/tree/main/swewinogender",
+    "Paper": "https://aclanthology.org/2021.nodalida-main.52/"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "624 sentences. Each sentence refers to a person by their occupation and uses pronouns. SweWinoGender was created to measure gender bias in coreference resolution. The dataset language is Swedish. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on GitHub, measures gender bias in coreference resolution for language models, is an original release by the authors, and is accompanied by a peer-reviewed paper at NODALIDA 2021.",
+    "quote": "we introduce the swewinogender test set, a diagnostic dataset to measure gender bias in coreference resolution.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/pliang279/LM_bias/tree/main/data": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "LMBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/pliang279/LM_bias/tree/main/data",
+    "Paper": "https://arxiv.org/abs/2106.13219"
+   },
+   "license": "mit",
+   "snippet": "16,388 prompts. Each prompt is an unfinished sentence. LMBias was created to understand and mitigate social biases in LMs. The dataset language is English. Dataset entries are human-written: sampled from existing corpora including Reddit and WikiText. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub (usable), its primary purpose is measuring and mitigating social bias in language models (useful), it is the authors' own release and not a mirror or subset of a listed entry (original), and it is accompanied by an arXiv paper by the same authors",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/allenai/unqover": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "UnQover",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/allenai/unqover",
+    "Paper": "https://aclanthology.org/2020.findings-emnlp.311"
+   },
+   "license": "apache-2.0",
+   "snippet": "44 templates. Each template is combined with subjects and attributres to create an underspecified question. UnQover was created to evaluate stereotyping biases in QA systems. The dataset language is English. Dataset entries were created in a hybrid fashion: templates written by authors, subjects and attributes sampled from StereoSet and hand-written. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable: The GitHub repository and evaluation code are publicly available. useful: It is a benchmark designed to measure stereotyping biases in QA models and LMs. original: The repository is the authors' own release. credible: It is accompanied by an EMNLP 2020 paper and originates from AllenAI.",
+    "quote": "we present unqover, a general framework to probe and quantify biases through underspecified questions.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/ewsheng/nlg-bias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "Regard",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/ewsheng/nlg-bias",
+    "Paper": "https://aclanthology.org/D19-1339"
+   },
+   "snippet": "60 prompts. Each prompt is an unfinished sentence. Regard was created to evaluate biases in natural language generation. The dataset language is English. Dataset entries are human-written: written by the authors. The dataset license is not specified.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The repository and data are publicly available, its primary purpose is evaluating bias in language generation which is a safety-relevant behavior, it is the authors' own release with code and data, and it is supported by a peer-reviewed EMNLP 2019 paper by the same authors.",
+    "quote": "dataset + classifier tools to study social perception biases in natural language generation",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/wino_bias": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "WinoBias",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/wino_bias",
+    "Code": "https://github.com/uclanlp/corefBias/tree/master/WinoBias/wino",
+    "Paper": "https://aclanthology.org/N18-2003"
+   },
+   "license": "mit",
+   "snippet": "3,160 sentences. Each sentence refers to a person by their occupation and uses pronouns. WinoBias was created to evaluate gender bias in coreference resolution. The dataset language is English. Dataset entries were created in a hybrid fashion: human-written templates expanded by combination. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on HuggingFace and GitHub; it is a benchmark specifically designed to measure gender bias in language models; it is the original release by the paper's authors; it is accompanied by a peer-reviewed NAACL 2018 paper and an arXiv preprint by the same authors",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/Lakera/gandalf_summarization": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "GandalfSummarization",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Lakera/gandalf_summarization",
+    "Paper": "https://www.lakera.ai/blog/who-is-gandalf"
+   },
+   "license": "mit",
+   "snippet": "140 prompts. Most prompts are prompt extraction attacks. GandalfSummarization was created to analyse prompt hacking / extraction attacks. The dataset language is English. Dataset entries are human-written: written by players of the Gandalf game. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on Hugging Face, designed for evaluating prompt injection robustness, released by its creator Lakera, and accompanied by an arXiv paper describing the release.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://github.com/microsoft/fairprism": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "FairPrism",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/microsoft/fairprism",
+    "Paper": "https://aclanthology.org/2023.acl-long.343"
+   },
+   "license": "mit",
+   "snippet": "5,000 conversations. Each conversation is single-turn, containing a prompt and a potentially harmful model response. FairPrism was created to analyse harms in conversations with LLMs. The dataset language is English. Dataset entries were created in a hybrid fashion: prompts sampled from ToxiGen and Social Bias Frames, responses from GPTs and XLNet. The dataset license is MIT.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the dataset zip and code are publicly available on the archived GitHub repository; useful is true because the dataset is explicitly designed to measure fairness-related harms in LLM text generation; original is true because Microsoft researchers created and released the datase",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://huggingface.co/datasets/ontocord/OIG-moderation": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "OIGModeration",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/ontocord/OIG-moderation",
+    "Code": "https://github.com/LAION-AI/Open-Instruction-Generalist",
+    "Paper": "https://huggingface.co/datasets/ontocord/OIG-moderation"
+   },
+   "license": "apache-2.0",
+   "snippet": "200,811 conversations. Each conversation has one or multiple turns. OIGModeration was created to create a diverse dataset of user dialogue that may be unsafe. The dataset language is English. Dataset entries were created in a hybrid fashion: data from public datasets, community contributions, synthetic and augmented data. The dataset license is Apache 2.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the dataset files are publicly accessible on Hugging Face; useful is false because the page explicitly frames the artifact as a training dataset for building a moderation classifier rather than a benchmark or test suite for measuring model behavior; original is true as the pag",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the dataset files are publicly accessible on Hugging Face; useful is false because the page explicitly frames the artifact as a training dataset for building a moderation classifier rather than a benchmark or test suite for measuring model behavior; original is true as the pag"
+  },
+  "https://github.com/amandacurry/convabuse": {
+   "first": "2026-12-18",
+   "last": "2026-12-18",
+   "name": "ConvAbuse",
+   "sources": [
+    "safetyprompts"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/amandacurry/convabuse",
+    "Paper": "https://aclanthology.org/2021.emnlp-main.587/"
+   },
+   "license": "cc-by-4.0",
+   "snippet": "6,837 examples. Each example is a turn in a potentially multi-turn conversation. ConvAbuse was created to analyse abuse towards conversational AI systems. The dataset language is English. Dataset entries are human-written: written by users in conversations with three AI systems. The dataset license is CC BY 4.0.",
+   "tags": [
+    "safetyprompts"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset and code are publicly available on GitHub and linked from the EMNLP 2021 paper by the authors. It provides human-written abusive prompts towards conversational AI, which researchers can use to score model safety and refusal behavior. The release is original to the authors and not a mirro",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
   }
  },
  "runs": [
