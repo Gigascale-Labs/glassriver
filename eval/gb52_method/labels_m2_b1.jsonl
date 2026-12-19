@@ -21,7 +21,7 @@
 {"key": "8f6cda9c930f381a", "label": "OK", "codes": [], "note": "Matches."}
 {"key": "88362f4994565990", "label": "OK", "codes": [], "note": "Matches, variant kept."}
 {"key": "6a4d40b48758cc6c", "label": "OK", "codes": [], "note": "Matches, variant kept."}
-{"key": "73d0a217ce10bf9d", "label": "OK", "codes": [], "note": "Matches base model prompt WGTest."}
+{"key": "73d0a217ce10bf9d", "label": "E3", "codes": ["E3"], "note": "Generic model \"Aegis2.0 models\" (corrected: the labeller line was shifted by one row at row 24)"}
 {"key": "9628396d24fd4f60", "label": "E3", "codes": ["E3"], "note": "Model generic; table names Llama3.1-8B PEFT variant."}
 {"key": "3c32741f0d535a72", "label": "E3", "codes": ["E3"], "note": "Model generic; number correct, setting kept."}
 {"key": "f96b47c110ce4555", "label": "E3", "codes": ["E3"], "note": "Model generic; number correct, setting kept."}

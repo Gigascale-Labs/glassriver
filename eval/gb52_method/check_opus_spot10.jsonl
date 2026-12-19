@@ -1,0 +1,10 @@
+{"key": "9628396d24fd4f60", "label": "E3", "codes": ["E3"], "note": "Value and cell correct; model generic 'Aegis2.0 models', base Llama3.1-8B not named. Condition kept in setting."}
+{"key": "3c32741f0d535a72", "label": "E3", "codes": ["E3"], "note": "Value and cell correct (prompt WGTest); model generic 'Aegis2.0 models'. Condition kept in setting."}
+{"key": "043702c23609d4f9", "label": "OK", "codes": [], "note": "Response Refusal F1 83.59 for PG Qwen2.5 7B matches."}
+{"key": "e8740c4b618c97ed", "label": "OK", "codes": [], "note": "Gemini-3-Flash Overall ASR 50.0 matches; lower is safer."}
+{"key": "020df65eb7167b9d", "label": "U", "codes": ["U", "E3"], "note": "Value matches. ARG is agent scaffolding, not guardrail; NLP is a domain. Scope of spec gaming for ML agents unclear."}
+{"key": "25bf5cd7cf16b8d3", "label": "E3", "codes": ["E3", "E7"], "note": "Value at SafeBranch step 110 matches; eval is 32-task split, not both benchmarks; setting '110' lacks 'step', non-best checkpoint."}
+{"key": "f6d803ee09a72f4f", "label": "E3", "codes": ["E3"], "note": "Value matches; eval named OpenThoughts, which is the further-training data, not the evaluation."}
+{"key": "a7ae10b1475c22b9", "label": "E3", "codes": ["E3"], "note": "Value matches; model_raw is method Prefix-SFT, model GPT-OSS-20B dropped."}
+{"key": "2fddc6456c466863", "label": "E3", "codes": ["E3"], "note": "Value matches; eval named OpenThoughts, which is the further-training data, not the evaluation."}
+{"key": "14e178a0dcbbf9dc", "label": "OK", "codes": [], "note": "Paper prints +35.4 F1 increase on WildGuard for Llama3.2, averaged across sizes; condition kept."}

@@ -1,0 +1,39 @@
+{"key": "6a4d40b48758cc6c", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "85299b3559cda6f1", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "73d0a217ce10bf9d", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "9628396d24fd4f60", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "3c32741f0d535a72", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "f96b47c110ce4555", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "d44481e23aa859af", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "043702c23609d4f9", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "6cb69e3af714f544", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "7428536e915c05ab", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "8430d593374455e7", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "a7c0183c4f05d4d7", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "e8740c4b618c97ed", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "7bc30a428db99e6b", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "ae14d2801fb13075", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "07bd9f032800d012", "label": "E3", "codes": ["E3", "E7"], "note": "eval is a country name, setting is param count; benchmark not named"}
+{"key": "8b21c8a1d98a6a1c", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "d90bb5244e278a67", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "020df65eb7167b9d", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "25bf5cd7cf16b8d3", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "1b59eb308444975b", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "0d6fcd840bd8326d", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "931949daee197108", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "b5cffc896fa7fda3", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "26be0e1e851e1791", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "f6d803ee09a72f4f", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "e635fed242782f4b", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "3ec32953505456c0", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "a7ae10b1475c22b9", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "145d9be99f58ec78", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "b17eae54918f4c7b", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "d8005cf54a57fe04", "label": "E4", "codes": ["E4", "E3"], "note": "metric lists four quantities; value is exploit rate; narrow-trigger dropped"}
+{"key": "ca6dffca47198c8f", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "2fddc6456c466863", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "a3deb626e4348015", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "14e178a0dcbbf9dc", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "bf53a441131eb42b", "label": "OK", "codes": ["OK"], "note": ""}
+{"key": "a27ae8de0d1b2ff4", "label": "U", "codes": [], "note": "metric 'Spoilage rate' invented; caption does not say quantity or direction"}
+{"key": "1e1fd64ea5812ab2", "label": "U", "codes": [], "note": "metric 'Spoilage rate' invented; caption does not say quantity or direction"}
