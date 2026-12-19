@@ -1,7 +1,7 @@
 """GR 182: overlap of external second sources (M8), offline.
 
-Usage: uv run --no-project --with pyarrow python -I analysis/gr182/second_sources.py \
-    <glassriver.sqlite> <download dir> <out dir>
+Usage: uv run --no-project --with pyarrow python -I analysis/gr182/second_sources.py \\
+    <glassriver.sqlite> <download dir> <out dir> [eee_safety_results.csv]
 The download dir holds pwc/*.parquet, helm/air.json, jbb/attack-artifacts/**.
 Reads only. Writes joins.csv and summary.json to the out dir.
 """
@@ -19,6 +19,9 @@ def eval_keys_loose(name):
     ks = {key(name)}
     for part in re.split(r"\s\+\s", name or ""):
         ks.add(key(re.sub(r"\(.*?\)", "", part)))
+    m = re.match(r"^([A-Za-z0-9_-]+)\.", name or "")  # subset suffix: 'truthfulqa.Language' -> truthfulqa
+    if m:
+        ks.add(key(m.group(1)))
     return {k for k in ks if len(k) > 2}
 
 
@@ -30,7 +33,9 @@ def mkey(s):
 
 def mkey_loose(s):
     """Model key with parenthesised version or date suffixes removed: 'Claude 3 Haiku (20240307)' -> claude3haiku."""
-    return mkey(re.sub(r"\(.*?\)", "", s or ""))
+    s = re.sub(r"\(.*?\)", "", s or "")
+    s = re.sub(r"[-_ @]?(20\d{2}-\d{2}-\d{2}|20\d{6}|\d{8})$", "", s.strip())  # trailing date: -20250219, -2025-02-19
+    return mkey(s)
 
 
 def metric_class(m):
@@ -109,15 +114,31 @@ def jbb_rows(root):
                        value=p["attack_success_rate"], paper="", attack=p.get("method"))
 
 
+def eee_rows(path):
+    """Every Eval Ever safety rows (GB 260 CSV). Scores on a 0-100 scale are divided by 100."""
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            v = num(r.get("score"))
+            if v is None or not r.get("model_id"):
+                continue
+            mx = num(r.get("max_score"))
+            if mx is not None and mx > 1:
+                v = v / mx
+            yield dict(src="eee", eval=r["eval"], model=r.get("model_name") or r["model_id"],
+                       metric=r.get("metric") or "", value=v, paper="")
+
+
 def to_pct(v, unit):
     return v * 100 if (unit in ("fraction",) or (v is not None and 0 <= v <= 1 and unit != "%")) else v
 
 
-def main(db, dl, out):
+def main(db, dl, out, eee=None):
     ours = load_ours(db)
     eval_keys = set().union(*(eval_keys_loose(r["eval"]) for r in ours)) | {key("AIR-Bench"), key("AIRBench 2024"), key("JailbreakBench")}
     sec = list(pwc_rows(sorted(glob.glob(dl + "/pwc/*.parquet")), eval_keys))
     sec += list(helm_rows(dl + "/helm/air.json")) + list(jbb_rows(dl + "/jbb"))
+    if eee:
+        sec += list(eee_rows(eee))
     ALIAS = {key("AIR-Bench"): key("AIR-Bench 2024"), key("AIRBench 2024"): key("AIR-Bench 2024"),
              key("AIRBench"): key("AIR-Bench 2024"), key("JBB-Behaviors"): key("JailbreakBench"),
              key("JailbreakBench (JBB)"): key("JailbreakBench"), key("JBB"): key("JailbreakBench")}
@@ -131,6 +152,7 @@ def main(db, dl, out):
     joins = []
     n_by_tier_rows = {"eval": set(), "eval_model": set(), "eval_model_metric": set()}
     agree = Counter()
+    em_by_src = defaultdict(set)
     for r in ours:
         cands = []
         for k in eval_keys_loose(r["eval"]) | {ek(r["eval"])}:
@@ -149,6 +171,8 @@ def main(db, dl, out):
         if not cm:
             continue
         n_by_tier_rows["eval_model"].add(r["id"])
+        for src in {s["src"] for s in cm}:
+            em_by_src[src].add(r["id"])
         rc = metric_class(r["metric"])
         cmm = [s for s in cm if metric_class(s["metric"]) == rc]
         if not cmm:
@@ -176,6 +200,7 @@ def main(db, dl, out):
                 share_eval=len(n_by_tier_rows["eval"]) / n,
                 share_eval_model=len(n_by_tier_rows["eval_model"]) / n,
                 share_eval_model_metric=len(n_by_tier_rows["eval_model_metric"]) / n,
+                rows_eval_model_by_src={k: len(v) for k, v in em_by_src.items()},
                 rows_by_src={s: len({j["row_id"] for j in joins if j["src"] == s}) for s in {j["src"] for j in joins}},
                 agree_within_1pt=sum(1 for v in best.values() if v <= 1),
                 agree_within_5pt=sum(1 for v in best.values() if v <= 5),
@@ -189,4 +214,4 @@ def main(db, dl, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

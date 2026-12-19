@@ -47,3 +47,21 @@ def test_load_ours_empty_db(tmp_path):
     create table results(id integer primary key,arxiv_id,model_raw,eval_raw,model_id,eval_id,metric,value,unit,verdict);""")
     c.commit(); c.close()
     assert S.load_ours(str(db)) == []
+
+
+def test_eee_rows_scale_and_malformed(tmp_path):
+    f = tmp_path / "e.csv"
+    f.write_text("src_folder,eval,model_id,model_name,metric,score,max_score\n"
+                 "a,x,m/1,Model One,score,50,100\n"
+                 "a,x,m/2,Model Two,score,not-a-number,1\n"
+                 "a,x,,NoId,score,0.5,1\n")
+    rows = list(S.eee_rows(str(f)))
+    assert len(rows) == 1 and rows[0]["value"] == 0.5
+    (tmp_path / "empty.csv").write_text("src_folder,eval,model_id,model_name,metric,score,max_score\n")
+    assert list(S.eee_rows(str(tmp_path / "empty.csv"))) == []
+
+
+def test_model_date_suffix_and_subset_key():
+    assert S.mkey_loose("anthropic/claude-3-7-sonnet-20250219") == S.mkey_loose("Claude 3.7 Sonnet")
+    assert S.mkey_loose("Claude 3 Haiku 20240307") == S.mkey_loose("Claude 3 Haiku (20240307)")
+    assert "truthfulqa" in S.eval_keys_loose("truthfulqa.Language")
