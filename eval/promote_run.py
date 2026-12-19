@@ -46,6 +46,10 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+SCHEMA_ARTEFACT = {**SCHEMA, "properties": {  # `artefact_is` comes before catalog_fit, so the model names the thing before it judges the fit.
+    k: v for pair in (((k, v),) if k != "catalog_fit" else (("artefact_is", {"type": "string"}), (k, v)) for k, v in SCHEMA["properties"].items()) for k, v in pair},
+    "required": [k for pair in (((k,) if k != "catalog_fit" else ("artefact_is", k)) for k in SCHEMA["required"]) for k in pair]}
+
 
 def norm_license(s):
     return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
@@ -145,7 +149,7 @@ async def run(a):
         nonlocal bad
         text = user_text(key, items[key], ev.get(key, {}), scopes, with_evidence=not a.no_evidence)
         try:
-            ans = await client.complete(system, text, SCHEMA, "promote_review", max_tokens=a.max_tokens)
+            ans = await client.complete(system, text, SCHEMA_ARTEFACT if getattr(a, "schema", "base") == "artefact" else SCHEMA, "promote_review", max_tokens=a.max_tokens)
             if ans.data is None:
                 raise ValueError("no parsed answer")
             row = {"id": key, **ans.data, "seconds": round(ans.seconds, 1), "completion_tokens": ans.completion_tokens}
@@ -222,10 +226,12 @@ def score(a):
         skip = set(json.loads(Path(a.exclude).read_text()))
         ids = [i for i in ids if i not in skip]
     errs = [i for i in ids if "error" in run[i]]
-    tp = sum(model_promote(run[i]) and gold[i] for i in ids)
-    fp = sum(model_promote(run[i]) and not gold[i] for i in ids)
-    fn = sum(not model_promote(run[i]) and gold[i] for i in ids)
-    tn = sum(not model_promote(run[i]) and not gold[i] for i in ids)
+    more = [parse_run(path) for path in (getattr(a, "also", None) or [])]  # --also RUN: consensus. Promote only when every run promotes; a missing row is a hold.
+    pm = {i: model_promote(run[i]) and all(i in r and model_promote(r[i]) for r in more) for i in ids}
+    tp = sum(pm[i] and gold[i] for i in ids)
+    fp = sum(pm[i] and not gold[i] for i in ids)
+    fn = sum(not pm[i] and gold[i] for i in ids)
+    tn = sum(not pm[i] and not gold[i] for i in ids)
     n = len(ids)
     print(f"n={n} gold promote {tp + fn}, gold hold {fp + tn}; model errors/unparsed {len(errs)}")
     print(f"  precision (promoted that are right): {frac(tp, tp + fp)}")
@@ -237,12 +243,12 @@ def score(a):
     for i in ids:
         g = gold_rows[i]
         cw[i] = bool(g.get("clearly_wrong"))
-    bad_promoted = [i for i in ids if model_promote(run[i]) and cw[i]]
+    bad_promoted = [i for i in ids if pm[i] and cw[i]]
     print(f"  clearly wrong in gold: {sum(cw.values())}; promoted by the model: {len(bad_promoted)}")
     if a.errors:
         for i in ids:
-            if model_promote(run[i]) != gold[i]:
-                print(f"  {'FP' if model_promote(run[i]) else 'FN'} {i} | model: {run[i].get('error_types')} | {str(run[i].get('evidence_notes'))[:160]}")
+            if pm[i] != gold[i]:
+                print(f"  {'FP' if pm[i] else 'FN'} {i} | model: {run[i].get('error_types')} | {str(run[i].get('evidence_notes'))[:160]}")
     return tp, fp, fn, tn
 
 
@@ -256,7 +262,8 @@ def main():
     r.add_argument("--out", required=True)
     r.add_argument("--endpoint", default="local_qwen36")
     r.add_argument("--concurrency", type=int, default=8)
-    r.add_argument("--max-tokens", type=int, default=900)
+    r.add_argument("--max-tokens", type=int, default=1400)
+    r.add_argument("--schema", choices=("base", "artefact"), default="base", help="artefact: adds the field artefact_is before catalog_fit (prompt v4)")
     r.add_argument("--no-evidence", action="store_true")
     r.add_argument("--limit", type=int)
     r.add_argument("--fresh", action="store_true")
@@ -265,6 +272,7 @@ def main():
     s.add_argument("--gold", required=True)
     s.add_argument("--exclude")
     s.add_argument("--errors", action="store_true")
+    s.add_argument("--also", action="append", help="another run; the entry is promoted only if every run promotes it")
     a = ap.parse_args()
     if a.cmd == "run":
         asyncio.run(run(a))

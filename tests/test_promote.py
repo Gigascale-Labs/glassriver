@@ -188,3 +188,30 @@ def test_label_with_unknown_id_or_cut_line_is_rejected(tmp_path, monkeypatch):
     (tmp_path / "batch-01.labels.jsonl").write_text(json.dumps({"id": "evals/a", **label()}) + "\n" + json.dumps({"id": "evals/zzz", **label()}) + "\n" + '{"id": "evals/a", "ex')
     rows, bad = PG.read(tmp_path)
     assert set(rows) == {"evals/a"} and len(bad) == 2
+
+
+def test_consensus_promotes_only_when_every_run_promotes(tmp_path, capsys):
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text("".join(json.dumps({"id": i, "correct": c, "clearly_wrong": False}) + "\n" for i, c in (("a", True), ("b", False), ("c", True))))
+    r1, r2 = tmp_path / "r1.jsonl", tmp_path / "r2.jsonl"
+    bad = {**GOOD, "catalog_fit": False}
+    r1.write_text("".join(json.dumps({"id": i, **GOOD}) + "\n" for i in "abc"))
+    r2.write_text(json.dumps({"id": "a", **GOOD}) + "\n" + json.dumps({"id": "b", **bad}) + "\n")  # "c" has no row: a hold
+    args = type("A", (), {"run": str(r1), "gold": str(gold), "exclude": None, "errors": False, "also": [str(r2)]})
+    assert P.score(args) == (1, 0, 1, 1)
+    args.also = None
+    assert P.score(args) == (2, 1, 0, 0)
+
+
+def test_artefact_schema_names_the_artefact_before_the_fit():
+    keys = list(P.SCHEMA_ARTEFACT["properties"])
+    assert keys.index("artefact_is") == keys.index("catalog_fit") - 1
+    assert P.SCHEMA_ARTEFACT["required"] == keys
+    assert "artefact_is" not in P.SCHEMA["properties"]  # the base schema of v1 to v3 is unchanged
+
+
+def test_fewshot_examples_are_in_the_tuning_set_not_the_test_set():
+    ids = set(json.loads((Path(__file__).resolve().parents[1] / "eval/promote_fewshot_ids.json").read_text()).values())
+    tuning = {json.loads(line)["id"] for line in (Path(__file__).resolve().parents[1] / "eval/candidate_gold.jsonl").read_text().splitlines()}
+    test2 = json.loads((Path(__file__).resolve().parents[1] / "eval/promote_sample2.json").read_text())["items"]
+    assert ids <= tuning and not ids & set(test2)
