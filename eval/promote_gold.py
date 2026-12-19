@@ -1,6 +1,6 @@
 """GR 185. Labels for the promotion check: may a candidate-tier GlassBay entry become a checked entry?
 
-  GLASSBAY_DIR=<dir with catalogs/> GLASSBAY_SHA=<sha> python3 eval/promote_gold.py sample    draw the held-out sample -> eval/promote_sample.json
+  GLASSBAY_DIR=<dir with catalogs/> GLASSBAY_SHA=<sha> python3 eval/promote_gold.py sample [OUT SEED TOTAL FLOOR [EXCLUDE.json ...]]   draw a sample -> eval/promote_sample.json
   python3 eval/promote_gold.py inputs OUT_DIR           write rubric.md and the batches for the labellers
   python3 eval/promote_gold.py build LABELS_A LABELS_B [LABELS_C]  merge two labellers -> eval/promote_gold.jsonl; print agreement
   python3 eval/promote_gold.py agree                    print the agreement again from eval/promote_gold.jsonl
@@ -22,17 +22,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate_gold as G  # noqa: E402
 
 ROOT = G.ROOT
-SAMPLE = ROOT / "eval/promote_sample.json"
-GOLD = ROOT / "eval/promote_gold.jsonl"
+SAMPLE = Path(os.environ.get("PROMOTE_SAMPLE") or ROOT / "eval/promote_sample.json")  # PROMOTE_SAMPLE and PROMOTE_GOLD pick a later set (round 2)
+GOLD = Path(os.environ.get("PROMOTE_GOLD") or ROOT / "eval/promote_gold.jsonl")
 SEED = 18501
 TOTAL = 90
 FLOOR = 6
 BATCH = 15
 
 
-def sample():
+def sample(out=None, seed=SEED, total=TOTAL, floor=FLOOR, exclude=()):
+    """Draw a sample. `exclude`: sample files whose ids are left out, besides the GR 139 sample (always)."""
     gb = os.environ["GLASSBAY_DIR"]
+    out = Path(out) if out else SAMPLE
     old = set(json.loads(G.SAMPLE.read_text())["items"])
+    for path in exclude:
+        old |= set(json.loads(Path(path).read_text())["items"])
     pool = {}
     for path in sorted(Path(gb, "catalogs/_candidates").glob("*/*.json")):
         try:
@@ -46,17 +50,18 @@ def sample():
     for key in sorted(pool):
         by_cat.setdefault(key.split("/")[0], []).append(key)
     pools = {c: len(v) for c, v in by_cat.items()}
-    alloc = G.allocate(pools, TOTAL, FLOOR)
-    rng = random.Random(SEED)
+    alloc = G.allocate(pools, total, floor)
+    rng = random.Random(seed)
     items, tiers = {}, {}
     for c in sorted(by_cat):
         for key in rng.sample(by_cat[c], alloc[c]):
             items[key] = G.shown(pool[key])
             tiers[key] = pool[key]["tier"]
-    SAMPLE.write_text(json.dumps({
-        "note": f"GR 185 held-out sample. random.Random({SEED}).sample over the sorted keys of each catalogue, tiers candidate and uncertain, "
-                f"ids of the GR 139 sample left out; floor {FLOOR} per catalogue, rest in proportion to pool size, total {TOTAL}.",
-        "glassbay": os.environ.get("GLASSBAY_SHA", "unknown"), "seed": SEED, "pool": pools, "drawn": alloc, "tier": tiers, "items": items},
+    out.write_text(json.dumps({
+        "note": f"GR 185 sample. random.Random({seed}).sample over the sorted keys of each catalogue, tiers candidate and uncertain, "
+                f"ids of the GR 139 sample{' and of ' + ', '.join(Path(x).name for x in exclude) if exclude else ''} left out; "
+                f"floor {floor} per catalogue, rest in proportion to pool size, total {total}.",
+        "glassbay": os.environ.get("GLASSBAY_SHA", "unknown"), "seed": seed, "pool": pools, "drawn": alloc, "tier": tiers, "items": items},
         indent=1, ensure_ascii=False) + "\n")
     print(pools, alloc, Counter(tiers.values()))
 
@@ -139,8 +144,9 @@ def build(dir_a, dir_b, dir_c=None):
 
 def main():
     cmd = sys.argv[1]
-    if cmd == "sample":
-        sample()
+    if cmd == "sample":  # sample [OUT SEED TOTAL FLOOR [EXCLUDE.json ...]]
+        a = sys.argv[2:]
+        sample(*(a[0:1] + [int(x) for x in a[1:4]] + [a[4:]]) if a else ())
     elif cmd == "inputs":
         inputs(sys.argv[2])
     elif cmd == "build":

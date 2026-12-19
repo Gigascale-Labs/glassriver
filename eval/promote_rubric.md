@@ -80,3 +80,33 @@ Decision rule for the background job: the local reviewer does not meet 9/10 on p
 | Evidence | `promote_evidence.py` makes one GET per link with a 1 s pause. A full pass is about 1,500 GETs. Do not run it from many hosts. A rerun uses the cache |
 | Switch-on conditions | (1) held-out precision at or above 0.9 with the lower Wilson bound above 0.8, on a new set of n of at least 150; (2) no clearly wrong entry promoted; (3) the orchestrator enables the timer. None is met now |
 | Next prompt step | Add few-shot examples of the failing kinds (paper-only fits, third-party studies, guard versus chat model), tune on the 180, test once on a fresh sample |
+
+## Round 2 (2026-12-19): few-shot prompt, fresh test set
+
+Change: `promote_v4.md` = v3 plus 16 worked decisions taken from the tuning labels (ids in `eval/promote_fewshot_ids.json`) and a field `artefact_is` that the model fills before `catalog_fit` (`--schema artefact`). The max answer length rises from 900 to 1400 tokens.
+Tuning set (GR 139, n=180) minus the 16 example ids = n=164, so the examples do not score themselves. Same-164 comparison:
+
+| Prompt | Precision | Recall |
+|---|---|---|
+| v3 | 119/129 = 0.922 (Wilson 0.863 to 0.957) | 119/124 = 0.960 (0.909 to 0.983) |
+| v4 | 113/122 = 0.926 (0.866 to 0.961) | 113/124 = 0.911 (0.848 to 0.950) |
+| v3 and v4 agree | 112/119 = 0.941 | 112/124 = 0.903 |
+
+(The v3 figures exclude the examples, which came from its errors, so v3 looks better here than its n=180 figures.) Few-shot did not raise precision on the tuning set: +0.004, and recall -0.05. The consensus of v3 and v4 was chosen on this set as the primary candidate before the test.
+
+Fresh test set: `eval/promote_sample2.json` (n=165, GB staging b63e386, 6 catalogues; no id in the GR 139 sample or the round-1 sample). Labels `eval/promote_gold2.jsonl`: two independent Opus-low labellers plus a blind third on the 29 disagreements. One run per prompt, no tuning on this set.
+Labeller agreement on promote: 136/165 = 0.824 (Wilson 0.759 to 0.875), Cohen kappa 0.611 (lower than round 1: 0.922 and 0.824). Fields: exists 165/165, name 161, links 163, catalog_fit 145 (0.879), license 165, date 164. Final labels: 111 promote, 54 hold, 18 clearly wrong.
+
+| Config | n | Precision | Recall | Accuracy | Clearly wrong promoted |
+|---|---|---|---|---|---|
+| v3 | 165 | 98/124 = 0.790 (0.710 to 0.853) | 98/111 = 0.883 (0.810 to 0.930) | 0.764 | 11 of 18 |
+| v4 | 165 | 98/119 = 0.824 (0.745 to 0.882) | 98/111 = 0.883 (0.810 to 0.930) | 0.794 | 8 of 18 |
+| v3 and v4 agree (consensus) | 165 | 93/111 = 0.838 (0.758 to 0.895) | 93/111 = 0.838 (0.758 to 0.895) | 0.782 | 7 of 18 |
+
+Errors count as hold: v3 2, v4 3 (answer longer than 1400 tokens). Command: `uv run python eval/promote_run.py score --run eval/promote_runs/test2_v4.jsonl --gold eval/promote_gold2.jsonl [--also eval/promote_runs/test2_v3.jsonl]`.
+Speed: 163 to 180 entries in 288 to 345 s (1,700 to 2,249 per hour, n=3 runs).
+
+Reading: the tuning-set gain (precision 0.92) did not carry over. Test precision is 0.79 to 0.84 with every prompt, the same as round 1 (0.818, n=90). No config reaches precision 0.9 or promotes no clearly wrong entry. The gate in the proposal above is not met. Do not enable the job.
+Inferred: the tuning set is noisy and over-used (three rounds of reading its errors), so its scores overstate the test score. Of the 21 entries that v4 promotes and the labels hold, the label error types are other-catalogue 7, out-of-scope 7, no-artefact 6, name 4 (junk or wrong), date 1, duplicate 1 (an entry can have several). So 20 of 21 involve fit or scope: the model cannot decide what the catalogue holds.
+Assumed: the labels are right on the entries where labellers disagreed (a third reading decided). Labeller kappa of 0.611 means that the "truth" for fit is itself uncertain.
+Not checked: a larger local model, a two-step design (a short kind classifier, then rules), training on labels, a human-queue ordering study (does "promote" rank the entries that a person accepts higher? not measured), GitHub entry dates.
