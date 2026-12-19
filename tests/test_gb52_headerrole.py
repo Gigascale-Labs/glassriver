@@ -121,3 +121,66 @@ def test_seed_text_copies_only_text_chunks_and_skips_errors_and_cut_lines(tmp_pa
     assert set(run.read_cache(out / "verify.jsonl")) == {"1|paragraph 2|0"}
     assert run.seed_text(src, out, chunks) == 0  # a second call copies nothing
     assert run.seed_text(tmp_path / "absent", out, chunks) == 0 and run.seed_text(src, out, []) == 0
+
+
+def test_thousands_comma_and_decimal_comma():
+    assert hr.to_float("9,510") == 9510.0 and hr.to_float("0,5") == 0.5 and hr.to_float("−3.2") == -3.2
+    assert hr.to_float("1,234.5") == 1234.5 and hr.to_float("12%") == 12.0
+    assert hr.parse_cell("9,510") == ("9,510", None)
+    grids = hr.parse_grids("Columns: Model | N\nRows:\n- m | N: 9,510")
+    rows, _ = hr.build_rows(grids, {**ANSWER, "columns": [{"header": "N", "holds": "number"}], "parts": []})
+    assert rows[0]["value"] == 9510.0 and rows[0]["value_text"] == "9,510"
+
+
+def test_label_roles_split_two_labels_of_one_column():
+    t = ("Columns: Evaluation Dataset-> | Internal > Harmful\nRows:\n- Baselines | LlamaGuard2-8B | Internal > Harmful: 0.8\n"
+         "- Ours | AegisGuard | Internal > Harmful: 0.9")
+    ans = {"defaults": ANSWER["defaults"], "columns": [{"header": "Internal > Harmful", "holds": "number"}],
+           "parts": [{"text": "Internal", "role": "eval"}, {"text": "Harmful", "role": "metric"}],
+           "labels": [{"column": "Evaluation Dataset->", "text": "Baselines", "role": "setting"},
+                      {"column": "Evaluation Dataset->", "text": "LlamaGuard2-8B", "role": "model"},
+                      {"column": "Evaluation Dataset->", "text": "Ours", "role": "setting"},
+                      {"column": "Evaluation Dataset->", "text": "AegisGuard", "role": "model"}]}
+    rows, _ = hr.build_rows(hr.parse_grids(t), ans)
+    assert [(r["model"], r["setting"], r["eval"]) for r in rows] == [
+        ("LlamaGuard2-8B", "Baselines", "Internal"), ("AegisGuard", "Ours", "Internal")]
+    msg = hr.request_message({"title": "t", "abstract": "a", "ref": "T", "text": t}, hr.parse_grids(t), labels=True)
+    assert "<row_labels>" in msg and "LlamaGuard2-8B" in msg and "<row_labels>" not in hr.request_message(
+        {"title": "t", "abstract": "a", "ref": "T", "text": t}, hr.parse_grids(t))
+    assert hr.label_strings([]) == {}
+
+
+def test_grid_prefix_in_column_echo_and_two_grids():
+    t = ("Columns: M | A\nRows:\n- x | A: 1\n[Subtable 2]\nColumns: M | B\nRows:\n- y | B: 2")
+    grids = hr.parse_grids(t)
+    assert len(grids) == 2
+    msg = hr.request_message({"title": "t", "abstract": "a", "ref": "T", "text": t}, grids)
+    assert '<grid n="2">' in msg and "[grid" not in msg
+    ans = {"defaults": ANSWER["defaults"], "columns": [{"header": "[grid 1] A", "holds": "label"}, {"header": "B", "holds": "number"}],
+           "parts": [{"text": "A", "role": "metric"}, {"text": "B", "role": "metric"}, {"text": "M", "role": "model"}]}
+    rows, _ = hr.build_rows(grids, ans)
+    assert [(r["model"], r["metric"], r["value"]) for r in rows] == [("y", "B", 2.0)]  # column A holds labels, not results
+
+
+def test_fallback_keys():
+    run = _run_module()
+    chunks = [{"arxiv_id": "1", "ref": "Table 1", "kind": "table"}, {"arxiv_id": "1", "ref": "Table 2", "kind": "table"},
+              {"arxiv_id": "1", "ref": "Table 3", "kind": "table"}, {"arxiv_id": "1", "ref": "paragraph 1", "kind": "text"}]
+    done = {"1|Table 1": {}, "1|Table 2": {}, "1|paragraph 1": {}}  # Table 3 was not extracted
+    rows = [{"id": 0, "arxiv_id": "1", "source_ref": "Table 1"}, {"id": 1, "arxiv_id": "1", "source_ref": "Table 1"},
+            {"id": 2, "arxiv_id": "1", "source_ref": "Table 1"}]  # Table 2 gave no row
+    verdict = {0: {"verdict": "pass"}, 1: {"verdict": "fail"}, 2: {"verdict": "pass"}}
+    assert run.fallback_keys(chunks, done, rows, verdict, 0.5) == ["1|Table 2"]
+    assert run.fallback_keys(chunks, done, rows, verdict, 0.3) == ["1|Table 1", "1|Table 2"]
+    assert run.fallback_keys([], {}, [], {}, 0.3) == [] and run.fallback_keys(chunks, done, rows, {}, 1.0) == ["1|Table 1", "1|Table 2"]
+
+
+def test_seed_lines_with_suffix(tmp_path):
+    run = _run_module()
+    src, out = tmp_path / "s", tmp_path / "o"
+    src.mkdir()
+    out.mkdir()
+    (src / "extract.jsonl").write_text(json.dumps({"key": "1|Table 1", "raw": []}) + "\n" + json.dumps({"key": "1|Table 2", "raw": []}) + "\n")
+    chunks = [{"arxiv_id": "1", "ref": "Table 1", "kind": "table"}]
+    assert run.seed_lines(src, out, chunks, ("extract.jsonl", "verify.jsonl"), suffix="_fb") == 1
+    assert set(run.read_cache(out / "extract_fb.jsonl")) == {"1|Table 1"} and not (out / "extract.jsonl").exists()

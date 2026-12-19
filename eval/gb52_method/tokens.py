@@ -1,5 +1,6 @@
 """Output tokens per table chunk: header-role runs against control runs (GR 179).
 
+A fallback table (meta.json "fallback_chunks") counts the header-role call plus the control count.
 A header-role run stores the completion tokens of each table call in extract.jsonl ("tokens"). A control run does not
 store them per chunk, so this script counts the tokens of the stored reply rows with the model tokenizer
 (`json.dumps({"rows": ...})`, no spaces). That count is a lower bound for the control: it leaves out any reasoning
@@ -59,6 +60,10 @@ def main(argv=None) -> int:
         tables = {k for k, d in hx.items() if d.get("tokens")}
         ht = {k: hx[k]["tokens"]["completion"] for k in tables}
         ct = control_tokens(c, tok, tables)
+        meta = h / "meta.json"
+        fb = set(json.loads(meta.read_text()).get("fallback_chunks") or []) if meta.exists() else set()
+        for k in fb & set(ht):  # a table asked again with the control prompt costs both calls
+            ht[k] += ct["per_table"].get(k, 0)
         common = sorted(k for k in tables if k in ct["per_table"])
         n = len(common)
         hm = sum(ht[k] for k in common) / n if n else 0.0
@@ -67,7 +72,7 @@ def main(argv=None) -> int:
         res[h.name] = {"tables": n, "headerrole_mean": round(hm, 1), "control_mean_counted": round(cm, 1),
                        "ratio": round(hm / cm, 3) if cm else None,
                        "median_diff": diffs[n // 2] if n else None, "control_logged_over_counted": round(ct["ratio"], 3),
-                       "headerrole_total": sum(ht[k] for k in common),
+                       "fallback_tables": len(fb & set(common)), "headerrole_total": sum(ht[k] for k in common),
                        "control_total_counted": round(sum(ct["per_table"][k] for k in common))}
         print(h.name, json.dumps(res[h.name]))
     if a.json:
