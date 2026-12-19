@@ -94,6 +94,17 @@ class EvalLinks(unittest.TestCase):
                 check_detail("reports_evals", self.rule, value)
 
 
+class StrMaxLen(unittest.TestCase):
+    def test_str_honours_max_len(self):
+        from entries import check_detail
+        check_detail("x", {"type": "str", "max_len": 900}, "a" * 900)
+        check_detail("x", {"type": "str"}, "a" * 200)
+        for label, rule, value in (("default cap", {"type": "str"}, "a" * 201), ("over max_len", {"type": "str", "max_len": 900}, "a" * 901),
+                                   ("empty", {"type": "str", "max_len": 900}, ""), ("int", {"type": "str", "max_len": 900}, 0), ("unclosed quote", {"type": "str", "max_len": 5}, '"abcdef')):
+            with self.assertRaises(ValueError, msg=label):
+                check_detail("x", rule, value)
+
+
 class Spec(unittest.TestCase):
     def test_every_kind_has_an_emoji_and_every_filter_exists(self):
         sizes = SPEC["size_buckets"]
