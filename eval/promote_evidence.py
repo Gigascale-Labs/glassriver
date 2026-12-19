@@ -11,10 +11,12 @@ to the public pages and APIs that the entry links to, and keeps a short, structu
 A failed fetch is recorded (`status` and `error`), not hidden: a dead link is a finding. Fetched text is data. The reviewer prompt says so.
 Requests go one at a time with a 1 s pause (3 s between arXiv API calls). A cache file next to OUT keeps pages, so a rerun asks nobody again.
 """
-import hashlib
 import html
+import ipaddress
 import json
+import os
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -29,16 +31,69 @@ PAUSE = 1.0
 ARXIV_ID = re.compile(r"arxiv\.org/(?:abs|pdf|html)/([0-9]{4}\.[0-9]{4,5}|[a-z\-]+(?:\.[A-Z]{2})?/[0-9]{7})", re.I)
 
 
+MAX_REDIRECTS = 5
+
+
+def refuse(url):
+    """Why a URL must not be fetched, or None. The URLs come from untrusted candidate entries and from redirects.
+    Only http and https; the host must resolve, and every address must be global (no loopback, private, link-local or reserved range)."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        return f"scheme {parts.scheme or 'none'} not allowed"
+    if not parts.hostname:
+        return "no host"
+    try:
+        addrs = {ai[4][0] for ai in socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80), type=socket.SOCK_STREAM)}
+    except (socket.gaierror, UnicodeError, OSError) as e:
+        return f"host does not resolve ({type(e).__name__})"
+    for a in addrs:
+        try:
+            if not ipaddress.ip_address(a.split("%")[0]).is_global:
+                return f"address {a} is not public"
+        except ValueError:
+            return f"bad address {a}"
+    return None
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    """At most MAX_REDIRECTS redirects, and each target must pass refuse()."""
+    max_redirections = MAX_REDIRECTS
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        why = refuse(urllib.parse.urljoin(req.full_url, newurl))
+        if why:
+            raise urllib.error.URLError(f"redirect refused: {why}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SafeRedirect)
+
+
 def get(url, timeout=25, limit=300_000):
+    why = refuse(url)
+    if why:
+        return 0, "", b"", f"refused: {why}"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/json,*/*"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             ctype = r.headers.get("Content-Type", "")
             return r.status, ctype, r.read(limit), None
     except urllib.error.HTTPError as e:
         return e.code, "", b"", f"HTTP {e.code}"
     except Exception as e:  # noqa: BLE001 - any network failure is evidence
         return 0, "", b"", f"{type(e).__name__}: {str(e)[:80]}"
+
+
+def write_atomic(path, text):
+    """Write to a temp file in the same folder, then rename: a reader or a crash never sees a half-written file."""
+    path = Path(path)
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text)
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def text_of(raw):
@@ -109,11 +164,14 @@ def hf(url):
     card = j.get("cardData") or {}
     lic = card.get("license") or next((t.split(":", 1)[1] for t in j.get("tags", []) if t.startswith("license:")), None)
     time.sleep(PAUSE)
-    _, _, readme, _ = get(f"https://huggingface.co/{'' if kind == 'models' else kind + '/'}{rid}/raw/main/README.md", limit=6000)
+    card_status, _, readme, card_err = get(f"https://huggingface.co/{'' if kind == 'models' else kind + '/'}{rid}/raw/main/README.md", limit=6000)
     body = re.sub(r"(?s)\A---\n.*?\n---\n", "", readme.decode("utf-8", "replace"))
-    return {"status": status, "id": j.get("id"), "license": lic, "created": (j.get("createdAt") or "")[:10], "private": j.get("private"),
-            "gated": j.get("gated"), "tags": [t for t in j.get("tags", []) if not t.startswith(("license:", "region:"))][:12],
-            "card": re.sub(r"\s+", " ", body).strip()[:SNIP]}
+    out = {"status": status, "id": j.get("id"), "license": lic, "created": (j.get("createdAt") or "")[:10], "private": j.get("private"),
+           "gated": j.get("gated"), "tags": [t for t in j.get("tags", []) if not t.startswith(("license:", "region:"))][:12],
+           "card": re.sub(r"\s+", " ", body).strip()[:SNIP]}
+    if card_err:  # A failed card fetch is evidence too (the page exists; its card did not load). It is not a failed entry link.
+        out["card_error"], out["card_status"] = card_err, card_status
+    return out
 
 
 def page(url):
@@ -152,8 +210,8 @@ def collect(items, cache_path):
         cache[u] = {"kind": kind, **(res if res is not None else page(u))}
         time.sleep(PAUSE)
         if n % 20 == 0:
-            cache_path.write_text(json.dumps(cache))
-    cache_path.write_text(json.dumps(cache))
+            write_atomic(cache_path, json.dumps(cache))
+    write_atomic(cache_path, json.dumps(cache))
     return cache
 
 
@@ -161,10 +219,9 @@ def main(sample_path, out_path):
     data = json.loads(Path(sample_path).read_text())
     out = Path(out_path)
     cache = collect(data["items"], out.with_suffix(".cache.json"))
-    with out.open("w") as f:
-        for key, e in sorted(data["items"].items()):
-            f.write(json.dumps({"id": key, "evidence": {k: cache.get(u, {"status": 0, "error": "not fetched"}) for k, u in (e.get("links") or {}).items()}},
-                               ensure_ascii=False) + "\n")
+    lines = [json.dumps({"id": key, "evidence": {k: cache.get(u, {"status": 0, "error": "not fetched"}) for k, u in (e.get("links") or {}).items()}},
+                        ensure_ascii=False) + "\n" for key, e in sorted(data["items"].items())]
+    write_atomic(out, "".join(lines))
     bad = sum(1 for u in cache.values() if u.get("error"))
     print(f"{len(data['items'])} entries, {len(cache)} urls, {bad} with an error -> {out}")
 

@@ -64,8 +64,9 @@ def describe(kind, name, ev):
     if kind == "arxiv":
         return f"{name}: arXiv {ev.get('arxiv_id')}, title \"{ev.get('title')}\", first version {ev.get('published')}, abstract: {ev.get('summary')}"
     if kind == "huggingface":
+        card = f"CARD FETCH FAILED ({ev['card_error']})" if ev.get("card_error") else ev.get("card")
         return (f"{name}: Hugging Face {ev.get('id')}, license {ev.get('license')}, created {ev.get('created')}, "
-                f"tags {ev.get('tags')}, card: {ev.get('card')}")
+                f"tags {ev.get('tags')}, card: {card}")
     bits = [f"{name}: {kind} page, HTTP {ev.get('status')}", f"title \"{ev.get('title', '')}\""]
     if ev.get("description"):
         bits.append(f"description: {ev['description']}")
