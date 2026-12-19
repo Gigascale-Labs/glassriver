@@ -1,126 +1,4 @@
 {
- "control-r1": {
-  "kept": 122,
-  "rejected": 10,
-  "missing": 18,
-  "labelled": 122,
-  "unlabelled": 0,
-  "inherited": 52,
-  "OK": 83,
-  "strict": "83/122 = 0.680 (0.593-0.756)",
-  "lenient": "83/119 = 0.697",
-  "yield": "83/150 = 0.553",
-  "errors": {
-   "E1": 1,
-   "E3": 20,
-   "E4": 12,
-   "E7": 3,
-   "U": 3
-  },
-  "final_pass_rows": 830,
-  "rows": 1039,
-  "transitions": {
-   "E1->E1": 1,
-   "E2->dropped": 1,
-   "E3->E3": 16,
-   "E3->OK": 4,
-   "E3->dropped": 6,
-   "E4->E3": 1,
-   "E4->E4": 9,
-   "E4->dropped": 4,
-   "E7->E7": 3,
-   "OK->E3": 2,
-   "OK->OK": 79,
-   "OK->dropped": 14,
-   "U->E3": 1,
-   "U->E4": 3,
-   "U->U": 3,
-   "U->dropped": 3
-  }
- },
- "control-r2": {
-  "kept": 127,
-  "rejected": 10,
-  "missing": 13,
-  "labelled": 127,
-  "unlabelled": 0,
-  "inherited": 48,
-  "OK": 80,
-  "strict": "80/127 = 0.630 (0.543-0.709)",
-  "lenient": "80/123 = 0.650",
-  "yield": "80/150 = 0.533",
-  "errors": {
-   "E1": 2,
-   "E2": 3,
-   "E3": 25,
-   "E4": 11,
-   "E6": 1,
-   "E7": 1,
-   "U": 4
-  },
-  "final_pass_rows": 860,
-  "rows": 1022,
-  "transitions": {
-   "E1->E1": 1,
-   "E2->E2": 1,
-   "E3->E3": 19,
-   "E3->OK": 4,
-   "E3->dropped": 3,
-   "E4->E4": 11,
-   "E4->dropped": 3,
-   "E7->E6": 1,
-   "E7->E7": 1,
-   "E7->dropped": 1,
-   "OK->E1": 1,
-   "OK->E2": 2,
-   "OK->E3": 6,
-   "OK->OK": 76,
-   "OK->U": 1,
-   "OK->dropped": 9,
-   "U->U": 3,
-   "U->dropped": 7
-  }
- },
- "control-r3": {
-  "kept": 101,
-  "rejected": 11,
-  "missing": 38,
-  "labelled": 101,
-  "unlabelled": 0,
-  "inherited": 37,
-  "OK": 69,
-  "strict": "69/101 = 0.683 (0.587-0.766)",
-  "lenient": "69/92 = 0.750",
-  "yield": "69/150 = 0.460",
-  "errors": {
-   "E2": 1,
-   "E3": 11,
-   "E4": 10,
-   "E7": 1,
-   "U": 9
-  },
-  "final_pass_rows": 731,
-  "rows": 921,
-  "transitions": {
-   "E1->dropped": 1,
-   "E2->E2": 1,
-   "E3->E3": 7,
-   "E3->OK": 2,
-   "E3->U": 2,
-   "E3->dropped": 15,
-   "E4->E4": 10,
-   "E4->dropped": 4,
-   "E7->OK": 2,
-   "E7->U": 1,
-   "OK->E3": 4,
-   "OK->E7": 1,
-   "OK->OK": 65,
-   "OK->U": 1,
-   "OK->dropped": 24,
-   "U->U": 5,
-   "U->dropped": 5
-  }
- },
  "headerrole-r1": {
   "kept": 74,
   "rejected": 64,
@@ -142,25 +20,7 @@
    "U": 2
   },
   "final_pass_rows": 867,
-  "rows": 1371,
-  "transitions": {
-   "E1->E1": 1,
-   "E2->E3": 1,
-   "E3->E3": 4,
-   "E3->dropped": 22,
-   "E4->E4": 6,
-   "E4->E5": 2,
-   "E4->OK": 4,
-   "E4->dropped": 2,
-   "E7->dropped": 3,
-   "OK->E3": 13,
-   "OK->E7": 1,
-   "OK->OK": 39,
-   "OK->U": 2,
-   "OK->dropped": 40,
-   "U->E6": 1,
-   "U->dropped": 9
-  }
+  "rows": 1371
  },
  "headerrole-r2": {
   "kept": 78,
@@ -182,25 +42,7 @@
    "U": 1
   },
   "final_pass_rows": 875,
-  "rows": 1359,
-  "transitions": {
-   "E1->E1": 1,
-   "E2->E3": 1,
-   "E3->E3": 6,
-   "E3->dropped": 20,
-   "E4->E4": 3,
-   "E4->OK": 4,
-   "E4->dropped": 7,
-   "E7->E3": 3,
-   "OK->E1": 1,
-   "OK->E3": 16,
-   "OK->E7": 1,
-   "OK->OK": 40,
-   "OK->U": 1,
-   "OK->dropped": 36,
-   "U->E6": 1,
-   "U->dropped": 9
-  }
+  "rows": 1359
  },
  "headerrole-r3": {
   "kept": 78,
@@ -221,26 +63,6 @@
    "E7": 2
   },
   "final_pass_rows": 925,
-  "rows": 1348,
-  "transitions": {
-   "E1->dropped": 1,
-   "E2->E3": 1,
-   "E3->E3": 6,
-   "E3->OK": 2,
-   "E3->dropped": 18,
-   "E4->E4": 6,
-   "E4->E5": 2,
-   "E4->OK": 4,
-   "E4->dropped": 2,
-   "E7->E3": 1,
-   "E7->dropped": 2,
-   "OK->E3": 15,
-   "OK->E6": 2,
-   "OK->E7": 2,
-   "OK->OK": 35,
-   "OK->dropped": 41,
-   "U->E6": 2,
-   "U->dropped": 8
-  }
+  "rows": 1348
  }
 }
