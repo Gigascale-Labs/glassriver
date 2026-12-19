@@ -7,9 +7,12 @@
 No model call, no database. The layer runs on the rows the run passed (`final_pass`), one chunk at a time, as in
 the pipeline. A row it fails is dropped. A row it splits keeps the parent's verdict (assumption: the judge would
 pass each part). The labels of eval/gb52_method/labels.jsonl and eval/gb52_gate/precision_labels.jsonl belong to
-a row's old fields. A row whose metric, value_text or higher_is_better the layer changes has no label: it is
-counted as `changed`, and precision is given with `changed` rows counted wrong (floor), counted right (ceiling)
-and by carry (old OK stays OK; an old row whose only code was E4 counts as fixed; other errors stay errors).
+a row's fields. A row the layer changes has new fields, so it needs a new label: `--emit FILE` writes every kept
+cell whose row has no label (blind: chunk, title, abstract, row only). Label them with the rubric, append them to
+labels.jsonl, and run again.
+
+Precision (one definition, strict): OK cells / kept cells over the same 150 cells before and after. A cell is kept
+when the run passes a row for it; U, every error and a kept row with no label count as not OK. See `paired()`.
 """
 from __future__ import annotations
 
@@ -118,41 +121,25 @@ def score_one(sample, rows, pool, gcodes, chunks, todo=None, cells=None):
         r = a["row"]
         res["kept_after"] += 1
         p = parent.get(r["id"], r)
-        lab = score.label_of(sample[i], r, pool)
-        if sig(r) == sig(p) or lab is not None:
-            # unchanged, or a changed row that already has a label (same fields as a labelled row)
-            res["labelled_after"] += 1
-            res["OK_after"] += lab == "OK"
-            res["E4_after"] += lab == "E4"
-            res["E4_in_codes_after"] += "E4" in (info(i, r)[1])
-            if lab is not None and sig(r) != sig(p):
-                res["changed_with_label"] += 1
-            continue
-        res["changed"] += 1
-        if todo is not None:
-            todo.append((sample[i]["chunk"], r))
-        ev = {"cell": sample[i]["id"], "old": old_lab, "codes": old_codes, "event": "changed",
-              "metric": [p["metric"], r["metric"]], "value_text": [p["value_text"], r["value_text"]],
-              "higher_is_better": [hib(p.get("higher_is_better")), hib(r.get("higher_is_better"))]}
-        detail.append(ev)
-        if old_lab == "OK":
-            res["changed_OK"] += 1
-        elif old_lab == "E4" or old_codes == ["E4"]:
-            res["changed_E4"] += 1
-            res["changed_E4_same_metric"] += score.norm(p["metric"]) == score.norm(r["metric"])
-        else:
-            res["changed_err"] += 1
-        res["hib_flip"] += (hib(p.get("higher_is_better")) is not None and hib(r.get("higher_is_better")) is not None
-                            and hib(p.get("higher_is_better")) != hib(r.get("higher_is_better")))
-        res["hib_to_null"] += hib(p.get("higher_is_better")) is not None and hib(r.get("higher_is_better")) is None
-        res["split"] += r["metric"] != p["metric"]
-    if cells is not None:
+        if sig(r) != sig(p):  # the layer changed the metric, the printed number or the direction of this cell's row
+            res["changed"] += 1
+            ph, rh = hib(p.get("higher_is_better")), hib(r.get("higher_is_better"))
+            res["hib_flip"] += ph is not None and rh is not None and ph != rh
+            res["hib_to_null"] += ph is not None and rh is None
+            res["split"] += score.norm(r["metric"]) != score.norm(p["metric"])
+            detail.append({"cell": sample[i]["id"], "old": old_lab, "codes": old_codes, "event": "changed",
+                           "metric": [p["metric"], r["metric"]], "value_text": [p["value_text"], r["value_text"]],
+                           "higher_is_better": [ph, rh]})
+    if cells is not None or todo is not None:
         for i, (b, a) in enumerate(zip(before, after)):
             kb, ka = b["status"] == "kept", a["status"] == "kept"
             lb = score.label_of(sample[i], b["row"], pool) if kb else None
             la = score.label_of(sample[i], a["row"], pool) if ka else None
-            cells.append({"kept_before": kb, "ok_before": lb == "OK", "kept_after": ka, "ok_after": la == "OK",
-                          "unlabelled_after": ka and la is None})
+            if ka and la is None and todo is not None:  # also a cell the run did not keep before (a new part)
+                todo.append((sample[i]["chunk"], a["row"]))
+            if cells is not None:
+                cells.append({"kept_before": kb, "label_before": lb, "kept_after": ka, "label_after": la,
+                              "unlabelled_after": ka and la is None})
     # rows with a new part that matches no labelled cell
     res["rows_before"] = sum(1 for r in rows if r.get("final_pass"))
     res["rows_after"] = sum(1 for r in new_rows if r.get("final_pass"))
@@ -161,45 +148,30 @@ def score_one(sample, rows, pool, gcodes, chunks, todo=None, cells=None):
 
 
 def table(res: Counter) -> dict:
-    kb, ka = res["kept_before"], res["kept_after"]
-    okb = res["OK_before"]
-    lo, hi = score.wilson(okb, kb)
-    ok_u = res["OK_after"]
-    changed = res["changed"]
-    # carry: an old OK row stays OK; an old E4 row whose metric the layer renamed counts as fixed; an old E4 row
-    # whose metric text is unchanged stays wrong (the layer cannot make a wrong metric name right); other errors stay.
-    carry = ok_u + res["changed_OK"] + res["changed_E4"] - res["changed_E4_same_metric"]
-    out = {
-        "cells_kept_before": kb, "OK_before": okb,
-        "precision_before": f"{okb}/{kb} = {okb / kb:.3f} ({lo:.3f}-{hi:.3f})" if kb else "-",
-        "E4_before": res["E4_before"], "E4_in_codes_before": res["E4_in_codes_before"],
-        "cells_kept_after": ka, "dropped_by_layer": {"OK": res["dropped_OK"], "E4": res["dropped_E4"],
-                                                      "other_error": res["dropped_err"]},
-        "unchanged_or_labelled_after": res["labelled_after"], "OK_after": ok_u,
-        "changed_without_label": changed,
-        "changed_by_old_label": {"OK": res["changed_OK"], "E4": res["changed_E4"], "other_error": res["changed_err"]},
-        "E4_after_floor": res["E4_after"],
-        "E4_after_carry": res["E4_after"] + res["changed_E4_same_metric"], "E4_after_ceiling": res["E4_after"] + changed - res["changed_OK"]
-        - res["changed_err"],
-        "precision_after_floor": f"{ok_u}/{ka} = {ok_u / ka:.3f}" if ka else "-",
-        "precision_after_ceiling": f"{ok_u + changed}/{ka} = {(ok_u + changed) / ka:.3f}" if ka else "-",
-        "precision_after_carry": f"{carry}/{ka} = {carry / ka:.3f}" if ka else "-",
-        "precision_after_known_only": f"{ok_u}/{res['labelled_after']} = {ok_u / res['labelled_after']:.3f}"
-        if res["labelled_after"] else "-",
+    """Counts of what the layer does. Precision and E4 are in `paired()` (one definition, over all cells)."""
+    return {
+        "dropped_by_layer": {"OK": res["dropped_OK"], "E4": res["dropped_E4"], "other_error": res["dropped_err"]},
+        "cells_with_changed_row": res["changed"],
         "hib_flips": res["hib_flip"], "hib_set_to_null": res["hib_to_null"], "metric_renamed": res["split"],
         "rows_passed_before": res["rows_before"], "rows_passed_after": res["rows_after"],
         "rows_failed_by_layer": res["failed_rows"],
     }
-    return out
 
 
 def paired(cells: list[dict], boot: int = 2000, seed: int = 178) -> dict:
-    """Precision (OK / kept) before and after over the same cells, and the paired change with a 95% interval.
+    """Precision before and after over the same cells, and the paired change with a 95% interval.
+
+    Definition (strict): precision = OK cells / kept cells. A cell is kept when the run passes a row for it
+    (score.match); it is OK when that row's label is OK. U and every error count as not OK. A kept cell with no label
+    counts as not OK and shows in `unlabelled_after`. Before and after use the same n cells; a cell kept in only one
+    state counts in that state only. E4 counts the kept cells whose label is E4.
 
     The interval is a percentile bootstrap that resamples cells (n = len(cells)) and keeps each cell's before and
     after outcome together. It treats the cells as independent draws and the run as fixed (one run, not the
     run-to-run spread). A cell with an unlabelled kept row after the layer counts as not OK (floor)."""
     import random
+
+    cells = [{**c, "ok_before": c["label_before"] == "OK", "ok_after": c["label_after"] == "OK"} for c in cells]
 
     def prec(cs, key_k, key_ok):
         k = sum(c[key_k] for c in cs)
@@ -209,6 +181,8 @@ def paired(cells: list[dict], boot: int = 2000, seed: int = 178) -> dict:
     out = {"n_cells": len(cells), "kept_before": sum(c["kept_before"] for c in cells),
            "kept_after": sum(c["kept_after"] for c in cells), "unlabelled_after": sum(c["unlabelled_after"] for c in cells),
            "ok_before": sum(c["ok_before"] for c in cells), "ok_after": sum(c["ok_after"] for c in cells),
+           "E4_before": sum(c["label_before"] == "E4" for c in cells),
+           "E4_after": sum(c["label_after"] == "E4" for c in cells),
            "precision_before": pb, "precision_after": pa}
     if pb is None or pa is None:
         return {**out, "change": None, "ci95": None}

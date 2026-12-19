@@ -239,12 +239,14 @@ def test_offline_rescore_of_the_gb52_runs_removes_e4_and_keeps_the_ok_rows():
     spec.loader.exec_module(ml)
     sample, pool, gcodes = ml.score.load_sample(), ml.score.load_pool(), ml.gate_codes()
     chunks = {(s["chunk"]["arxiv_id"], s["chunk"]["ref"]): s["chunk"] for s in sample}
-    res, _ = ml.score_one(sample, ml.score.load_run(root / "eval/gb52_method/runs/control-r1"), pool, gcodes, chunks)
-    t = ml.table(res)
-    assert t["E4_before"] == 12 and t["E4_after_carry"] < t["E4_before"]
-    assert t["dropped_by_layer"]["OK"] <= 2 and t["cells_kept_before"] == 122
-    empty, _ = ml.score_one(sample, [], pool, gcodes, chunks)
-    assert ml.table(empty)["precision_before"] == "-"
+    cells: list = []
+    res, _ = ml.score_one(sample, ml.score.load_run(root / "eval/gb52_method/runs/control-r1"), pool, gcodes, chunks, None, cells)
+    t, p = ml.table(res), ml.paired(cells)
+    assert p["E4_before"] == 12 and p["E4_after"] < p["E4_before"] and p["unlabelled_after"] == 0
+    assert t["dropped_by_layer"]["OK"] <= 2 and p["kept_before"] == 122
+    empty_cells: list = []
+    empty, _ = ml.score_one(sample, [], pool, gcodes, chunks, None, empty_cells)
+    assert ml.paired(empty_cells)["precision_before"] is None and ml.table(empty)["rows_passed_after"] == 0
 
 
 def _ml():
@@ -261,10 +263,11 @@ def _ml():
 def test_paired_precision_empty_zero_and_change():
     ml, _ = _ml()
     assert ml.paired([])["change"] is None  # empty: no kept cell
-    zero = [{"kept_before": False, "ok_before": False, "kept_after": False, "ok_after": False, "unlabelled_after": False}]
+    zero = [{"kept_before": False, "label_before": None, "kept_after": False, "label_after": None,
+             "unlabelled_after": False}]
     assert ml.paired(zero)["precision_before"] is None and ml.paired(zero)["ci95"] is None
-    cells = [{"kept_before": True, "ok_before": i < 6, "kept_after": i < 8, "ok_after": i < 6, "unlabelled_after": False}
-             for i in range(10)]
+    cells = [{"kept_before": True, "label_before": "OK" if i < 6 else "E4", "kept_after": i < 8,
+              "label_after": "OK" if i < 6 else None, "unlabelled_after": False} for i in range(10)]
     p = ml.paired(cells)
     assert p["precision_before"] == 0.6 and p["precision_after"] == 0.75 and abs(p["change"] - 0.15) < 1e-9
     assert p["ci95"][0] <= p["change"] <= p["ci95"][1]
