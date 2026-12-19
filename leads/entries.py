@@ -80,7 +80,7 @@ def check_detail(name, rule, value):
     elif kind == "number":
         ok = type(value) in (int, float) and value > 0
     elif kind == "str":
-        ok = isinstance(value, str) and 0 < len(value) <= 200
+        ok = isinstance(value, str) and 0 < len(value) <= rule.get("max_len", 200)
     elif kind == "enum":
         ok = value in rule["values"]
     elif kind == "date":
