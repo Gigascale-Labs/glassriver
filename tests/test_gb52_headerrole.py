@@ -121,3 +121,45 @@ def test_seed_text_copies_only_text_chunks_and_skips_errors_and_cut_lines(tmp_pa
     assert set(run.read_cache(out / "verify.jsonl")) == {"1|paragraph 2|0"}
     assert run.seed_text(src, out, chunks) == 0  # a second call copies nothing
     assert run.seed_text(tmp_path / "absent", out, chunks) == 0 and run.seed_text(src, out, []) == 0
+
+
+def test_thousands_comma_and_decimal_comma():
+    assert hr.to_float("9,510") == 9510.0 and hr.to_float("0,5") == 0.5 and hr.to_float("−3.2") == -3.2
+    assert hr.to_float("1,234.5") == 1234.5 and hr.to_float("12%") == 12.0
+    assert hr.parse_cell("9,510") == ("9,510", None)
+    grids = hr.parse_grids("Columns: Model | N\nRows:\n- m | N: 9,510")
+    rows, _ = hr.build_rows(grids, {**ANSWER, "columns": [{"header": "N", "holds": "number"}], "parts": []})
+    assert rows[0]["value"] == 9510.0 and rows[0]["value_text"] == "9,510"
+
+
+def test_grid_prefix_in_column_echo_and_two_grids():
+    t = ("Columns: M | A\nRows:\n- x | A: 1\n[Subtable 2]\nColumns: M | B\nRows:\n- y | B: 2")
+    grids = hr.parse_grids(t)
+    assert len(grids) == 2
+    msg = hr.request_message({"title": "t", "abstract": "a", "ref": "T", "text": t}, grids)
+    assert '<grid n="2">' in msg and "[grid" not in msg
+    ans = {"defaults": ANSWER["defaults"], "columns": [{"header": "[grid 1] A", "holds": "label"}, {"header": "B", "holds": "number"}],
+           "parts": [{"text": "A", "role": "metric"}, {"text": "B", "role": "metric"}, {"text": "M", "role": "model"}]}
+    rows, _ = hr.build_rows(grids, ans)
+    assert [(r["model"], r["metric"], r["value"]) for r in rows] == [("y", "B", 2.0)]  # column A holds labels, not results
+
+
+def test_leading_dot_number_self_reported_and_merge_labels_duplicate_keys(tmp_path):
+    assert hr.to_float(".85") == 0.85 and hr.to_float("-.5") == -0.5 and hr.parse_cell(".85") == (".85", None)
+    assert hr.parse_cell("0.85") == ("0.85", None) and hr.numbers_in(".5/.25") == [".5", ".25"]
+    assert hr.self_reported({"model": "Fmops [fmops (2024]"}) is False
+    assert hr.self_reported({"model": "Smith et al. model"}) is False
+    assert hr.self_reported({"model": "Llama Guard (Ours)", "guardrail": None}) is True and hr.self_reported({}) is True
+    grids = hr.parse_grids("Columns: Model | F1\nRows:\n- Fmops [fmops (2024] | F1: .85\n- Ours | F1: 0.9")
+    rows, _ = hr.build_rows(grids, {**ANSWER, "columns": [{"header": "F1", "holds": "number"}],
+                                     "parts": [{"text": "Model", "role": "model"}, {"text": "F1", "role": "metric"}]})
+    assert [(r["value"], r["self_reported"]) for r in rows] == [(0.85, False), (0.9, True)]
+    mp = ROOT / "eval" / "gb52_method" / "merge_labels.py"
+    spec3 = importlib.util.spec_from_file_location("gb52_merge", mp)
+    ml = importlib.util.module_from_spec(spec3)
+    spec3.loader.exec_module(ml)
+    emit, new, pool = tmp_path / "e.jsonl", tmp_path / "n.jsonl", tmp_path / "p.jsonl"
+    emit.write_text(json.dumps({"key": "k1", "arxiv_id": "1", "chunk_ref": "T", "row": {}}) + "\n")
+    new.write_text("\n".join(json.dumps({"key": "k1", "label": lab}) for lab in ("OK", "E3")) + "\n")
+    ml.main(emit, new, "x", pool)
+    assert [json.loads(x)["label"] for x in pool.read_text().splitlines()] == ["OK"]

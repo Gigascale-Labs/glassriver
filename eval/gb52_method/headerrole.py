@@ -18,7 +18,7 @@ HOLDS = ("number", "label", "skip")
 SEP = " > "
 MAX_SAMPLES = 3
 ARROWS = "↑↓⬆⬇"
-_NUM = re.compile(r"[-−–]?\d+(?:[.,]\d+)?")
+_NUM = re.compile(r"[-−–]?(?:\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?|\.\d+)")
 _MISSING = {"", "-", "–", "—", "n/a", "na", "nan", "null", "none", "/"}
 
 _STR, _NSTR = {"type": "string"}, {"type": ["string", "null"]}
@@ -47,6 +47,28 @@ SCHEMA = {
     "required": ["defaults", "columns", "parts"],
     "additionalProperties": False,
 }
+
+
+def to_float(s: str) -> float:
+    """The number in a printed string. A comma that groups 3 digits is a thousands comma ("9,510" is 9510); any other
+    comma between digits is a decimal comma ("0,5" is 0.5)."""
+    t = s.replace("−", "-").replace("–", "-").strip().rstrip("%")
+    t = t.replace(",", "") if re.fullmatch(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?", t) else t.replace(",", ".")
+    return float(t)
+
+
+_CITED = re.compile(r"(?:19|20)\d{2}[a-z]?\s*[\])]|\bet al\b")
+
+
+def self_reported(fields: dict) -> bool:
+    """False when the model, guardrail, attack or interp text carries a citation ("Fmops [fmops (2024]", "X et al."):
+    this paper did not introduce it. Else True, the value the control prompt gives to the paper's own results."""
+    return not any(_CITED.search(fields.get(f) or "") for f in ("model", "guardrail", "attack", "interp"))
+
+
+def _hkey(s: str) -> str:
+    """A column header as the grid prints it: whitespace-normalised, without a "[grid n]" prefix the model may echo."""
+    return re.sub(r"^\[grid \d+\]\s*", "", _norm(s))
 
 
 def _norm(s: str) -> str:
@@ -130,8 +152,9 @@ def header_strings(grids: list[dict]) -> list[str]:
 
 
 def request_message(chunk: dict, grids: list[dict]) -> str:
-    lines = []
+    blocks = []
     for gi, g in enumerate(grids):
+        lines = []
         for ci, c in enumerate(g["cols"]):
             samples = []
             for row in g["rows"]:
@@ -140,12 +163,13 @@ def request_message(chunk: dict, grids: list[dict]) -> str:
                     samples.append(v)
                 if len(samples) >= MAX_SAMPLES:
                     break
-            lines.append(f"{'' if len(grids) == 1 else f'[grid {gi + 1}] '}{json.dumps(c, ensure_ascii=False)}"
-                         f" | sample cells: {json.dumps(samples, ensure_ascii=False)}")
+            lines.append(f"{json.dumps(c, ensure_ascii=False)} | sample cells: {json.dumps(samples, ensure_ascii=False)}")
+        blocks.append(("" if len(grids) == 1 else f"<grid n=\"{gi + 1}\">\n") + "\n".join(lines)
+                      + ("" if len(grids) == 1 else "\n</grid>"))
     caption = next((ln[len("Caption:"):].strip() for ln in chunk["text"].split("\n") if ln.startswith("Caption:")), "")
     strings = "\n".join(json.dumps(s, ensure_ascii=False) for s in header_strings(grids))
     return (f"<paper_title>{chunk['title']}</paper_title>\n<paper_abstract>{chunk['abstract']}</paper_abstract>\n"
-            f"<caption ref=\"{chunk['ref']}\">{caption}</caption>\n<columns>\n" + "\n".join(lines) + "\n</columns>\n"
+            f"<caption ref=\"{chunk['ref']}\">{caption}</caption>\n<columns>\n" + "\n".join(blocks) + "\n</columns>\n"
             f"<header_strings>\n{strings}\n</header_strings>")
 
 
@@ -196,7 +220,7 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
     extract.ROW, so the filter, verify and the scorer read it as they read a model row."""
     d = answer.get("defaults") or {}
     roles = {strip_arrows(_norm(p["text"]))[0]: p["role"] for p in answer.get("parts") or []}
-    holds = {_norm(c["header"]): c["holds"] for c in answer.get("columns") or []}
+    holds = {_hkey(c["header"]): c["holds"] for c in answer.get("columns") or []}
     multi = [m for m in (d.get("multi_metrics") or []) if m]
     rows: list[dict] = []
     stats = {"cells": 0, "built": 0, "missing": 0, "multi_unplaced": 0, "no_role": 0, "unparsed": 0}
@@ -208,7 +232,7 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
             if is_context_row(row):
                 if row["cells"]:  # a header row: each text extends the header of its column
                     ext = {ci: [t] for ci, t in row["cells"].items() if t.strip() not in _MISSING}
-                else:  # a section label
+                if not row["cells"] or any(t != "(unnamed row)" for _, t in row["labels"]):  # a section label
                     section = {}
                     for ci, t in row["labels"]:
                         f = roles.get(t) or roles.get(strip_arrows(cols[ci])[0] if ci < len(cols) else "", "ignore")
@@ -219,14 +243,14 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
             touched: set[str] = set()
             for f, t in section.items():
                 _put(base, touched, f, t)
-            for ci, t in [*row["labels"], *((c, v) for c, v in row["cells"].items() if c < len(cols) and holds.get(cols[c], "number") == "label")]:
+            for ci, t in [*row["labels"], *((c, v) for c, v in row["cells"].items() if c < len(cols) and holds.get(_hkey(cols[c]), "number") == "label")]:
                 if t == "(unnamed row)" or t.strip() in _MISSING or ci >= len(cols):
                     continue
                 f = roles.get(strip_arrows(header_parts(cols[ci])[-1] if header_parts(cols[ci]) else cols[ci])[0], "ignore")
                 if f in FIELDS:
                     _put(base, touched, f, t)
             for ci, cell in row["cells"].items():
-                if ci >= len(cols) or holds.get(cols[ci], "number") != "number":
+                if ci >= len(cols) or holds.get(_hkey(cols[ci]), "number") != "number":
                     continue
                 stats["cells"] += 1
                 hib = d.get("higher_is_better")
@@ -257,7 +281,7 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
                     items = [(pc[0], pc[1], None)]
                 for vt, unc, metric in items:
                     num = _NUM.search(vt)
-                    value = float(num.group(0).replace(",", ".").replace("−", "-").replace("–", "-")) if num else None
+                    value = to_float(num.group(0)) if num else None
                     if value is None:
                         stats["unparsed"] += 1
                         continue
@@ -268,6 +292,6 @@ def build_rows(grids: list[dict], answer: dict) -> tuple[list[dict], dict]:
                         "metric": f2.get("metric", ""), "value": value, "value_text": vt,
                         "unit": "%" if "%" in vt or unit_pct else None, "higher_is_better": hib, "n_samples": None,
                         "uncertainty": unc, "judge": f2.get("judge"), "setting": f2.get("setting"),
-                        "self_reported": True, "cited_from_other_work": False})
+                        "self_reported": self_reported(f2), "cited_from_other_work": False})
                     stats["built"] += 1
     return rows, stats
