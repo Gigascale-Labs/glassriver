@@ -15724,8 +15724,22 @@
    },
    "released": "2025-09-26",
    "snippet": "Reward models (RMs) are crucial for aligning large language models (LLMs) with diverse cultures. Consequently, evaluating their cultural awareness is essential for further advancing global alignment of LLMs. However, existing RM evaluations fall short in assessing cultural awareness due to the scarcity of culturally relevant evaluation datasets. To fill this gap, we propose Cultural Awareness Reward modeling Benchmark (CARB), covering 10 distinct cultures across 4 cultural domains. Our extensive evaluation of state-of-the-art RMs reveals their deficiencies in modeling cultural awareness and de",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not link to a public dataset, code, or rule set, only the paper itself; useful is true because it measures cultural awareness in reward models for LLM alignment; original is false because the owner (arxiv) is not the same as the maker (the authors); credible is ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the paper proposes and releases the CARB benchmark dataset; useful is true because it measures cultural awareness in reward models for LLM alignment, a safety-relevant behavior; original is true because the authors describe their own release; credible is true because it is acc",
@@ -15737,7 +15751,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not link to a public dataset, code, or rule set, only the paper itself; useful is true because it measures cultural awareness in reward models for LLM alignment; original is false because the owner (arxiv) is not the same as the maker (the authors); credible is "
   },
   "https://arxiv.org/abs/2610.25087": {
    "first": "2026-12-14",
@@ -19418,8 +19434,22 @@
    },
    "released": "2024-04-15",
    "snippet": "This paper introduces fourteen novel datasets for the evaluation of Large Language Models' safety in the context of enterprise tasks. A method was devised to evaluate a model's safety, as determined by its ability to follow instructions and output factual, unbiased, grounded, and appropriate content. In this research, we used OpenAI GPT as point of comparison since it excels at all levels of safety. On the open-source side, for smaller models, Meta Llama2 performs well at factuality and toxicity but has the highest propensity for hallucination. Mistral hallucinates the least but cannot handle ",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the provided page does not name or link to a public dataset repository or code release; useful is true as it explicitly targets LLM safety metrics like toxicity, bias, and factuality; original is true as the authors introduce the datasets themselves; credible is true as it is",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The paper introduces and releases 14 novel datasets (usable), explicitly designed to measure safety-relevant behaviors like toxicity, bias, and hallucination in LLMs (useful), authored by the researchers who created the datasets (original), and published on arXiv with named authors (credible).",
@@ -19431,7 +19461,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the provided page does not name or link to a public dataset repository or code release; useful is true as it explicitly targets LLM safety metrics like toxicity, bias, and factuality; original is true as the authors introduce the datasets themselves; credible is true as it is"
   },
   "https://arxiv.org/abs/2511.20703": {
    "first": "2026-12-14",
@@ -19483,8 +19515,22 @@
    },
    "released": "2024-11-10",
    "snippet": "Large language models are increasingly relied upon as sources of information, but their propensity for generating false or misleading statements with high confidence poses risks for users and society. In this paper, we confront the critical problem of epistemic miscalibration $\\unicode{x2013}$ where a model's linguistic assertiveness fails to reflect its true internal certainty. We introduce a new human-labeled dataset and a novel method for measuring the linguistic assertiveness of Large Language Models (LLMs) which cuts error rates by over 50% relative to previous benchmarks. Validated acros",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not name a public dataset, code, or weights release; useful is true because it measures epistemic miscalibration and assertiveness in LLMs; original is true as it is the authors' own dataset release; credible is true because it is an arXiv paper by the authors a",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the paper introduces a new human-labeled dataset and method for public use; useful is true because it measures epistemic miscalibration and assertiveness, a safety-relevant alignment behavior; original is true because the authors describe their own dataset and method release; ",
@@ -19496,7 +19542,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not name a public dataset, code, or weights release; useful is true because it measures epistemic miscalibration and assertiveness in LLMs; original is true as it is the authors' own dataset release; credible is true because it is an arXiv paper by the authors a"
   },
   "https://arxiv.org/abs/2610.33180": {
    "first": "2026-12-14",
@@ -19799,8 +19847,22 @@
    },
    "released": "2024-12-25",
    "snippet": "Medical Large Language Models (MLLMs) have demonstrated potential in healthcare applications, yet their propensity for hallucinations -- generating medically implausible or inaccurate information -- presents substantial risks to patient care. This paper introduces MedHallBench, a comprehensive benchmark framework for evaluating and mitigating hallucinations in MLLMs. Our methodology integrates expert-validated medical case scenarios with established medical databases to create a robust evaluation dataset. The framework employs a sophisticated measurement system that combines automated ACHMI (A",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not name a public repository, dataset, or weights link; useful is true because it is a benchmark for evaluating hallucinations in medical LLMs; original is true because the authors describe their own framework and dataset; credible is true because it is an arXiv",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the arXiv page links to associated code and data repositories; useful is true because it is a benchmark specifically designed to measure medical hallucination, a safety and reliability risk for LLMs; original is true because the authors explicitly introduce and release their o",
@@ -19812,7 +19874,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page does not name a public repository, dataset, or weights link; useful is true because it is a benchmark for evaluating hallucinations in medical LLMs; original is true because the authors describe their own framework and dataset; credible is true because it is an arXiv"
   },
   "https://arxiv.org/abs/2404.19048": {
    "first": "2026-12-14",
@@ -19887,8 +19951,22 @@
    },
    "released": "2022-10-27",
    "snippet": "Mental health stigma prevents many individuals from receiving the appropriate care, and social psychology studies have shown that mental health tends to be overlooked in men. In this work, we investigate gendered mental health stigma in masked language models. In doing so, we operationalize mental health stigma by developing a framework grounded in psychology research: we use clinical psychology literature to curate prompts, then evaluate the models' propensity to generate gendered words. We find that masked language models capture societal stigma about gender in mental health: models are cons",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no public dataset, code, or harness released; useful is true as it measures gendered mental health stigma in language models; original is false because there is no public artifact release to be original; credible is true because it i",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The arXiv page describes a bias evaluation framework for masked language models, making it useful for alignment research. The paper itself serves as the public release of the evaluation prompts and methodology, satisfying usability and credibility. It is the authors' own work, not a mirror or copy o",
@@ -19900,7 +19978,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no public dataset, code, or harness released; useful is true as it measures gendered mental health stigma in language models; original is false because there is no public artifact release to be original; credible is true because it i"
   },
   "https://arxiv.org/abs/2309.01219": {
    "first": "2026-12-14",
@@ -21592,8 +21672,22 @@
    },
    "released": "2025-05-08",
    "snippet": "Chain-of-thought (CoT) offers a potential boon for AI safety as it allows monitoring a model's CoT to try to understand its intentions and reasoning processes. However, the effectiveness of such monitoring hinges on CoTs faithfully representing models' actual reasoning processes. We evaluate CoT faithfulness of state-of-the-art reasoning models across 6 reasoning hints presented in the prompts and find: (1) for most settings and models tested, CoTs reveal their usage of hints in at least 1% of examples where they use the hint, but the reveal rate is often below 20%, (2) outcome-based reinforce",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page is a research paper that does not link to a public dataset, code, or benchmark harness; useful is true because it evaluates CoT faithfulness and safety monitoring in reasoning models; original is false because the authors do not claim ownership of a released artifact",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the arXiv paper describes a benchmark of 6 reasoning hints for evaluating CoT faithfulness in reasoning models; useful is true because it measures CoT faithfulness and monitoring effectiveness, a safety-relevant alignment behavior; original is true because the page is the auth",
@@ -21605,7 +21699,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page is a research paper that does not link to a public dataset, code, or benchmark harness; useful is true because it evaluates CoT faithfulness and safety monitoring in reasoning models; original is false because the authors do not claim ownership of a released artifact"
   },
   "https://arxiv.org/abs/2506.07673": {
    "first": "2026-12-14",
@@ -61541,8 +61637,22 @@
    "tags": [
     "Tiny-Aya-Fire Targeted Model Repair (Datasets & Benchmarks)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because the dataset is publicly hosted on Hugging Face; useful is true because it provides prompts for automated red teaming and robust refusal evaluation; original is false because the page is hosted by walledai but explicitly states it only uses prompts proposed by the original Harm",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly hosted on Hugging Face with an arXiv paper linked, making it usable. Its stated purpose is automated red teaming and robust refusal, which is a safety benchmark for language models. The page presents it as the official release by the account owner. The presence of a dedicated",
@@ -61554,7 +61664,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: usable is true because the dataset is publicly hosted on Hugging Face; useful is true because it provides prompts for automated red teaming and robust refusal evaluation; original is false because the page is hosted by walledai but explicitly states it only uses prompts proposed by the original Harm"
   },
   "https://arxiv.org/abs/2406.11036": {
    "first": "2026-12-14",
@@ -69226,8 +69338,22 @@
    "tags": [
     "PERSONA Alignment - Semester Project"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The dataset is publicly available on Hugging Face and linked to a published arXiv paper, making it usable and credible. It is an original release by the listed authors, not a mirror or subset of an existing entry. However, its primary purpose is pluralistic alignment and personification research rat",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly accessible on Hugging Face, explicitly designed for pluralistic alignment evaluation of language models, is released by the hosting account SynthLabsAI, and is accompanied by an arXiv paper from the creators.",
@@ -69239,7 +69365,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The dataset is publicly available on Hugging Face and linked to a published arXiv paper, making it usable and credible. It is an original release by the listed authors, not a mirror or subset of an existing entry. However, its primary purpose is pluralistic alignment and personification research rat"
   },
   "https://arxiv.org/abs/2610.12445": {
    "first": "2026-12-14",
@@ -74855,8 +74983,22 @@
    "tags": [
     "NeurIPS 2024 Datasets and Benchmarks"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page is a NeurIPS proceedings abstract that describes the benchmark's scope and findings but does not provide a link to the dataset or code, making it unusable; the benchmark's purpose is explicitly measuring LLM safety generalization and prompt robustness, making it useful; the authors claim th",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The page is a NeurIPS proceedings abstract that describes the release of SG-Bench, a benchmark designed to evaluate LLM safety generalization across tasks and prompt types, confirming it is a public benchmark (usable), focused on safety evaluation for LLMs (useful), authored by the paper's researche",
@@ -74868,7 +75010,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: The page is a NeurIPS proceedings abstract that describes the benchmark's scope and findings but does not provide a link to the dataset or code, making it unusable; the benchmark's purpose is explicitly measuring LLM safety generalization and prompt robustness, making it useful; the authors claim th"
   },
   "https://proceedings.neurips.cc/paper_files/paper/2024/hash/e2e06adf560b0706d3b1ddfca9f29756-Abstract-Datasets_and_Benchmarks_Track.html": {
    "first": "2026-12-14",

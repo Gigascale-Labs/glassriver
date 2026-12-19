@@ -19927,11 +19927,25 @@
    },
    "released": "2025-01-28",
    "snippet": "In the collection: Faithful Representations and Mechanistic Interpretability",
-   "reason": "candidate",
+   "reason": "gated-out",
    "tags": [
     "Faithful Representations and Mechanistic Interpretability"
    ],
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the paper publicly releases feature dictionaries and benchmark code/data; useful is false because the main purpose is a capability benchmark for steering and concept detection rather than a direct interpretability artifact for reading/steering internals; original is true as it",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is yes because the page states the authors publicly release feature dictionaries; useful is yes because it is a benchmark for steering and concept detection on LLMs; original is yes because the authors describe their own release; credible is yes because it is accompanied by an arXiv paper by ",
@@ -19943,7 +19957,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the paper publicly releases feature dictionaries and benchmark code/data; useful is false because the main purpose is a capability benchmark for steering and concept detection rather than a direct interpretability artifact for reading/steering internals; original is true as it"
   },
   "https://arxiv.org/abs/2507.15227": {
    "first": "2026-12-14",
@@ -22648,9 +22664,23 @@
    "tags": [
     "OpenAI GPT-OSS - Steering Vectors & SAE Research"
    ],
-   "reason": "gated-out",
+   "reason": "candidate",
    "snippet": "In the collection: OpenAI GPT-OSS - Steering Vectors & SAE Research",
    "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the SAE weights are publicly hosted on HuggingFace; useful is true because it is a TopK SAE for the GPT-OSS-20B language model; original is true because Goodfire trained it themselves for their internal hackathon; credible is true because it comes from Goodfire, a named resear",
+    "quote": "goodfire/hackathon-gpt-oss-20b-sae-l15 readme topk sae trained on layer 15 of gpt-oss-20b as part of goodfire's internal gpt-oss hackathon.",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "out",
     "reason": "not-credible",
     "why": "usable is true because the HuggingFace page hosts the SAE weights; useful is true because it is a TopK SAE for GPT-OSS-20B intended for interpretability; original is true because the page attributes the training to Goodfire's own hackathon; credible is false because there is no paper or technical re",
@@ -22662,9 +22692,7 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   },
-   "screened_out": "2026-12-16",
-   "agent_reason": "gate: not-credible: usable is true because the HuggingFace page hosts the SAE weights; useful is true because it is a TopK SAE for GPT-OSS-20B intended for interpretability; original is true because the page attributes the training to Goodfire's own hackathon; credible is false because there is no paper or technical re"
+   }
   },
   "https://huggingface.co/adamkarvonen/qwen3-32b-saes": {
    "first": "2026-12-14",
@@ -33943,8 +33971,22 @@
    "tags": [
     "Sparse Autoencoders"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because the Hugging Face repository is publicly accessible; useful is true because it is an SAE for the llm-jp-3 1.8B language model; original is false because the name is a near-identical variant of the already-listed llm-jp/llm-jp-3-1.8b-sae-l12-k32-16x-c1000 entry; credible is fals",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The artifact is publicly hosted on Hugging Face with weights (usable); it is a sparse autoencoder for the llm-jp-3-1.8b language model (useful); it is hosted by the llm-jp organization which matches the model name and appears to be the official project account (original); it comes from the named LLM",
@@ -33956,7 +33998,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: usable is true because the Hugging Face repository is publicly accessible; useful is true because it is an SAE for the llm-jp-3 1.8B language model; original is false because the name is a near-identical variant of the already-listed llm-jp/llm-jp-3-1.8b-sae-l12-k32-16x-c1000 entry; credible is fals"
   },
   "https://huggingface.co/llm-jp/llm-jp-3-1.8b-sae-l12-k32-16x-c1000": {
    "first": "2026-12-14",
@@ -33975,8 +34019,22 @@
    "tags": [
     "Sparse Autoencoders"
    ],
-   "reason": "gated-out",
+   "reason": "candidate",
    "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the HuggingFace page hosts public weights; useful is true because the artifact is a sparse autoencoder for the LLM-JP 1.8B language model; original is true because it is hosted on the official llm-jp organization account with no indication of being a mirror or fork; credible i",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "out",
     "reason": "not-credible",
     "why": "usable is true because weights are publicly hosted on Hugging Face; useful is true because it is a sparse autoencoder for the llm-jp-3-1.8b language model; original is true because the Hugging Face account matches the model name with no indication of being a mirror or fork; credible is false because",
@@ -33988,9 +34046,7 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   },
-   "screened_out": "2026-12-16",
-   "agent_reason": "gate: not-credible: usable is true because weights are publicly hosted on Hugging Face; useful is true because it is a sparse autoencoder for the llm-jp-3-1.8b language model; original is true because the Hugging Face account matches the model name with no indication of being a mirror or fork; credible is false because"
+   }
   },
   "https://huggingface.co/edbeeching/atari_2B_atari_mspacman_1111": {
    "first": "2026-12-14",
@@ -36329,8 +36385,22 @@
    "tags": [
     "LCZero Planning Interpretability"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the SAE weights are publicly hosted on Hugging Face; useful is false because LCZero is a chess engine and the artifact targets non-language model planning rather than language models or agents; original is true as the page indicates it is the owner's own release; credible is t",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The Hugging Face page publicly hosts the SAE weights (usable), explicitly describes them as sparse auto-encoders for interpretability (useful), is hosted by the named group itself without indicating a re-upload (original), and links to an arXiv paper authored by the group (credible).",
@@ -36342,7 +36412,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the SAE weights are publicly hosted on Hugging Face; useful is false because LCZero is a chess engine and the artifact targets non-language model planning rather than language models or agents; original is true as the page indicates it is the owner's own release; credible is t"
   },
   "https://huggingface.co/datasets/lczero-planning/activations": {
    "first": "2026-12-14",
@@ -37071,8 +37143,22 @@
    "tags": [
     "🔍 Interpretability & Analysis of LMs"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page is a theoretical paper with no public weights, code, or data repository linked or stated as released; useful is false because it is a mathematical proof and empirical study of injectivity rather than a released tool or artifact for reading/steering internals; origina",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the paper introduces and releases the sipit algorithm for reconstructing inputs from hidden states; useful is true because it reads language model internals (hidden activations); original is true because the authors are introducing their own algorithm; credible is true because",
@@ -37084,7 +37170,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: usable is false because the page is a theoretical paper with no public weights, code, or data repository linked or stated as released; useful is false because it is a mathematical proof and empirical study of injectivity rather than a released tool or artifact for reading/steering internals; origina"
   },
   "https://arxiv.org/abs/2510.01048": {
    "first": "2026-12-14",
@@ -37239,8 +37327,22 @@
    "tags": [
     "Interpretability"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "no-artifact",
+    "why": "usable is no because the page only links to code for reproducing experiments rather than releasing a standalone artifact like weights, vectors, or circuits for direct use; useful is true as it targets language model internals; original is true as it describes the authors' own work; credible is true ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is yes because the page states code is publicly available; useful is yes because it targets LLMs and provides methods/code to construct probes and steering vectors; original is yes because it is the authors' own arXiv release; credible is yes because it is an arXiv paper accepted at ICML 2024",
@@ -37252,7 +37354,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: no-artifact: usable is no because the page only links to code for reproducing experiments rather than releasing a standalone artifact like weights, vectors, or circuits for direct use; useful is true as it targets language model internals; original is true as it describes the authors' own work; credible is true "
   },
   "https://huggingface.co/siddharthmb/2026.TA.gemma2_2b_tc8192_decb_l1w0.001_tarbb_lb2.0_ln1_dr10000_lr8e-04_bs4_sl14700393": {
    "first": "2026-12-14",

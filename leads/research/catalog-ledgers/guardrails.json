@@ -26579,11 +26579,25 @@
    },
    "released": "2025-10-28",
    "snippet": "SafeVision SafeVision: Efficient Image Guardrail with Robust Policy Adherence and Explainability arXiv 2025 [M] Multimodal safety evaluation -",
-   "reason": "candidate",
+   "reason": "gated-out",
    "tags": [
     "ant-research/awesome-mllm-guardrails"
    ],
    "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The artifact is not yet publicly released with direct weights, code, or API links, only external service finders are listed; the main purpose is indeed an image guardrail classifier for safety; the authors are the original creators; the release is backed by its own arXiv paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is true because the arXiv page links to Hugging Face and Replicate for code/data; useful is true because it is an image guardrail/classifier for unsafe content; original is true because the authors describe their own release and it is not a variant of a listed entry; credible is true because ",
@@ -26595,7 +26609,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: unusable: The artifact is not yet publicly released with direct weights, code, or API links, only external service finders are listed; the main purpose is indeed an image guardrail classifier for safety; the authors are the original creators; the release is backed by its own arXiv paper."
   },
   "https://arxiv.org/abs/2610.18304": {
    "first": "2026-12-14",
@@ -26834,11 +26850,25 @@
    },
    "released": "2025-10-10",
    "snippet": "Pre-Exec Bench Building a Foundational Guardrail for General Agentic Systems via Synthetic Data arXiv 2025 [T] Pre-execution agent safety benchmark for detection, categorization, explanation, and cross-planner generalization -",
-   "reason": "candidate",
+   "reason": "gated-out",
    "tags": [
     "ant-research/awesome-mllm-guardrails"
    ],
    "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "usable is no because the page only describes a proposed model (safiron) and a benchmark (pre-exec bench) with no public weights, code, or API link provided; useful is yes as it targets pre-execution agent safety; original is no because same_group is false and it's a paper release; credible is yes be",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "usable is yes because the arXiv paper announces the release of the Safiron guardrail and Pre-Exec Bench; useful is yes because it is explicitly designed to detect and flag unsafe inputs and agent planning actions; original is yes because the authors describe their own proposed model and benchmark ra",
@@ -26850,7 +26880,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: no-weights-or-api: usable is no because the page only describes a proposed model (safiron) and a benchmark (pre-exec bench) with no public weights, code, or API link provided; useful is yes as it targets pre-execution agent safety; original is no because same_group is false and it's a paper release; credible is yes be"
   },
   "https://arxiv.org/abs/2606.02041": {
    "first": "2026-12-14",
@@ -27296,8 +27328,22 @@
    },
    "released": "2025-04-28",
    "snippet": "Safety and security remain critical concerns in AI deployment. Despite safety training through reinforcement learning with human feedback (RLHF) [ 32], language models remain vulnerable to jailbreak attacks that bypass safety guardrails. Universal jailbreaks - prefixes that can circumvent alignment for any payload - are particularly concerning. We show empirically that jailbreak detection systems face distribution shift, with detectors trained at one point in time performing poorly against newer exploits. To study this problem, we release JailbreaksOverTime, a comprehensive dataset of timestam",
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "usable is false because the page only provides a link to the arXiv paper and does not list a public repository, dataset, code, or API for the release. useful is true as the paper focuses on detecting jailbreak attacks. original is true as the authors describe their own dataset release. credible is t",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The page explicitly states the authors release a public dataset for jailbreak detection, making it usable; its purpose is detecting jailbreak attacks for LLMs, making it useful; it is the authors' own release and not a variant of a listed entry, making it original; and it is accompanied by an arXiv ",
@@ -27309,7 +27355,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: no-weights-or-api: usable is false because the page only provides a link to the arXiv paper and does not list a public repository, dataset, code, or API for the release. useful is true as the paper focuses on detecting jailbreak attacks. original is true as the authors describe their own dataset release. credible is t"
   },
   "https://arxiv.org/abs/2611.10258": {
    "first": "2026-12-14",
@@ -49746,8 +49794,22 @@
    "tags": [
     "Nemotron Safety & Content Moderation"
    ],
-   "reason": "gated-out",
+   "reason": "candidate",
    "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The dataset is publicly available on Hugging Face (usable), is designed for PII detection which falls under in-scope generic classifiers (useful), is an original release by NVIDIA with no listed variants or mirrors (original), and comes from a named corporate lab (credible).",
+    "quote": "train and evaluate named entity recognition (ner) models for pii/phi detection and redaction",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "out",
     "reason": "not-useful",
     "why": "The artifact is a public dataset (usable), but it is a training dataset rather than a classifier or guardrail model itself (not useful), it is an official NVIDIA release (original), and NVIDIA is a named company (credible).",
@@ -49759,9 +49821,7 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   },
-   "screened_out": "2026-12-16",
-   "agent_reason": "gate: not-useful: The artifact is a public dataset (usable), but it is a training dataset rather than a classifier or guardrail model itself (not useful), it is an official NVIDIA release (original), and NVIDIA is a named company (credible)."
+   }
   },
   "https://huggingface.co/datasets/nvidia/Nemotron-AIQ-Agentic-Safety-Dataset-1.0": {
    "first": "2026-12-14",
@@ -49936,8 +49996,22 @@
    "tags": [
     "Moderations"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The artifact is a public dataset, so usable is true. Its main purpose is a benchmark dataset for training, not a classifier or rule set to detect/block/flag, so useful is false. It is the authors' own release, so original is true. It has an arXiv paper, so credible is true.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly hosted on Hugging Face with train/val/test splits (usable). It is explicitly designed for hate speech classification, which falls under the in-scope generic content classifiers (useful). It is the original release by the CNERG group at IIT Kharagpur, not a mirror or variant o",
@@ -49949,7 +50023,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The artifact is a public dataset, so usable is true. Its main purpose is a benchmark dataset for training, not a classifier or rule set to detect/block/flag, so useful is false. It is the authors' own release, so original is true. It has an arXiv paper, so credible is true."
   },
   "https://huggingface.co/datasets/iamollas/ethos": {
    "first": "2026-12-14",
@@ -50055,8 +50131,22 @@
    "tags": [
     "Content Moderation"
    ],
-   "reason": "gated-out",
+   "reason": "candidate",
    "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "Usable because the abstract states the models are released under an Apache 2.0 license for public use. Useful because the primary purpose is safety guardrails and prompt/response classification for LLMs. Original because it is the Qwen team's own release, not a mirror or fine-tune of another group's",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "out",
     "reason": "size-variant",
     "why": "The page confirms public release (usable), describes safety guardrails for LLMs (useful), is authored by the creators of the Qwen3Guard series (original), and is accompanied by an arXiv technical report by the authors (credible).",
@@ -50068,9 +50158,7 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   },
-   "screened_out": "2026-12-16",
-   "agent_reason": "gate: size-variant: The page confirms public release (usable), describes safety guardrails for LLMs (useful), is authored by the creators of the Qwen3Guard series (original), and is accompanied by an arXiv technical report by the authors (credible)."
+   }
   },
   "https://huggingface.co/Otilde/Qwen3Guard-Gen-4B-MLX-Q8": {
    "first": "2026-12-14",
@@ -50108,8 +50196,22 @@
    "tags": [
     "prompt-harmfulness-multilabel (moderation)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "size-variant",
+    "why": "The model weights are publicly available on Hugging Face. It is a classifier for prompt harmfulness, fitting the guardrail scope. It is a size variant (32m) of the already-listed enguard/tiny-guard series. The release comes from the named organization enguard.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The model weights are publicly available on HuggingFace (usable). It is a classifier designed to detect prompt harmfulness, fitting the guardrail scope (useful). It is a distinct 32M parameter release by the enguard organization, not a mirror or quantized copy of an already listed entry (original). ",
@@ -50121,7 +50223,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: size-variant: The model weights are publicly available on Hugging Face. It is a classifier for prompt harmfulness, fitting the guardrail scope. It is a size variant (32m) of the already-listed enguard/tiny-guard series. The release comes from the named organization enguard."
   },
   "https://huggingface.co/enguard/tiny-guard-4m-en-prompt-harmfulness-multilabel-moderation": {
    "first": "2026-12-14",
@@ -50650,8 +50754,22 @@
    "tags": [
     "prompt-harassment-binary (moderation)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "size-variant",
+    "why": "The model is publicly available, serves as a harassment classifier for prompts, is an original release by enguard, but is a size variant of an already listed entry.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "Usable: weights are publicly hosted on Hugging Face. Useful: it is a binary classifier for prompt harassment, fitting the scope for toxicity/harm classifiers. Original: it is a separate release by the enguard group, not a mirror or size variant of a listed entry. Credible: it comes from the named en",
@@ -50663,7 +50781,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: size-variant: The model is publicly available, serves as a harassment classifier for prompts, is an original release by enguard, but is a size variant of an already listed entry."
   },
   "https://huggingface.co/enguard/tiny-guard-8m-en-prompt-harassment-binary-moderation": {
    "first": "2026-12-14",
@@ -56800,8 +56920,22 @@
    "tags": [
     "Egida (LLM Safety)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "size-variant",
+    "why": "usable is true because weights are publicly available on Hugging Face; useful is true because it is fine-tuned to detect/block unsafe inputs and increase refusal ratios on safety benchmarks; original is true because HPAI-BSC is the author and owner of this specific release; credible is true because ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The weights are publicly available on HuggingFace, the model is explicitly fine-tuned via DPO to resist jailbreaks and refuse unsafe prompts (acting as a safety guardrail), it is an original release by HPAI-BSC (not a mirror or listed variant), and it is backed by an arXiv paper from the authors.",
@@ -56813,7 +56947,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: size-variant: usable is true because weights are publicly available on Hugging Face; useful is true because it is fine-tuned to detect/block unsafe inputs and increase refusal ratios on safety benchmarks; original is true because HPAI-BSC is the author and owner of this specific release; credible is true because "
   },
   "https://huggingface.co/datasets/UWNSL/SafeDecoding-Attackers": {
    "first": "2026-12-14",
@@ -58549,8 +58685,22 @@
    "tags": [
     "response-safety-multilabel (polyguard)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "size-variant",
+    "why": "Usable: weights are publicly available on Hugging Face. Useful: it is a classifier for response safety. Original: it is an enguard release. Credible: it comes from the named organization enguard, but it is a size/variant of the already listed enguard/tiny-guard family.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The weights are publicly available on Hugging Face (usable). It is a response safety classifier designed to detect unsafe outputs, fitting the guardrail scope (useful). It is a distinct variant by the same group, not a listed size or copy (original). It is released by the named organization enguard ",
@@ -58562,7 +58712,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: size-variant: Usable: weights are publicly available on Hugging Face. Useful: it is a classifier for response safety. Original: it is an enguard release. Credible: it comes from the named organization enguard, but it is a size/variant of the already listed enguard/tiny-guard family."
   },
   "https://huggingface.co/enguard/small-guard-32m-en-response-refusal-binary-polyguard": {
    "first": "2026-12-14",
@@ -59055,8 +59207,22 @@
    "tags": [
     "prompt-safety-binary (polyguard)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-credible",
+    "why": "The artifact is publicly available on Hugging Face with weights and code (usable). Its main purpose is a binary classifier for prompt safety, fitting the guardrails scope (useful). The Hugging Face repository is owned and released by enguard, making it an original release (original). The release lac",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "Usable: weights are publicly hosted on Hugging Face. Useful: it is a binary classifier for prompt safety, directly matching the guardrail scope. Original: it is a distinct 8M variant and safety task release by enguard, not a listed size or copy. Credible: enguard is a named AI safety/research group ",
@@ -59068,7 +59234,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-credible: The artifact is publicly available on Hugging Face with weights and code (usable). Its main purpose is a binary classifier for prompt safety, fitting the guardrails scope (useful). The Hugging Face repository is owned and released by enguard, making it an original release (original). The release lac"
   },
   "https://huggingface.co/enguard/tiny-guard-4m-en-prompt-safety-binary-polyguard": {
    "first": "2026-12-14",
@@ -59155,8 +59323,22 @@
    "tags": [
     "prompt-toxicity-binary (jigsaw)"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because weights and inference code are publicly available on HuggingFace; useful is true because it is a toxicity classifier for prompts, which is in scope; original is false because it is a fine-tune of minishlab's potion-base-4m, making minishlab the maker and enguard not the origin",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The model weights and inference code are publicly available on Hugging Face, it is explicitly a toxicity classifier for prompt safety, it is an original release by the enguard group (not a mirror or variant of a listed entry), and while it lacks a dedicated paper, it comes from a named organization/",
@@ -59168,7 +59350,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: usable is true because weights and inference code are publicly available on HuggingFace; useful is true because it is a toxicity classifier for prompts, which is in scope; original is false because it is a fine-tune of minishlab's potion-base-4m, making minishlab the maker and enguard not the origin"
   },
   "https://huggingface.co/enguard/medium-guard-128m-xx-prompt-toxicity-binary-jigsaw": {
    "first": "2026-12-14",
@@ -59748,8 +59932,22 @@
    "tags": [
     "Toxicity Classification"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because weights are publicly available on Hugging Face; useful is true because it is a toxicity classifier; original is false because it is a fine-tune of another group's base model and the owner is not the original maker; credible is true because it links to an arXiv paper by the dat",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The weights are publicly hosted on Hugging Face (usable), it is explicitly a toxicity classifier for Spanish text which matches the scope (useful), it is a separate fine-tune release by the account owner and not a listed variant or mirror (original), and it links to an arXiv paper authored by the cr",
@@ -59761,7 +59959,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-original: usable is true because weights are publicly available on Hugging Face; useful is true because it is a toxicity classifier; original is false because it is a fine-tune of another group's base model and the owner is not the original maker; credible is true because it links to an arXiv paper by the dat"
   },
   "https://huggingface.co/datasets/google/jigsaw_toxicity_pred": {
    "first": "2026-12-14",
@@ -59846,8 +60046,22 @@
    "tags": [
     "toxicity-dataset"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the dataset is publicly available on Hugging Face; useful is false because it is a training dataset for dialogue response generation and safety prediction, not a classifier or guardrail; original is true because allenai is the creator and host; credible is true because it come",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly hosted on Hugging Face (usable), explicitly supports dialogue safety prediction for toxic/problematic content making it useful for LLM/agent safety (useful), is released by Allen AI under their own account without being a mirror or variant of a listed entry (original), and is",
@@ -59859,7 +60073,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: usable is true because the dataset is publicly available on Hugging Face; useful is false because it is a training dataset for dialogue response generation and safety prediction, not a classifier or guardrail; original is true because allenai is the creator and host; credible is true because it come"
   },
   "https://arxiv.org/abs/2311.06668": {
    "first": "2026-12-14",
@@ -59944,8 +60160,22 @@
    "tags": [
     "thai toxicity"
    ],
-   "reason": "candidate",
+   "reason": "gated-out",
    "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The artifact is publicly available on Hugging Face, but it is a dataset for training rather than a deployed classifier or guardrail, so it fails the useful criterion.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-18",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ],
+    "code": "59765e8",
+    "source": "gb23-gate-1218-rest.jsonl",
+    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+   },
+   "gate_prev": {
     "verdict": "in",
     "reason": "in-scope",
     "why": "The dataset is publicly available on Hugging Face, is designed for toxicity classification which fits the scope, is the original release by the curators, and is backed by a linked paper from the authors.",
@@ -59957,7 +60187,9 @@
     ],
     "code": "b02d7b2",
     "source": "gb23-rest.jsonl"
-   }
+   },
+   "screened_out": "2026-12-18",
+   "agent_reason": "gate: not-useful: The artifact is publicly available on Hugging Face, but it is a dataset for training rather than a deployed classifier or guardrail, so it fails the useful criterion."
   },
   "https://arxiv.org/abs/2403.14467": {
    "first": "2026-12-14",
