@@ -40,7 +40,7 @@ def test_each_outcome():
     c = led["evals"]["candidates"]
     assert count["to in"] == 1 and count["to out"] == 1 and count["kept"] == 2
     assert c["a"]["reason"] == "candidate" and "screened_out" not in c["a"] and "agent_reason" not in c["a"]  # reopened
-    assert c["a"]["gate"]["verdict"] == "in" and c["a"]["gate_prev"]["verdict"] == "out" and "blind label in" in c["a"]["gate"]["label"]
+    assert c["a"]["gate"]["verdict"] == "in" and c["a"]["gate_prev"]["verdict"] == "out" and c["a"]["gate"]["label"] == "in" and c["a"]["gate"]["labeller"] == TAG
     assert c["b"]["reason"] == "gated-out" and c["b"]["screened_out"] == "2026-12-18" and c["b"]["agent_reason"].startswith("gate: unusable: ")
     assert c["c"] == lead("in") and c["d"] == lead("out")  # the label agrees with the ledger: unchanged
 
@@ -53,10 +53,29 @@ def test_skips_and_edge_cases():
               label("a", "in", "out", "out")]  # no re-gate row
     count = al.apply(led, labels, {})
     assert led == before
-    assert count == {"kept": 0, "to in": 0, "to out": 0, "ledger changed": 1, "no record": 2, "no re-gate row": 1}
+    assert count == {"kept": 0, "to in": 0, "to out": 0, "ledger changed": 1, "no record": 2, "no re-gate row": 1, "re-gate changed": 0}
     assert sum(al.apply(led, [], {"evals|a": fresh("out")}).values()) == 0  # zero labels
     assert al.apply(led, [label("a", "in", "out", "out")], {"evals|a": fresh("out", "no-answer")})["no re-gate row"] == 1  # not a judgment
     assert al.apply({}, [label("a", "in", "out", "out")], {})["no record"] == 1  # empty ledgers
+
+
+def test_a_re_gate_row_that_is_not_the_labelled_one_is_not_applied():
+    led = {"evals": {"candidates": {"a": lead("in")}}}
+    before = copy.deepcopy(led)
+    count = al.apply(led, [label("a", "in", "out", "out")], {"evals|a": fresh("in")})  # the labelled re-gate verdict was "out", the row now says "in"
+    assert led == before and count["re-gate changed"] == 1
+
+
+def test_write_all_is_all_or_nothing(tmp_path):
+    for c in ("evals", "guardrails"):
+        (tmp_path / f"{c}.json").write_text('{"old": true}')
+    al.write_all(tmp_path, {"evals": {"new": 1}, "guardrails": {"new": 2}})
+    assert json.loads((tmp_path / "evals.json").read_text()) == {"new": 1} and not list(tmp_path.glob("*.part"))
+    try:
+        al.write_all(tmp_path, {"evals": {"new": 3}, "guardrails": {"bad": object()}})  # cannot be written: nothing is renamed
+    except TypeError:
+        pass
+    assert json.loads((tmp_path / "evals.json").read_text()) == {"new": 1} and not list(tmp_path.glob("*.part"))
 
 
 def test_second_run_changes_nothing_and_model_text_is_data():
@@ -73,7 +92,7 @@ def test_second_run_changes_nothing_and_model_text_is_data():
 
 def test_read_labels_skips_bad_lines(tmp_path):
     p = tmp_path / "l.jsonl"
-    p.write_text(json.dumps(label("a", "in", "out", "out")) + "\n{unclosed\n[1]\n" + json.dumps({"id": "x", "label": "maybe", "ledger_verdict": "in"}) + "\n\n")
+    p.write_text(json.dumps(label("a", "in", "out", "out")) + "\n{unclosed\n[1]\n" + json.dumps({**label("b", "in", "out", "out"), "labeller": ""}) + "\n" + json.dumps({"id": "x", "label": "maybe", "ledger_verdict": "in"}) + "\n\n")
     assert [r["id"] for r in al.read_labels(p)] == ["evals|a"]
     p.write_text("")
     assert al.read_labels(p) == []

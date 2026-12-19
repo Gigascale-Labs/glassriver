@@ -26595,7 +26595,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -26866,7 +26867,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -27341,7 +27343,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -49807,7 +49810,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "in",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "out",
@@ -50009,7 +50013,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -50144,7 +50149,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label in, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "in",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "out",
@@ -50209,7 +50215,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -50767,7 +50774,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -56933,7 +56941,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -58698,7 +58707,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -59220,7 +59230,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -59336,7 +59347,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -59945,7 +59957,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -60059,7 +60072,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
@@ -60173,7 +60187,8 @@
     ],
     "code": "59765e8",
     "source": "gb23-gate-1218-rest.jsonl",
-    "label": "blind label out, claude opus, effort low, blind (pages and rubric only), 2026-12-19"
+    "label": "out",
+    "labeller": "claude opus, effort low, blind (pages and rubric only), 2026-12-19"
    },
    "gate_prev": {
     "verdict": "in",
