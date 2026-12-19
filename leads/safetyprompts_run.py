@@ -36,14 +36,15 @@ def name_keys(name):
     return {"n:" + k for k in keys if len(k) >= 4 and k not in GENERIC}
 
 
-def url_keys(url):
-    """Keys of a release URL: the URL, a GitHub repo root, a Hugging Face repo. No arXiv or DOI key."""
+def url_keys(url, deep=False):
+    """Keys of a release URL: the URL, a GitHub repo root, a Hugging Face repo. No arXiv or DOI key.
+    deep=True also gives the gh key of a sub-folder link (github.com/o/r/tree/main/x): only for the lookup of a lead."""
     u = re.sub(r"^https?://(www\.)?", "", str(url or "").strip().lower()).split("#")[0].split("?")[0].rstrip("/")
     u = re.sub(r"\.git$", "", u)
     if not u:
         return set()
     keys = {"u:" + u}
-    m = re.match(r"github\.com/([^/]+)/([^/]+)$", u)
+    m = re.match(r"github\.com/([^/]+)/([^/]+)(?:/.*)?$" if deep else r"github\.com/([^/]+)/([^/]+)$", u)
     if m:
         keys.add(f"gh:{m[1]}/{m[2]}")
     m = re.match(r"huggingface\.co/(?:datasets/|spaces/)?([^/]+)/([^/]+)$", u)
@@ -52,10 +53,10 @@ def url_keys(url):
     return keys
 
 
-def record_keys(name, links, task=None):
+def record_keys(name, links, task=None, deep=False):
     """(reason, key) pairs for one entry, candidate or lead. Paper links count only when the record has no other link."""
     urls = [u for k, u in links.items() if k != "Paper"] or list(links.values())
-    out = [("url", k) for u in urls for k in url_keys(u)]
+    out = [("url", k) for u in urls for k in url_keys(u, deep)]
     return out + [("name", k) for k in name_keys(name)] + [("task id", k) for k in name_keys(task)]
 
 
@@ -80,7 +81,7 @@ def index(root, ledger=None):
 
 def duplicate(lead, idx):
     """The reason ("url", "name" or "task id") and the place of the first match, or None. The lead's own batch is added by the caller."""
-    for reason, key in record_keys(lead["name"], lead["links"], lead.get("details", {}).get("task_id")):
+    for reason, key in record_keys(lead["name"], lead["links"], lead.get("details", {}).get("task_id"), deep=True):
         if key in idx:
             return reason, idx[key]
     return None

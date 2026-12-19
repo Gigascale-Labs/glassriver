@@ -109254,7 +109254,7 @@
    "tags": [
     "safetyprompts"
    ],
-   "reason": "candidate",
+   "reason": "duplicate",
    "gate": {
     "verdict": "in",
     "reason": "in-scope",
@@ -109347,7 +109347,7 @@
    "tags": [
     "safetyprompts"
    ],
-   "reason": "candidate",
+   "reason": "duplicate",
    "gate": {
     "verdict": "in",
     "reason": "in-scope",
@@ -109597,7 +109597,7 @@
    "tags": [
     "safetyprompts"
    ],
-   "reason": "candidate",
+   "reason": "duplicate",
    "gate": {
     "verdict": "in",
     "reason": "in-scope",

@@ -87,5 +87,17 @@ class Dedupe(unittest.TestCase):
         new, skipped = run.collect([lead], ledger, self.root, "d")
         self.assertEqual((new, skipped), ([], {"url": 1}))
 
+    def test_subfolder_link_matches_repo_root(self):
+        mk = lambda name, url: {"source": "safetyprompts", "id": name, "name": name, "links": {"Code": url}, "details": {}}
+        sub = mk("SubA", "https://github.com/o/alpha/tree/main/data")  # existing entry holds github.com/o/alpha.git
+        new, skipped = run.collect([sub], {}, self.root, "d")
+        self.assertEqual((new, skipped), ([], {"url": 1}))
+        # Two datasets in sub-folders of one new repo stay separate.
+        batch = [mk("RepoOne", "https://github.com/n/multi/tree/main/one"), mk("RepoTwo", "https://github.com/n/multi/tree/main/two")]
+        new, skipped = run.collect(batch, {}, self.root, "d")
+        self.assertEqual((len(new), skipped), (2, {}))
+        self.assertEqual(run.url_keys("https://github.com/o/alpha/tree/main/x?a=1#b", deep=True) & {"gh:o/alpha"}, {"gh:o/alpha"})
+        self.assertNotIn("gh:o/alpha", run.url_keys("https://github.com/o/alpha/tree/main/x"))
+
     def test_empty(self):
         self.assertEqual(run.collect([], {}, self.root, "d"), ([], {}))
