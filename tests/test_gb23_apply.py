@@ -65,8 +65,9 @@ def test_the_real_files_give_one_verdict_per_lead_and_the_counts_of_the_manifest
     led = {c: json.loads((ledger_dir / f"{c}.json").read_text()) for c in apply_.CATALOGS}
     count = apply_.apply(led, chosen)
     assert sum(count.values()) == len(chosen) == MANIFEST_IDS
-    assert count["not judged"] == 358 and count["unknown catalog"] == count["no record"] == 0
-    assert count["in"] + count["out"] + count["already gated"] + count["not an open lead"] + 358 == len(chosen)
+    assert count["not judged"] == MANIFEST_UNGATED and count["unknown catalog"] == count["no record"] == 0
+    assert count["in"] + count["out"] + count["already gated"] + count["not an open lead"] + MANIFEST_UNGATED == len(chosen)
 
 
 MANIFEST_IDS = json.loads((DIR / "gb23-gr66-manifest.json").read_text())["precedence"]["ids_total"]
+MANIFEST_UNGATED = json.loads((DIR / "gb23-gr66-manifest.json").read_text())["precedence"]["ids_ungated_after_rule"]
