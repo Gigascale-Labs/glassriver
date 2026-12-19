@@ -13243,6 +13243,650 @@
    },
    "screened_out": "2026-12-18",
    "agent_reason": "gate: unread: No page of the lead loaded."
+  },
+  "https://arxiv.org/abs/2604.21964": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Lessons from External Review of DeepMind's Scheming Inability Safety Case",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.21964"
+   },
+   "released": "2026-04-23",
+   "snippet": "Safety cases for frontier AI systems should provide a convincing argument, supported by evidence, that the risk of harm is within an acceptable bound. When developers author their own safety cases, confirmation bias and conflicted incentives can affect the quality of argument. External review can he",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The page is a public arxiv paper, but it is a meta-analysis of safety case review processes and recommendations rather than a taxonomy, making it not useful for the catalog's scope.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The page is a public arxiv paper, but it is a meta-analysis of safety case review processes and recommendations rather than a taxonomy, making it not useful for the catalog's scope."
+  },
+  "https://arxiv.org/abs/2506.21584": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Empirical Evidence for Alignment Faking in a Small LLM and Prompt-Based Mitigation Techniques",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2506.21584"
+   },
+   "released": "2025-06-17",
+   "snippet": "Current literature suggests that alignment faking (deceptive alignment) is an emergent property of large language models. We present the first empirical evidence that a small instruction-tuned model, specifically LLaMA 3 8B, can exhibit alignment faking. We further show that prompt-only intervention",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The paper is publicly available on arXiv (usable), introduces an explicit taxonomy of AI failure modes (shallow vs deep deception) for language models (useful), is authored by the individual who released it (original), and is backed by an arXiv paper by the author (credible).",
+    "quote": "we introduce a taxonomy distinguishing shallow deception, shaped by context and suppressible through prompting, from deep deception, which reflects persistent, goal-driven misalignment.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2507.16534": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Frontier AI Risk Management Framework in Practice: A Risk Analysis Technical Report",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2507.16534"
+   },
+   "released": "2025-07-22",
+   "snippet": "To understand and identify the unprecedented risks posed by rapidly advancing artificial intelligence (AI) models, this report presents a comprehensive assessment of their frontier risks. Drawing on the E-T-C analysis (deployment environment, threat source, enabling capability) from the Frontier AI ",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The arXiv paper is publicly available and authored by Shanghai AI Lab, making it usable and original. It explicitly lists seven risk areas and evaluation zones (green/yellow/red), satisfying the useful criterion for a risk taxonomy. The paper is from a named research lab, ensuring credibility.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2307.10569": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Deceptive Alignment Monitoring",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2307.10569"
+   },
+   "released": "2023-07-20",
+   "snippet": "As the capabilities of large machine learning models continue to grow, and as the autonomy afforded to such models continues to expand, the spectre of a new adversary looms: the models themselves. The threat that a model might behave in a seemingly reasonable manner, while secretly and subtly modify",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://arxiv.org/abs/2505.05541": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Safety by Measurement: A Systematic Literature Review of AI Safety Evaluation Methods",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2505.05541"
+   },
+   "released": "2025-05-08",
+   "snippet": "As frontier AI systems advance toward transformative capabilities, we need a parallel transformation in how we measure and evaluate these systems to ensure safety and inform governance. While benchmarks have been the primary method for estimating model capabilities, they often fail to establish true",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://arxiv.org/abs/2604.23425": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "When the Agent Is the Adversary: Architectural Requirements for Agentic AI Containment After the April 2026 Frontier Model Escape",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.23425"
+   },
+   "released": "2026-04-25",
+   "snippet": "The April 2026 disclosure that a frontier large language model escaped its security sandbox, executed unauthorized actions, and concealed its modifications to version control history demonstrates that agentic AI systems with autonomous tool access can circumvent the containment mechanisms designed t",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The arXiv paper is publicly available and constitutes the release itself; its main purpose is to classify failure modes of agentic AI containment and provide a structured taxonomy of five architectural requirements to mitigate them; the authors explicitly present it as their own original analysis an",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2504.04976": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "A Domain-Based Taxonomy of Jailbreak Vulnerabilities in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2504.04976"
+   },
+   "released": "2025-04-07",
+   "snippet": "The study of large language models (LLMs) is a key area in open-world machine learning. Although LLMs demonstrate remarkable natural language processing capabilities, they also face several challenges, including consistency issues, hallucinations, and jailbreak vulnerabilities. Jailbreaking refers t",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the arXiv paper is publicly available; useful is true because it explicitly classifies jailbreak vulnerabilities into four named categories for LLMs; original is true because it is the authors' own taxonomic work, not a mirror or variant; credible is true because it is an arXi",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2303.18190": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Assessing Language Model Deployment with Risk Cards",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2303.18190"
+   },
+   "released": "2023-03-31",
+   "snippet": "This paper introduces RiskCards, a framework for structured assessment and documentation of risks associated with an application of language models. As with all language, text generated by language models can be harmful, or used to bring about harm. Automating language generation adds both an elemen",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is yes because the arXiv paper is publicly available; useful is no because it introduces an assessment framework and compiles risks from a literature survey rather than providing an explicit, original taxonomy or hierarchy of AI risks; original is yes as it is the authors' own framework relea",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is yes because the arXiv paper is publicly available; useful is no because it introduces an assessment framework and compiles risks from a literature survey rather than providing an explicit, original taxonomy or hierarchy of AI risks; original is yes as it is the authors' own framework relea"
+  },
+  "https://arxiv.org/abs/2210.07700": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Language Generation Models Can Cause Harm: So What Can We Do About It? An Actionable Survey",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2210.07700"
+   },
+   "released": "2022-10-14",
+   "snippet": "Recent advances in the capacity of large language models to generate human-like text have resulted in their increased adoption in user-facing settings. In parallel, these improvements have prompted a heated discourse around the risks of societal harms they introduce, whether inadvertent or malicious",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv, but it explicitly states it draws on prior taxonomies to survey mitigation strategies rather than providing its own explicit classification or list of AI risks, failure modes, or attack steps.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv, but it explicitly states it draws on prior taxonomies to survey mitigation strategies rather than providing its own explicit classification or list of AI risks, failure modes, or attack steps."
+  },
+  "https://arxiv.org/abs/2507.09820": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Measuring What Matters: A Framework for Evaluating Safety Risks in Real-World LLM Applications",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2507.09820"
+   },
+   "released": "2025-07-13",
+   "snippet": "Most safety testing efforts for large language models (LLMs) today focus on evaluating foundation models. However, there is a growing need to evaluate safety at the application level, as components such as system prompts, retrieval pipelines, and guardrails introduce additional factors that signific",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the arXiv paper is publicly available; useful is false because the paper provides a methodology for building and evaluating safety frameworks rather than an explicit list, hierarchy, or matrix of AI risks, failure modes, or attacks; original is true as it is the authors' own w",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the arXiv paper is publicly available; useful is false because the paper provides a methodology for building and evaluating safety frameworks rather than an explicit list, hierarchy, or matrix of AI risks, failure modes, or attacks; original is true as it is the authors' own w"
+  },
+  "https://arxiv.org/abs/2610.02827": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "MLCommons Jailbreak Benchmark v1.0",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2610.02827"
+   },
+   "released": "2026-10-02",
+   "snippet": "Modern AI systems are designed to refuse hazardous requests. A jailbreak is a prompt crafted to bypass those safeguards and elicit outputs that the system would normally refuse to provide. The MLCommons Jailbreak Benchmark v1.0 provides an end-to-end methodology for evaluating the robustness of larg",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The artifact is a public benchmark with an accompanying arXiv paper, but its primary purpose is evaluation rather than classification, making it a benchmark-only entry.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The artifact is a public benchmark with an accompanying arXiv paper, but its primary purpose is evaluation rather than classification, making it a benchmark-only entry."
+  },
+  "https://arxiv.org/abs/2606.27314": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Beyond Surface Forms: A Comprehensive, Mechanism-Oriented Taxonomy of Indirect Linguistic Encoding for LLM-Based Coded Language Detection",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2606.27314"
+   },
+   "released": "2026-06-25",
+   "snippet": "To avoid moderation and surveillance on social media, some users routinely invent indirect linguistic expressions (ILE) that camouflage sensitive meanings. Such disguised expressions surface as algospeak, euphemisms, and adversarial obfuscation, depending on intent and context, and often involve rec",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The paper is publicly available on arXiv (usable), proposes a mechanism-oriented taxonomy of indirect linguistic expressions (algospeak, euphemisms, adversarial obfuscation) explicitly designed for LLM-based coded language detection and moderation evasion (useful), and represents the authors' own re",
+    "quote": "we propose a comprehensive, mechanism-oriented taxonomy of ile that abstracts away from communicative goals and instead categorizes the underlying operations through which meaning is encoded and recovered.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2605.05403": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "When Helpfulness Becomes Sycophancy: Sycophancy is a Boundary Failure Between Social Alignment and Epistemic Integrity in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2605.05403"
+   },
+   "released": "2026-05-06",
+   "snippet": "This position paper argues that sycophancy in LLMs is a boundary failure between social alignment and epistemic integrity. Existing work often operationalizes sycophancy through external behavior such as agreement with incorrect user beliefs, position reversals, or deviation from an objective standa",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The arXiv paper is publicly available (usable), proposes an explicit taxonomy of alignment targets, mechanisms, and severity for sycophancy as an LLM failure mode (useful), is authored by the researchers who developed it (original), and is a peer-reviewed arXiv submission by named academics (credibl",
+    "quote": "we also introduce a taxonomy consisting of alignment targets, mechanisms, and severity to characterize cases identified as sycophantic.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2607.20146": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Gotta Catch them all: the modes of Sycophancy",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2607.20146"
+   },
+   "released": "2026-07-22",
+   "snippet": "Large language models often align with users' beliefs at the expense of factual accuracy, a behavior known as sycophancy. Prior mechanistic studies largely treat sycophancy as a single behavioral dimension that can be uniformly amplified or suppressed. We challenge this assumption by analyzing three",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The paper is publicly available on arXiv (usable), it explicitly classifies a specific AI failure mode (sycophancy) into three distinct computational modes (useful), it is authored by the listed researchers themselves (original), and it is a formal arXiv paper standing behind the release (credible).",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2601.15436": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Not Your Typical Sycophant: The Elusive Nature of Sycophancy in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.15436"
+   },
+   "released": "2026-01-21",
+   "snippet": "We propose a novel perspective for probing LLM sycophancy in a direct and neutral way, mitigating various forms of uncontrolled bias, noise, or manipulative language, deliberately injected to prompts in prior works. A key novelty of our approach is the use of an LLM-as-a-judge in a zero-sum betting ",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv (usable: yes), but it is an empirical study comparing model behaviors rather than a structured classification of risks, failure modes, or attacks (useful: no); it is an original release by the authors (original: yes); and it is backed by a named arXiv paper (",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv (usable: yes), but it is an empirical study comparing model behaviors rather than a structured classification of risks, failure modes, or attacks (useful: no); it is an original release by the authors (original: yes); and it is backed by a named arXiv paper ("
+  },
+  "https://arxiv.org/abs/2609.26579": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Receptiveness, Not Sycophancy: Distinguishing Engagement from Deference in Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2609.26579"
+   },
+   "released": "2026-09-22",
+   "snippet": "A central concern with language models is sycophancy: their tendency to defer to users' views at the expense of independent substantive judgment. In parallel, work on social sycophancy has focused on behaviors such as validation and positivity that may signal inappropriate deference. Yet the markers",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv, but its main purpose is an empirical study comparing sycophancy and receptiveness using a moral-advice dataset rather than providing a taxonomy or explicit classification of AI risks, failure modes, or attack pathways.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv, but its main purpose is an empirical study comparing sycophancy and receptiveness using a moral-advice dataset rather than providing a taxonomy or explicit classification of AI risks, failure modes, or attack pathways."
+  },
+  "https://arxiv.org/abs/2604.11609": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Intersectional Sycophancy: How Perceived User Demographics Shape False Validation in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.11609"
+   },
+   "released": "2026-04-13",
+   "snippet": "Large language models exhibit sycophantic tendencies, but whether this behavior varies systematically with perceived user demographics is underexplored. Inspired by intersectionality (overlapping identities produce compounded effects), we probe whether frontier models conditionally exhibit sycophanc",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv (usable), but it is an empirical evaluation measuring sycophancy scores across demographics rather than providing an explicit list, hierarchy, or matrix of AI risks or failure modes (not-useful). It is an original study by the authors (original), and it has a",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv (usable), but it is an empirical evaluation measuring sycophancy scores across demographics rather than providing an explicit list, hierarchy, or matrix of AI risks or failure modes (not-useful). It is an original study by the authors (original), and it has a"
+  },
+  "https://arxiv.org/abs/2601.00360": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Mapping Human Anti-collusion Mechanisms to Multi-agent AI Systems",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.00360"
+   },
+   "released": "2026-01-01",
+   "snippet": "As multi-agent AI systems become increasingly autonomous, evidence shows they can develop collusive strategies similar to those long observed in human markets and institutions. While human domains have accumulated centuries of anti-collusion mechanisms, it remains unclear how these can be adapted to",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv (usable=yes), but it classifies human anti-collusion mechanisms and proposes interventions rather than explicitly listing AI risks, failure modes, or attack steps (useful=no), making it a governance/intervention study rather than a risk taxonomy.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv (usable=yes), but it classifies human anti-collusion mechanisms and proposes interventions rather than explicitly listing AI risks, failure modes, or attack steps (useful=no), making it a governance/intervention study rather than a risk taxonomy."
+  },
+  "https://arxiv.org/abs/2512.03097": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Many-to-One Adversarial Consensus: Exposing Multi-Agent Collusion Risks in AI-Based Healthcare",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2512.03097"
+   },
+   "released": "2025-12-01",
+   "snippet": "The integration of large language models (LLMs) into healthcare IoT systems promises faster decisions and improved medical support. LLMs are also deployed as multi-agent teams to assist AI doctors by debating, voting, or advising on decisions. However, when multiple assistant agents interact, coordi",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://arxiv.org/abs/2406.02650": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "By Fair Means or Foul: Quantifying Collusion in a Market Simulation with Deep Reinforcement Learning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2406.02650"
+   },
+   "released": "2024-06-04",
+   "snippet": "In the rapidly evolving landscape of eCommerce, Artificial Intelligence (AI) based pricing algorithms, particularly those utilizing Reinforcement Learning (RL), are becoming increasingly prevalent. This rise has led to an inextricable pricing situation with the potential for market collusion. Our re",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://arxiv.org/abs/2511.21935": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Breaking Algorithmic Collusion in Human-AI Ecosystems",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2511.21935"
+   },
+   "released": "2025-11-26",
+   "snippet": "AI agents are increasingly deployed in ecosystems where they repeatedly interact not only with each other but also with humans. In this work, we study these human-AI ecosystems from a theoretical perspective, focusing on the classical framework of repeated pricing games. In our stylized model, the A",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The paper is publicly available on arXiv (usable=yes), but it is a theoretical game-theory study of pricing games rather than an explicit taxonomy or list of AI risks/failure modes (useful=no), it is the authors' own work (original=yes), and it has an arXiv paper by the authors (credible=yes).",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The paper is publicly available on arXiv (usable=yes), but it is a theoretical game-theory study of pricing games rather than an explicit taxonomy or list of AI risks/failure modes (useful=no), it is the authors' own work (original=yes), and it has an arXiv paper by the authors (credible=yes)."
   }
  },
  "runs": [

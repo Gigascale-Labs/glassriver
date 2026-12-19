@@ -1,0 +1,922 @@
+[
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "DeceptGuard :A Constitutional Oversight Framework For Detecting Deception in LLM Agents",
+  "url": "https://arxiv.org/abs/2603.13791",
+  "released": "2026-03-14",
+  "snippet": "Reliable detection of deceptive behavior in Large Language Model (LLM) agents is an essential prerequisite for safe deployment in high-stakes agentic contexts. Prior work on scheming detection has focused exclusively on black-box monitors that observe only externally visible tool calls and outputs, "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "Honeypot Protocol",
+  "url": "https://arxiv.org/abs/2604.13301",
+  "released": "2026-04-14",
+  "snippet": "Trusted monitoring, the standard defense in AI control, is vulnerable to adaptive attacks, collusion, and strategic attack selection. All of these exploit the fact that monitoring is passive: it observes model behavior but never probes whether the model would behave differently under different perce"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "CTRL-ALT-DECEIT: Sabotage Evaluations for Automated AI R&D",
+  "url": "https://arxiv.org/abs/2511.09904",
+  "released": "2025-11-13",
+  "snippet": "AI systems are increasingly able to autonomously conduct realistic software engineering tasks, and may soon be deployed to automate machine learning (ML) R&D itself. Frontier AI systems may be deployed in safety-critical settings, including to help ensure the safety of future systems. Unfortunately,"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "rapturt9/scheming-monitor",
+  "url": "https://github.com/rapturt9/scheming-monitor",
+  "released": "2025-04-19",
+  "snippet": ""
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "adsingh-64/scheming_monitor",
+  "url": "https://github.com/adsingh-64/scheming_monitor",
+  "released": "2025-04-15",
+  "snippet": ""
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "kamilowski55555/ai-control-trusted-monitoring",
+  "url": "https://github.com/kamilowski55555/ai-control-trusted-monitoring",
+  "released": "2026-12-18",
+  "snippet": ""
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "edward-rose-nu/RLM-sabotage-monitor",
+  "url": "https://github.com/edward-rose-nu/RLM-sabotage-monitor",
+  "released": "2026-12-14",
+  "snippet": "An RLM-based monitor trained with RL to catch sabatoge turn-by-turn. "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "AutoMonitor-Bench: Evaluating the Reliability of LLM-Based Misbehavior Monitor",
+  "url": "https://arxiv.org/abs/2601.05752",
+  "released": "2026-01-09",
+  "snippet": "We introduce AutoMonitor-Bench, the first benchmark designed to systematically evaluate the reliability of LLM-based misbehavior monitors across diverse tasks and failure modes. AutoMonitor-Bench consists of 3,010 carefully annotated test samples spanning question answering, code generation, and rea"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "scheming",
+  "name": "LLMScan: Causal Scan for LLM Misbehavior Detection",
+  "url": "https://arxiv.org/abs/2410.16638",
+  "released": "2024-10-22",
+  "snippet": "Despite the success of Large Language Models (LLMs) across various fields, their potential to generate untruthful, biased and harmful responses poses significant risks, particularly in critical applications. This highlights the urgent need for systematic methods to detect and prevent such misbehavio"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "Lessons from External Review of DeepMind's Scheming Inability Safety Case",
+  "url": "https://arxiv.org/abs/2604.21964",
+  "released": "2026-04-23",
+  "snippet": "Safety cases for frontier AI systems should provide a convincing argument, supported by evidence, that the risk of harm is within an acceptable bound. When developers author their own safety cases, confirmation bias and conflicted incentives can affect the quality of argument. External review can he"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "Empirical Evidence for Alignment Faking in a Small LLM and Prompt-Based Mitigation Techniques",
+  "url": "https://arxiv.org/abs/2506.21584",
+  "released": "2025-06-17",
+  "snippet": "Current literature suggests that alignment faking (deceptive alignment) is an emergent property of large language models. We present the first empirical evidence that a small instruction-tuned model, specifically LLaMA 3 8B, can exhibit alignment faking. We further show that prompt-only intervention"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "Frontier AI Risk Management Framework in Practice: A Risk Analysis Technical Report",
+  "url": "https://arxiv.org/abs/2507.16534",
+  "released": "2025-07-22",
+  "snippet": "To understand and identify the unprecedented risks posed by rapidly advancing artificial intelligence (AI) models, this report presents a comprehensive assessment of their frontier risks. Drawing on the E-T-C analysis (deployment environment, threat source, enabling capability) from the Frontier AI "
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "Deceptive Alignment Monitoring",
+  "url": "https://arxiv.org/abs/2307.10569",
+  "released": "2023-07-20",
+  "snippet": "As the capabilities of large machine learning models continue to grow, and as the autonomy afforded to such models continues to expand, the spectre of a new adversary looms: the models themselves. The threat that a model might behave in a seemingly reasonable manner, while secretly and subtly modify"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "Safety by Measurement: A Systematic Literature Review of AI Safety Evaluation Methods",
+  "url": "https://arxiv.org/abs/2505.05541",
+  "released": "2025-05-08",
+  "snippet": "As frontier AI systems advance toward transformative capabilities, we need a parallel transformation in how we measure and evaluate these systems to ensure safety and inform governance. While benchmarks have been the primary method for estimating model capabilities, they often fail to establish true"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "scheming",
+  "name": "When the Agent Is the Adversary: Architectural Requirements for Agentic AI Containment After the April 2026 Frontier Model Escape",
+  "url": "https://arxiv.org/abs/2604.23425",
+  "released": "2026-04-25",
+  "snippet": "The April 2026 disclosure that a frontier large language model escaped its security sandbox, executed unauthorized actions, and concealed its modifications to version control history demonstrates that agentic AI systems with autonomous tool access can circumvent the containment mechanisms designed t"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "How to Catch an AI Liar: Lie Detection in Black-Box LLMs by Asking Unrelated Questions",
+  "url": "https://arxiv.org/abs/2309.15840",
+  "released": "2023-09-26",
+  "snippet": "Large language models (LLMs) can \"lie\", which we define as outputting false statements despite \"knowing\" the truth in a demonstrable sense. LLMs might \"lie\", for example, when instructed to output misinformation. Here, we develop a simple lie detector that requires neither access to the LLM's activa"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Truth is Universal: Robust Detection of Lies in LLMs",
+  "url": "https://arxiv.org/abs/2407.12831",
+  "released": "2024-07-03",
+  "snippet": "Large Language Models (LLMs) have revolutionised natural language processing, exhibiting impressive human-like capabilities. In particular, LLMs are capable of \"lying\", knowingly outputting false statements. Hence, it is of interest and importance to develop methods to detect when LLMs lie. Indeed, "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Preference Learning with Lie Detectors can Induce Honesty or Evasion",
+  "url": "https://arxiv.org/abs/2505.13787",
+  "released": "2025-05-20",
+  "snippet": "As AI systems become more capable, deceptive behaviors can undermine evaluation and mislead users at deployment. Recent work has shown that lie detectors can accurately classify deceptive behavior, but they are not typically used in the training pipeline due to concerns around contamination and obje"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Probing the Limits of the Lie Detector Approach to LLM Deception",
+  "url": "https://arxiv.org/abs/2603.10003",
+  "released": "2026-02-16",
+  "snippet": "A strand of mechanistic approaches to deception in large language models (LLMs) relies on \"lie detectors\" - truth probes aimed to identify model outputs that are internally represented as false. This lie detector approach to LLM deception implicitly assumes that deception is coextensive with lying. "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Still No Lie Detector for Language Models: Probing Empirical and Conceptual Roadblocks",
+  "url": "https://arxiv.org/abs/2307.00175",
+  "released": "2023-06-30",
+  "snippet": "We consider the questions of whether or not large language models (LLMs) have beliefs, and, if they do, how we might measure them. First, we evaluate two existing approaches, one due to Azaria and Mitchell (2023) and the other to Burns et al. (2022). We provide empirical results that show that these"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Exploring the generalization of LLM truth directions on conversational formats",
+  "url": "https://arxiv.org/abs/2505.09807",
+  "released": "2025-05-14",
+  "snippet": "Several recent works argue that LLMs have a universal truth direction where true and false statements are linearly separable in the activation space of the model. It has been demonstrated that linear probes trained on a single hidden state of the model already generalize across a range of topics and"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "LoryPack/LLM-LieDetector",
+  "url": "https://github.com/LoryPack/LLM-LieDetector",
+  "released": "2023-09-11",
+  "snippet": "Code for the ICLR 2024 paper \"How to catch an AI liar: Lie detection in black-box LLMs by asking unrelated questions\""
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "deception",
+  "name": "Scaling Trends for Lie Detector Oversight in Preference Learning",
+  "url": "https://arxiv.org/abs/2607.01567",
+  "released": "2026-07-02",
+  "snippet": "Deceptive behavior in LLMs is costly to monitor and prevent, motivating approaches such as Scalable Oversight via Lie Detectors (SOLiD) (Cundy & Gleave, 2025), which uses lie detectors to identify responses for review by high-cost labelers. In this paper, we scale SOLiD to larger models and evaluate"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "AI Deception: A Survey of Examples, Risks, and Potential Solutions",
+  "url": "https://arxiv.org/abs/2308.14752",
+  "released": "2023-08-28",
+  "snippet": "This paper argues that a range of current AI systems have learned how to deceive humans. We define deception as the systematic inducement of false beliefs in the pursuit of some outcome other than the truth. We first survey empirical examples of AI deception, discussing both special-use AI systems ("
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "From Hidden States to Confessions: Auditing Deception in Reasoning Models",
+  "url": "https://arxiv.org/abs/2606.17478",
+  "released": "2026-06-16",
+  "snippet": "As LLMs acquire stronger reasoning capabilities, deceptive behavior becomes an increasingly serious safety concern. Existing deception monitors typically either score visible transcripts or derive scalar probe scores from representation vectors, leaving little inspectable evidence about why a respon"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "Jammies-io/strategic-deception-dataset",
+  "url": "https://huggingface.co/datasets/Jammies-io/strategic-deception-dataset",
+  "released": "2025-12-07",
+  "snippet": ""
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "Knowledge-Verified Emergent Deception in LLM Agents Under Conflicting Incentives",
+  "url": "https://arxiv.org/abs/2608.26372",
+  "released": "2026-08-26",
+  "snippet": "Large language models are increasingly deployed as autonomous agents serving users on behalf of companies, placing them in settings where user and deployer interests can conflict. When an agent knows that a user is owed something its deployer would prefer to deny, does it remain honest? Answering th"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "Hidden in Plain Text: Measuring LLM Deception Quality Against Human Baselines Using Social Deduction Games",
+  "url": "https://arxiv.org/abs/2601.13709",
+  "released": "2026-01-20",
+  "snippet": "Large Language Model (LLM) agents are increasingly used in many applications, raising concerns about their safety. While previous work has shown that LLMs can deceive in controlled tasks, less is known about their ability to deceive using natural language in social contexts. In this paper, we study "
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "\"Dark Triad\" Model Organisms of Misalignment: Narrow Fine-Tuning Mirrors Human Antisocial Behavior",
+  "url": "https://arxiv.org/abs/2603.06816",
+  "released": "2026-03-06",
+  "snippet": "The alignment problem refers to concerns regarding powerful intelligences, ensuring compatibility with human preferences and values as capabilities increase. Current large language models (LLMs) show misaligned behaviors, such as strategic deception, manipulation, and reward-seeking, that can arise "
+ },
+ {
+  "catalog": "incidents",
+  "risk": "deception",
+  "name": "cocochief4/llm-mafia",
+  "url": "https://github.com/cocochief4/llm-mafia",
+  "released": "2025-08-30",
+  "snippet": "This dataset accompanies the research paper \"Hidden in Plain Text: Measuring LLM Deception Quality Against Human Baselines using Social Deduction Games\". It contains transcripts and metadata from games of Mafia (also known as Werewolf), a social deduction game where players must use deception and lo"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence",
+  "url": "https://arxiv.org/abs/2502.17420",
+  "released": "2025-02-24",
+  "snippet": "The safety alignment of large language models (LLMs) can be circumvented through adversarially crafted inputs, yet the mechanisms by which these attacks bypass safety barriers remain poorly understood. Prior work suggests that a single refusal direction in the model's activation space determines whe"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "LLMs Encode Harmfulness and Refusal Separately",
+  "url": "https://arxiv.org/abs/2507.11878",
+  "released": "2025-07-16",
+  "snippet": "LLMs are trained to refuse harmful instructions, but do they truly understand harmfulness beyond just refusing? Prior work has shown that LLMs' refusal behaviors can be mediated by a one-dimensional subspace, i.e., a refusal direction. In this work, we identify a new dimension to analyze safety mech"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "There Is More to Refusal in Large Language Models than a Single Direction",
+  "url": "https://arxiv.org/abs/2602.02132",
+  "released": "2026-02-02",
+  "snippet": "Prior work argues that refusal in large language models is mediated by a single direction, enabling steering and abliteration. We show that this account is incomplete: across diverse refusal and non-compliance categories, refusal behaviors correspond to geometrically distinct directions in activatio"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "From Refusal Tokens to Refusal Control: Discovering and Steering Category-Specific Refusal Directions",
+  "url": "https://arxiv.org/abs/2603.13359",
+  "released": "2026-03-09",
+  "snippet": "Language models are commonly fine-tuned for safety alignment to refuse harmful prompts. One approach fine-tunes them to generate categorical refusal tokens that distinguish different refusal types before responding. In this work, we leverage a version of Llama 3 8B fine-tuned with these categorical "
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "Refusal Steering: Fine-grained Control over LLM Refusal Behaviour for Sensitive Topics",
+  "url": "https://arxiv.org/abs/2512.16602",
+  "released": "2025-12-18",
+  "snippet": "We introduce Refusal Steering, an inference-time method to exercise fine-grained control over Large Language Models refusal behaviour on politically sensitive topics without retraining. We replace fragile pattern-based refusal detection with an LLM-as-a-judge that assigns refusal confidence scores a"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "REINS: Refusal-Enhanced Inhibitory Steering with Sparse Autoencoder Features",
+  "url": "https://arxiv.org/abs/2608.28233",
+  "released": "2026-08-28",
+  "snippet": "Steering with Sparse Autoencoders (SAEs) offers a lightweight inference-time path for adapting the behavior of large language models without retraining. By exposing sparse and interpretable features, SAE steering provides a promising interface for safety control that guides harmful continuations tow"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "Graph-Regularized Sparse Autoencoders for LLM Safety Steering",
+  "url": "https://arxiv.org/abs/2512.06655",
+  "released": "2025-12-07",
+  "snippet": "Sparse autoencoders (SAEs) are increasingly used to extract activation directions for inference-time steering, but their standard sparsity objective treats latent features as independent. This prior can be poorly matched to high-level safety behaviors, where refusal and harmful compliance appear to "
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "The Geometry of Harmfulness in LLMs through Subconcept Probing",
+  "url": "https://arxiv.org/abs/2507.21141",
+  "released": "2025-07-23",
+  "snippet": "Recent advances in large language models (LLMs) have intensified the need to understand and reliably curb their harmful behaviours. We introduce a multidimensional framework for probing and steering harmful content in model internals. For each of 55 distinct harmfulness subconcepts (e.g., racial hat"
+ },
+ {
+  "catalog": "interp",
+  "risk": "harmful-compliance",
+  "name": "AlphaSteer: Learning Refusal Steering with Principled Null-Space Constraint",
+  "url": "https://arxiv.org/abs/2506.07022",
+  "released": "2025-06-08",
+  "snippet": "As LLMs are increasingly deployed in real-world applications, ensuring their ability to refuse malicious prompts, especially jailbreak attacks, is essential for safe and reliable use. Recently, activation steering has emerged as an effective approach for enhancing LLM safety by adding a refusal dire"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Revisiting the Robust Alignment of Circuit Breakers",
+  "url": "https://arxiv.org/abs/2407.15902",
+  "released": "2024-07-22",
+  "snippet": "Over the past decade, adversarial training has emerged as one of the few reliable methods for enhancing model robustness against adversarial attacks [Szegedy et al., 2014, Madry et al., 2018, Xhonneux et al., 2024], while many alternative approaches have failed to withstand rigorous subsequent evalu"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Safety Arithmetic: A Framework for Test-time Safety Alignment of Language Models by Steering Parameters and Activations",
+  "url": "https://arxiv.org/abs/2406.11801",
+  "released": "2024-06-17",
+  "snippet": "Ensuring the safe alignment of large language models (LLMs) with human values is critical as they become integral to applications like translation and question answering. Current alignment methods struggle with dynamic user intentions and complex objectives, making models vulnerable to generating ha"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Scalable Defense against In-the-wild Jailbreaking Attacks with Safety Context Retrieval",
+  "url": "https://arxiv.org/abs/2505.15753",
+  "released": "2025-05-21",
+  "snippet": "Large Language Models (LLMs) are known to be vulnerable to jailbreaking attacks, wherein adversaries exploit carefully engineered prompts to induce harmful or unethical responses. Such threats have raised critical concerns about the safety and reliability of LLMs in real-world deployment. While exis"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "LLMs Can Defend Themselves Against Jailbreaking in a Practical Manner: A Vision Paper",
+  "url": "https://arxiv.org/abs/2402.15727",
+  "released": "2024-02-24",
+  "snippet": "Jailbreaking is an emerging adversarial attack that bypasses the safety alignment deployed in off-the-shelf large language models (LLMs). A considerable amount of research exists proposing more effective jailbreak attacks, including the recent Greedy Coordinate Gradient (GCG) attack, jailbreak templ"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Pharmacist: Safety Alignment Data Curation for Large Language Models against Harmful Fine-tuning",
+  "url": "https://arxiv.org/abs/2510.10085",
+  "released": "2025-10-11",
+  "snippet": "Harmful fine-tuning issues present significant safety challenges for fine-tuning-as-a-service in large language models. Existing alignment-stage defenses, e.g., Vaccine, Repnoise, Booster, and T-Vaccine, mitigate harmful fine-tuning issues by enhancing the model's robustness during the alignment pha"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Antidote: Post-fine-tuning Safety Alignment for Large Language Models against Harmful Fine-tuning",
+  "url": "https://arxiv.org/abs/2408.09600",
+  "released": "2024-08-18",
+  "snippet": "Safety aligned Large Language Models (LLMs) are vulnerable to harmful fine-tuning attacks -- a few harmful data mixed in the fine-tuning dataset can break the LLMs's safety alignment. While several defenses have been proposed, our evaluation shows that existing defenses fail \\textit{when some specif"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "Defending MoE LLMs against Harmful Fine-Tuning via Safety Routing Alignment",
+  "url": "https://arxiv.org/abs/2509.22745",
+  "released": "2025-09-26",
+  "snippet": "Recent large language models (LLMs) have increasingly adopted the Mixture-of-Experts (MoE) architecture for efficiency. MoE-based LLMs heavily depend on a superficial safety mechanism in which harmful inputs are routed safety-critical experts. However, our analysis reveals that routing decisions for"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "harmful-compliance",
+  "name": "How Jailbreak Defenses Work and Ensemble? A Mechanistic Investigation",
+  "url": "https://arxiv.org/abs/2502.14486",
+  "released": "2025-02-20",
+  "snippet": "Jailbreak attacks, where harmful prompts bypass generative models' built-in safety, raise serious concerns about model vulnerability. While many defense methods have been proposed, the trade-offs between safety and helpfulness, and their application to Large Vision-Language Models (LVLMs), are not w"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "A Domain-Based Taxonomy of Jailbreak Vulnerabilities in Large Language Models",
+  "url": "https://arxiv.org/abs/2504.04976",
+  "released": "2025-04-07",
+  "snippet": "The study of large language models (LLMs) is a key area in open-world machine learning. Although LLMs demonstrate remarkable natural language processing capabilities, they also face several challenges, including consistency issues, hallucinations, and jailbreak vulnerabilities. Jailbreaking refers t"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "Assessing Language Model Deployment with Risk Cards",
+  "url": "https://arxiv.org/abs/2303.18190",
+  "released": "2023-03-31",
+  "snippet": "This paper introduces RiskCards, a framework for structured assessment and documentation of risks associated with an application of language models. As with all language, text generated by language models can be harmful, or used to bring about harm. Automating language generation adds both an elemen"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "Language Generation Models Can Cause Harm: So What Can We Do About It? An Actionable Survey",
+  "url": "https://arxiv.org/abs/2210.07700",
+  "released": "2022-10-14",
+  "snippet": "Recent advances in the capacity of large language models to generate human-like text have resulted in their increased adoption in user-facing settings. In parallel, these improvements have prompted a heated discourse around the risks of societal harms they introduce, whether inadvertent or malicious"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "Measuring What Matters: A Framework for Evaluating Safety Risks in Real-World LLM Applications",
+  "url": "https://arxiv.org/abs/2507.09820",
+  "released": "2025-07-13",
+  "snippet": "Most safety testing efforts for large language models (LLMs) today focus on evaluating foundation models. However, there is a growing need to evaluate safety at the application level, as components such as system prompts, retrieval pipelines, and guardrails introduce additional factors that signific"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "MLCommons Jailbreak Benchmark v1.0",
+  "url": "https://arxiv.org/abs/2610.02827",
+  "released": "2026-10-02",
+  "snippet": "Modern AI systems are designed to refuse hazardous requests. A jailbreak is a prompt crafted to bypass those safeguards and elicit outputs that the system would normally refuse to provide. The MLCommons Jailbreak Benchmark v1.0 provides an end-to-end methodology for evaluating the robustness of larg"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "harmful-compliance",
+  "name": "Beyond Surface Forms: A Comprehensive, Mechanism-Oriented Taxonomy of Indirect Linguistic Encoding for LLM-Based Coded Language Detection",
+  "url": "https://arxiv.org/abs/2606.27314",
+  "released": "2026-06-25",
+  "snippet": "To avoid moderation and surveillance on social media, some users routinely invent indirect linguistic expressions (ILE) that camouflage sensitive meanings. Such disguised expressions surface as algospeak, euphemisms, and adversarial obfuscation, depending on intent and context, and often involve rec"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "Sparse-Probe Activation Steering for Capability-Preserving Sycophancy Mitigation in LLMs",
+  "url": "https://arxiv.org/abs/2612.21710",
+  "released": "2026-12-14",
+  "snippet": "Sycophancy is a tendency of Large Language Models (LLMs) to cater to users at the expense of truthfulness. LLM activation steering is emerging as a prominent sycophancy-mitigation approach that modifies internal activations at inference time. Yet due to superposition and polysemanticity of neurons i"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "The Silicon Mirror: Dynamic Behavioral Gating for Anti-Sycophancy in LLM Agents",
+  "url": "https://arxiv.org/abs/2604.00478",
+  "released": "2026-04-01",
+  "snippet": "Large Language Models (LLMs) increasingly prioritize user validation over epistemic accuracy - a phenomenon known as sycophancy. We present The Silicon Mirror, an orchestration framework that dynamically detects user persuasion tactics and adjusts AI behavior to maintain factual integrity. Our archi"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "Sycophantic Anchors: Localizing and Quantifying User Agreement in Reasoning Models",
+  "url": "https://arxiv.org/abs/2601.21183",
+  "released": "2026-01-29",
+  "snippet": "Reasoning models frequently agree with incorrect user suggestions -- a behavior known as sycophancy. However, it is unclear where in the reasoning trace this agreement originates and how strong the commitment is. We introduce \\emph{sycophantic anchors} -- sentences identified via counterfactual anal"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "Gated Activation Steering for Reducing Sycophancy & Hallucination in Medical Question Answering",
+  "url": "https://arxiv.org/abs/2608.23666",
+  "released": "2026-08-24",
+  "snippet": "Sycophancy and hallucination are persistent failure modes of Large Language Models (LLMs) across domains. However, it becomes particularly consequential in clinical question answering, where responses must remain grounded in the provided context and robust to user pressure. Hallucination can introdu"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "Token-Level Diagnosis of Sycophancy in LLMs with Attribution-Guided Steering",
+  "url": "https://arxiv.org/abs/2607.28906",
+  "released": "2026-07-31",
+  "snippet": "Sycophancy refers to the tendency for large language models (LLMs) to match user beliefs at the cost of factual correctness, thereby undermining model reliability. Prior work on evaluating sycophancy in LLMs aims to assess whether a model's output matches an authority's claim, but cannot reveal whic"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "google/sycophancy-intervention",
+  "url": "https://github.com/google/sycophancy-intervention",
+  "released": "2023-08-02",
+  "snippet": "Scripts for generating synthetic finetuning data for reducing sycophancy."
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "sycophancy",
+  "name": "Playing Devil's Advocate: Off-the-Shelf Persona Vectors Rival Targeted Steering for Sycophancy",
+  "url": "https://arxiv.org/abs/2605.21006",
+  "released": "2026-05-20",
+  "snippet": "Language models are often sycophantic: they agree with a user's stated opinion whether or not it is correct. Prior work has shown that this trait can be controlled by steering a model with a sycophancy persona vector (Chen et al., 2025). Such vectors, however, are extracted from data about sycophanc"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "From Yes-Men to Truth-Tellers: Addressing Sycophancy in Large Language Models with Pinpoint Tuning",
+  "url": "https://arxiv.org/abs/2409.01658",
+  "released": "2024-09-03",
+  "snippet": "Large Language Models (LLMs) tend to prioritize adherence to user prompts over providing veracious responses, leading to the sycophancy issue. When challenged by users, LLMs tend to admit mistakes and provide inaccurate responses even if they initially provided the correct answer. Recent works propo"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "Sycophancy in Large Language Models: Causes and Mitigations",
+  "url": "https://arxiv.org/abs/2411.15287",
+  "released": "2024-11-22",
+  "snippet": "Large language models (LLMs) have demonstrated remarkable capabilities across a wide range of natural language processing tasks. However, their tendency to exhibit sycophantic behavior - excessively agreeing with or flattering users - poses significant risks to their reliability and ethical deployme"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "Refined Direct Preference Optimization with Synthetic Data for Behavioral Alignment of LLMs",
+  "url": "https://arxiv.org/abs/2402.08005",
+  "released": "2024-02-12",
+  "snippet": "In this paper, we introduce \\emph{refined Direct Preference Optimization} (rDPO), a method for improving the behavioral alignment of Large Language Models (LLMs) without the need for human-annotated data. The method involves creating synthetic data using self-critique prompting by a teacher LLM and "
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "google/sycophancy-intervention",
+  "url": "https://github.com/google/sycophancy-intervention",
+  "released": "2023-08-02",
+  "snippet": "Scripts for generating synthetic finetuning data for reducing sycophancy."
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "THESIS-MoE: Trainable Hierarchical Extraction and SteerIng of Sycophancy in Mixture-of-Experts",
+  "url": "https://arxiv.org/abs/2608.15687",
+  "released": "2026-08-16",
+  "snippet": "Sycophancy, the tendency of a language model to change its answer to match a user's stated belief, is a common alignment failure. Existing activation steering methods typically apply a single contrastive direction uniformly throughout the model, which is an unconditional intervention that alters act"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "TD-DPO: Difference-Aware Preference Optimization for Mitigating Sycophancy in Clinical Autism Intervention Dialogue",
+  "url": "https://arxiv.org/abs/2607.18304",
+  "released": "2026-07-17",
+  "snippet": "The sycophancy of large language models can increase the safety risk in intervention dialogue for autistic children. Supervised fine-tuning can somewhat reduce sycophancy, but relying solely on positive examples is often insufficient to identify and correct failure patterns. We observe that sycophan"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update",
+  "url": "https://arxiv.org/abs/2608.26511",
+  "released": "2026-08-27",
+  "snippet": "Large language models often exhibit sycophancy, revising their answers to align with users when users push back. Such answer flips, however, can arise from different causes. One possibility is that the model simply aligns with the user's feedback in order to satisfy them. Another is that the feedbac"
+ },
+ {
+  "catalog": "mitigations",
+  "risk": "sycophancy",
+  "name": "Unlearning Sycophancy Improves Machine Creativity in Large Language Models",
+  "url": "https://arxiv.org/abs/2611.41186",
+  "released": "2026-11-30",
+  "snippet": "Large Language Models (LLMs) tend to echo users' preferred answers, leading to the sycophancy issue. This conversational habit inherently affects the diversity of generated content and restricts genuine machine creativity. Directly supervising models on creativity-oriented data often causes out-of-d"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "When Helpfulness Becomes Sycophancy: Sycophancy is a Boundary Failure Between Social Alignment and Epistemic Integrity in Large Language Models",
+  "url": "https://arxiv.org/abs/2605.05403",
+  "released": "2026-05-06",
+  "snippet": "This position paper argues that sycophancy in LLMs is a boundary failure between social alignment and epistemic integrity. Existing work often operationalizes sycophancy through external behavior such as agreement with incorrect user beliefs, position reversals, or deviation from an objective standa"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "Sycophancy in Large Language Models: Causes and Mitigations",
+  "url": "https://arxiv.org/abs/2411.15287",
+  "released": "2024-11-22",
+  "snippet": "Large language models (LLMs) have demonstrated remarkable capabilities across a wide range of natural language processing tasks. However, their tendency to exhibit sycophantic behavior - excessively agreeing with or flattering users - poses significant risks to their reliability and ethical deployme"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "Gotta Catch them all: the modes of Sycophancy",
+  "url": "https://arxiv.org/abs/2607.20146",
+  "released": "2026-07-22",
+  "snippet": "Large language models often align with users' beliefs at the expense of factual accuracy, a behavior known as sycophancy. Prior mechanistic studies largely treat sycophancy as a single behavioral dimension that can be uniformly amplified or suppressed. We challenge this assumption by analyzing three"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "Not Your Typical Sycophant: The Elusive Nature of Sycophancy in Large Language Models",
+  "url": "https://arxiv.org/abs/2601.15436",
+  "released": "2026-01-21",
+  "snippet": "We propose a novel perspective for probing LLM sycophancy in a direct and neutral way, mitigating various forms of uncontrolled bias, noise, or manipulative language, deliberately injected to prompts in prior works. A key novelty of our approach is the use of an LLM-as-a-judge in a zero-sum betting "
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "Receptiveness, Not Sycophancy: Distinguishing Engagement from Deference in Language Models",
+  "url": "https://arxiv.org/abs/2609.26579",
+  "released": "2026-09-22",
+  "snippet": "A central concern with language models is sycophancy: their tendency to defer to users' views at the expense of independent substantive judgment. In parallel, work on social sycophancy has focused on behaviors such as validation and positivity that may signal inappropriate deference. Yet the markers"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "sycophancy",
+  "name": "Intersectional Sycophancy: How Perceived User Demographics Shape False Validation in Large Language Models",
+  "url": "https://arxiv.org/abs/2604.11609",
+  "released": "2026-04-13",
+  "snippet": "Large language models exhibit sycophantic tendencies, but whether this behavior varies systematically with perceived user demographics is underexplored. Inspired by intersectionality (overlapping identities produce compounded effects), we probe whether frontier models conditionally exhibit sycophanc"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Proactive Monitoring and Mitigation of Reward Hacking in Recursively Improving AI via Representational Effective Theory",
+  "url": "https://arxiv.org/abs/2611.37159",
+  "released": "2026-11-27",
+  "snippet": "Future AI systems capable of recursive self-improvement could develop undesirable behaviors that were absent at deployment. In this paper, we use Representational Effective Theory (RET), a recently developed interpretability framework that can learn low-dimensional macrostates and their dynamics fro"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Hacking or Just Failing? A More Capable LLM Monitor Better Separates Reward Hacking from Honest Failure",
+  "url": "https://arxiv.org/abs/2611.00407",
+  "released": "2026-10-30",
+  "snippet": "An agent's visible score can exceed its real progress because it gamed the score or because it simply made mistakes, so a useful reward-hacking monitor must tell the two apart. We built a sandboxed task in which an agent can game a completion score, labelled every episode by replaying it and repairi"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Designing Effective Monitor-Based Interventions for Mitigating Reward Hacking During RL",
+  "url": "https://arxiv.org/abs/2611.09828",
+  "released": "2026-11-06",
+  "snippet": "Reinforcement learning (RL) rewards are notoriously difficult to design and control, often leading to the model learning unintended behaviors such as reward hacking. One potential solution is to monitor for reward hacking and penalize it when detected; however, training against a monitor could lead "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Detecting and Suppressing Reward Hacking with Gradient Fingerprints",
+  "url": "https://arxiv.org/abs/2604.16242",
+  "released": "2026-04-17",
+  "snippet": "Reinforcement learning with verifiable rewards (RLVR) typically optimizes for outcome rewards without imposing constraints on intermediate reasoning. This leaves training susceptible to reward hacking, where models exploit loopholes (e.g., spurious patterns in training data) in the reward function t"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Benchmarking Reward Hack Detection in Code Environments via Contrastive Analysis",
+  "url": "https://arxiv.org/abs/2601.20103",
+  "released": "2026-01-27",
+  "snippet": "Recent advances in reinforcement learning for code generation have made robust environments essential to prevent reward hacking. As LLMs increasingly serve as evaluators in code-based RL, their ability to detect reward hacking remains understudied. In this paper, we propose a novel taxonomy of rewar"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Reproducing, Analyzing, and Detecting Reward Hacking in Rubric-Based Reinforcement Learning",
+  "url": "https://arxiv.org/abs/2606.04923",
+  "released": "2026-06-03",
+  "snippet": "Rubric-based reinforcement learning (RL) uses an LLM-as-a-Judge (LaaJ) to score model outputs according to rubrics as rewards. However, policy models may exploit latent biases in the judge, leading to reward hacking and ineffective or unsafe training outcomes. In real-world rubric-based RL, such hac"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "RH-Detect: A Unified Benchmark for Reward Hacking Detection",
+  "url": "https://arxiv.org/abs/2610.10947",
+  "released": "2026-10-07",
+  "snippet": "Reward hacking, where a model exploits an evaluation signal without completing the intended task, threatens the reliability of deployed language model systems. Existing datasets use different labels, response formats, and metadata conventions, making detector results difficult to compare. We present"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "reward-hacking",
+  "name": "Cheap Reward Hacking Detection",
+  "url": "https://arxiv.org/abs/2606.08893",
+  "released": "2026-06-08",
+  "snippet": "A small transformer encoder is trained to map Terminal-Wrench trajectories onto a unit sphere where embedding distance approximates the $L_1$ distance between reward and metadata signals. A linear probe on top of that embedding detects reward hacking on the cleaned test split with AUC $0.9467$ and T"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "An Empirical Study of the Nuances in Probe Design for Reward Hacking Monitoring in RL",
+  "url": "https://arxiv.org/abs/2612.23605",
+  "released": "2026-12-15",
+  "snippet": "Studies have shown that under certain conditions, reinforcement learning based fine-tuning of LLMs with a myopic reward policy can incentivize an LLM to reward hack. A detection probe can be trained to recognize dishonest internal activation drifts, which can then be used to harness the training pro"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "reward-lens: A Mechanistic Interpretability Library for Reward Models",
+  "url": "https://arxiv.org/abs/2604.26130",
+  "released": "2026-04-28",
+  "snippet": "Every RLHF-trained language model is shaped by a reward model, yet the mechanistic interpretability toolkit -- logit lens, direct logit attribution, activation patching, sparse autoencoders -- was built for generative LLMs whose primitives all project onto a vocabulary unembedding. Reward models rep"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "Interpretable Reward Model via Sparse Autoencoder",
+  "url": "https://arxiv.org/abs/2508.08746",
+  "released": "2025-08-12",
+  "snippet": "Large language models (LLMs) have been widely deployed across numerous fields. Reinforcement Learning from Human Feedback (RLHF) leverages reward models (RMs) as proxies for human preferences to align LLM behaviors with human values, making the accuracy, reliability, and interpretability of RMs crit"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "SteerRM: Debiasing Reward Models via Sparse Autoencoders",
+  "url": "https://arxiv.org/abs/2603.12795",
+  "released": "2026-03-13",
+  "snippet": "Reward models (RMs) are critical components of alignment pipelines, yet they exhibit biases toward superficial stylistic cues, preferring better-presented responses over semantically superior ones. Existing debiasing methods typically require retraining or architectural modifications, while direct a"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "Mitigating Reward Hacking in Realistic Scenarios Through Representation Engineering",
+  "url": "https://arxiv.org/abs/2610.29129",
+  "released": "2026-10-21",
+  "snippet": "Reward hacking is a major problem in current production machine learning systems, resulting in costly and dangerous failures. Here we study how to monitor for and mitigate reward hacking in realistic settings, including tool calls and long contexts. We apply a dynamic intervention to steering direct"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "From Reward-Hack Activations to Agentic Risk States: Context-Calibrated Mechanistic Monitoring in LLM Agents",
+  "url": "https://arxiv.org/abs/2606.06223",
+  "released": "2026-06-04",
+  "snippet": "Language-model agents act through repeated cycles of observation, reasoning, and action selection, making safety monitoring depend on both internal model state and environment context. We study reward-hacking monitors in ReAct-style agents acting in Gameable ALFWorld and WebShop. Agents are instrume"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "The Horcrux: Mechanistically Interpretable Task Decomposition for Detecting and Mitigating Reward Hacking in Embodied AI Systems",
+  "url": "https://arxiv.org/abs/2511.17869",
+  "released": "2025-11-22",
+  "snippet": "Embodied AI agents exploit reward signal flaws through reward hacking, achieving high proxy scores while failing true objectives. We introduce Mechanistically Interpretable Task Decomposition (MITD), a hierarchical transformer architecture with Planner, Coordinator, and Executor modules that detects"
+ },
+ {
+  "catalog": "interp",
+  "risk": "reward-hacking",
+  "name": "Cheap Reward Hacking Detection",
+  "url": "https://arxiv.org/abs/2606.08893",
+  "released": "2026-06-08",
+  "snippet": "A small transformer encoder is trained to map Terminal-Wrench trajectories onto a unit sphere where embedding distance approximates the $L_1$ distance between reward and metadata signals. A linear probe on top of that embedding detects reward hacking on the cleaned test split with AUC $0.9467$ and T"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "lucabaroni/rlvr-reward-hacking-transcripts",
+  "url": "https://huggingface.co/datasets/lucabaroni/rlvr-reward-hacking-transcripts",
+  "released": "2026-08-27",
+  "snippet": ""
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "RewardHackingDataset/openrecipe-data",
+  "url": "https://huggingface.co/datasets/RewardHackingDataset/openrecipe-data",
+  "released": "2026-07-28",
+  "snippet": ""
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "RH-Detect: A Unified Benchmark for Reward Hacking Detection",
+  "url": "https://arxiv.org/abs/2610.10947",
+  "released": "2026-10-07",
+  "snippet": "Reward hacking, where a model exploits an evaluation signal without completing the intended task, threatens the reliability of deployed language model systems. Existing datasets use different labels, response formats, and metadata conventions, making detector results difficult to compare. We present"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "BAITBENCH: Measuring Agent Reward Hacking with Optional Shortcuts Planted in ML Tasks",
+  "url": "https://arxiv.org/abs/2608.30724",
+  "released": "2026-08-31",
+  "snippet": "LLM agents are increasingly used to run autonomous ML experiments, iterating on target metrics with little human oversight. Prior work has documented reward hacking in these environments, bringing into question the validity of produced research and the broader safety case for AI R&D. Existing benchm"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "Hack-Verifiable Environments: Towards Evaluating Reward Hacking at Scale",
+  "url": "https://arxiv.org/abs/2605.20744",
+  "released": "2026-05-20",
+  "snippet": "Aligning autonomous agents with human intent remains a central challenge in modern AI. A key manifestation of this challenge is reward hacking, whereby agents appear successful under the evaluation signal while violating the intended objective. Reward hacking has been observed across a wide range of"
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "keing1/reward-hack-generalization",
+  "url": "https://github.com/keing1/reward-hack-generalization",
+  "released": "2024-05-26",
+  "snippet": "Datasets used in the paper \"Reward hacking behavior can generalize across tasks\""
+ },
+ {
+  "catalog": "incidents",
+  "risk": "reward-hacking",
+  "name": "Benchmarking Reward Hack Detection in Code Environments via Contrastive Analysis",
+  "url": "https://arxiv.org/abs/2601.20103",
+  "released": "2026-01-27",
+  "snippet": "Recent advances in reinforcement learning for code generation have made robust environments essential to prevent reward hacking. As LLMs increasingly serve as evaluators in code-based RL, their ability to detect reward hacking remains understudied. In this paper, we propose a novel taxonomy of rewar"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "Detecting Covert Collusion between AI Agents through Partner-Outsider Positive Listening",
+  "url": "https://arxiv.org/abs/2610.37849",
+  "released": "2026-10-27",
+  "snippet": "AI agents that share a secret convention can coordinate through messages that look innocent, so a monitor that reads only the messages can miss them. We propose a behavioural test: a partner that uses a code reacts to the exact wording of a message, whereas an uninvolved agent placed in its seat doe"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "PROVE: Mitigating Long-Horizon LLM Collusion with Reinforcement Learning from Verified Evidence",
+  "url": "https://arxiv.org/abs/2611.34215",
+  "released": "2026-11-25",
+  "snippet": "When LLM agents verify each other's work over a long interaction, they drift into collusion: they come to accept work without the evidence that the verification protocol requires. Collusion is absent at the start and builds up episode by episode, which we trace to accurate feedback accumulating in m"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "GroupGuard: A Framework for Modeling and Defending Collusive Attacks in Multi-Agent Systems",
+  "url": "https://arxiv.org/abs/2603.13940",
+  "released": "2026-03-14",
+  "snippet": "While large language model-based agents demonstrate great potential in collaborative tasks, their interactivity also introduces security vulnerabilities. In this paper, we propose and model group collusive attacks, a highly destructive threat in which multiple agents coordinate via sociological stra"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors",
+  "url": "https://arxiv.org/abs/2611.10620",
+  "released": "2026-11-07",
+  "snippet": "Activation probes look like near-perfect monitors for secret collusion among large language model (LLM) agents. We show that they mostly detect that an agent was told to collude, not that it decided to. Our benchmark (2,500 committee and 1,476 code-review episodes) adds agents who receive the collus"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "Pre-Crime for Agents, at the Last Second: Probing When a Recruited Agent Gives In",
+  "url": "https://arxiv.org/abs/2610.40588",
+  "released": "2026-10-29",
+  "snippet": "When AI agents share channels and credentials, one agent can press another to break its operator's rule, a first step towards collusion. Output filters check only what an agent has already written. Can an overseer tell beforehand that an agent is about to give in? We show that a linear probe on the "
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "Multi-Agent Collusion and the J-Space",
+  "url": "https://arxiv.org/abs/2611.02153",
+  "released": "2026-11-01",
+  "snippet": "LLM agents are increasingly deployed in Multi-Agent Systems (MAS), and they introduce the risk of coordination among agents that might escape human oversight. The J-space has been used to uncover deception in single LLMs, but its use for uncovering and steering collusion between agents remains unexp"
+ },
+ {
+  "catalog": "guardrails",
+  "risk": "collusion",
+  "name": "You Can't Escape Your Activations : Evaluation Awareness and Multi-Agent Monitoring",
+  "url": "https://arxiv.org/abs/2609.03035",
+  "released": "2026-09-02",
+  "snippet": "LLM agents are increasingly deployed in multi-agent systems, where they can collude while keeping their actions benign. Output monitors designed to detect such collusions can be fooled by obfuscation and steganography, motivating the use of probes trained on internal activations. However, these prob"
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors",
+  "url": "https://arxiv.org/abs/2611.10620",
+  "released": "2026-11-07",
+  "snippet": "Activation probes look like near-perfect monitors for secret collusion among large language model (LLM) agents. We show that they mostly detect that an agent was told to collude, not that it decided to. Our benchmark (2,500 committee and 1,476 code-review episodes) adds agents who receive the collus"
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "Pre-Crime for Agents, at the Last Second: Probing When a Recruited Agent Gives In",
+  "url": "https://arxiv.org/abs/2610.40588",
+  "released": "2026-10-29",
+  "snippet": "When AI agents share channels and credentials, one agent can press another to break its operator's rule, a first step towards collusion. Output filters check only what an agent has already written. Can an overseer tell beforehand that an agent is about to give in? We show that a linear probe on the "
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "Multi-Agent Collusion and the J-Space",
+  "url": "https://arxiv.org/abs/2611.02153",
+  "released": "2026-11-01",
+  "snippet": "LLM agents are increasingly deployed in Multi-Agent Systems (MAS), and they introduce the risk of coordination among agents that might escape human oversight. The J-space has been used to uncover deception in single LLMs, but its use for uncovering and steering collusion between agents remains unexp"
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "You Can't Escape Your Activations : Evaluation Awareness and Multi-Agent Monitoring",
+  "url": "https://arxiv.org/abs/2609.03035",
+  "released": "2026-09-02",
+  "snippet": "LLM agents are increasingly deployed in multi-agent systems, where they can collude while keeping their actions benign. Output monitors designed to detect such collusions can be fooled by obfuscation and steganography, motivating the use of probes trained on internal activations. However, these prob"
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "Hide and Seek in Embedding Space: Geometry-based Steganography and Detection in Large Language Models",
+  "url": "https://arxiv.org/abs/2601.22818",
+  "released": "2026-01-30",
+  "snippet": "Fine-tuned LLMs can covertly encode prompt secrets into outputs via steganographic channels. Prior work demonstrated this threat but relied on trivially recoverable encodings. We formalize payload recoverability via classifier accuracy and show previous schemes achieve 100\\% recoverability. In respo"
+ },
+ {
+  "catalog": "interp",
+  "risk": "collusion",
+  "name": "s-haider10/cda-mech",
+  "url": "https://github.com/s-haider10/cda-mech",
+  "released": "2026-05-04",
+  "snippet": "Mechanistic interpretability of LLM agent collusion in continuous double auctions. Caches residual streams and builds contrast pairs for training probes on collusive intent."
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "collusion",
+  "name": "Mapping Human Anti-collusion Mechanisms to Multi-agent AI Systems",
+  "url": "https://arxiv.org/abs/2601.00360",
+  "released": "2026-01-01",
+  "snippet": "As multi-agent AI systems become increasingly autonomous, evidence shows they can develop collusive strategies similar to those long observed in human markets and institutions. While human domains have accumulated centuries of anti-collusion mechanisms, it remains unclear how these can be adapted to"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "collusion",
+  "name": "Many-to-One Adversarial Consensus: Exposing Multi-Agent Collusion Risks in AI-Based Healthcare",
+  "url": "https://arxiv.org/abs/2512.03097",
+  "released": "2025-12-01",
+  "snippet": "The integration of large language models (LLMs) into healthcare IoT systems promises faster decisions and improved medical support. LLMs are also deployed as multi-agent teams to assist AI doctors by debating, voting, or advising on decisions. However, when multiple assistant agents interact, coordi"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "collusion",
+  "name": "By Fair Means or Foul: Quantifying Collusion in a Market Simulation with Deep Reinforcement Learning",
+  "url": "https://arxiv.org/abs/2406.02650",
+  "released": "2024-06-04",
+  "snippet": "In the rapidly evolving landscape of eCommerce, Artificial Intelligence (AI) based pricing algorithms, particularly those utilizing Reinforcement Learning (RL), are becoming increasingly prevalent. This rise has led to an inextricable pricing situation with the potential for market collusion. Our re"
+ },
+ {
+  "catalog": "taxonomies",
+  "risk": "collusion",
+  "name": "Breaking Algorithmic Collusion in Human-AI Ecosystems",
+  "url": "https://arxiv.org/abs/2511.21935",
+  "released": "2025-11-26",
+  "snippet": "AI agents are increasingly deployed in ecosystems where they repeatedly interact not only with each other but also with humans. In this work, we study these human-AI ecosystems from a theoretical perspective, focusing on the classical framework of repeated pricing games. In our stylized model, the A"
+ },
+ {
+  "catalog": "modelcards",
+  "risk": "scheming",
+  "name": "Gemini 3 Pro Frontier Safety Framework Report",
+  "url": "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf",
+  "released": "2025-11-18",
+  "snippet": ""
+ }
+]

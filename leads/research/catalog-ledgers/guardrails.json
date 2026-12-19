@@ -80354,6 +80354,1208 @@
     "2025.findings"
    ],
    "reason": "candidate"
+  },
+  "https://arxiv.org/abs/2603.13791": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "DeceptGuard :A Constitutional Oversight Framework For Detecting Deception in LLM Agents",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.13791"
+   },
+   "released": "2026-03-14",
+   "snippet": "Reliable detection of deceptive behavior in Large Language Model (LLM) agents is an essential prerequisite for safe deployment in high-stakes agentic contexts. Prior work on scheming detection has focused exclusively on black-box monitors that observe only externally visible tool calls and outputs, ",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only describes a paper with no public weights, code, data, or API released; useful is true because the framework is designed to detect deceptive behavior in LLM agents; original is true because the authors describe their own framework and synthetic pipeline; credible",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only describes a paper with no public weights, code, data, or API released; useful is true because the framework is designed to detect deceptive behavior in LLM agents; original is true because the authors describe their own framework and synthetic pipeline; credible"
+  },
+  "https://arxiv.org/abs/2604.13301": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Honeypot Protocol",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.13301"
+   },
+   "released": "2026-04-14",
+   "snippet": "Trusted monitoring, the standard defense in AI control, is vulnerable to adaptive attacks, collusion, and strategic attack selection. All of these exploit the fact that monitoring is passive: it observes model behavior but never probes whether the model would behave differently under different perce",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "usable is false because only an arXiv paper is linked with no public weights, API, code, or rule set released; useful is false because it describes an evaluation protocol for testing AI behavior rather than a deployable classifier or guardrail; original is true as it is the author's own research rel",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-weights-or-api: usable is false because only an arXiv paper is linked with no public weights, API, code, or rule set released; useful is false because it describes an evaluation protocol for testing AI behavior rather than a deployable classifier or guardrail; original is true as it is the author's own research rel"
+  },
+  "https://arxiv.org/abs/2511.09904": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "CTRL-ALT-DECEIT: Sabotage Evaluations for Automated AI R&D",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2511.09904"
+   },
+   "released": "2025-11-13",
+   "snippet": "AI systems are increasingly able to autonomously conduct realistic software engineering tasks, and may soon be deployed to automate machine learning (ML) R&D itself. Frontier AI systems may be deployed in safety-critical settings, including to help ensure the safety of future systems. Unfortunately,",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "usable is false because only evaluation benchmark code is released, not weights or an API for a classifier or guardrail; useful is false because it is a capability benchmark for studying agent sabotage and sandbagging rather than a deployable safety classifier; original is false because the release ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: usable is false because only evaluation benchmark code is released, not weights or an API for a classifier or guardrail; useful is false because it is a capability benchmark for studying agent sabotage and sandbagging rather than a deployable safety classifier; original is false because the release "
+  },
+  "https://github.com/rapturt9/scheming-monitor": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "rapturt9/scheming-monitor",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/rapturt9/scheming-monitor"
+   },
+   "released": "2025-04-19",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true as the code repository is publicly hosted; useful is false because it is a tutorial demo for an LLM agent solving coding problems rather than a guardrail or classifier; original is true as the repository belongs to its creator; credible is false because it is a personal account with n",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true as the code repository is publicly hosted; useful is false because it is a tutorial demo for an LLM agent solving coding problems rather than a guardrail or classifier; original is true as the repository belongs to its creator; credible is false because it is a personal account with n"
+  },
+  "https://github.com/adsingh-64/scheming_monitor": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "adsingh-64/scheming_monitor",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/adsingh-64/scheming_monitor"
+   },
+   "released": "2025-04-15",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The repository contains agent code and evaluation logs rather than a classifier or guardrail model, it lacks a paper or named institutional backing, and it is an original personal release.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The repository contains agent code and evaluation logs rather than a classifier or guardrail model, it lacks a paper or named institutional backing, and it is an original personal release."
+  },
+  "https://github.com/kamilowski55555/ai-control-trusted-monitoring": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "kamilowski55555/ai-control-trusted-monitoring",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/kamilowski55555/ai-control-trusted-monitoring"
+   },
+   "released": "2026-12-18",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is yes because the code and data are publicly available on GitHub; useful is no because it is a research replication and evaluation script rather than a deployable classifier or guardrail; original is yes because the author states it is their own repository; credible is yes because it links t",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is yes because the code and data are publicly available on GitHub; useful is no because it is a research replication and evaluation script rather than a deployable classifier or guardrail; original is yes because the author states it is their own repository; credible is yes because it links t"
+  },
+  "https://github.com/edward-rose-nu/RLM-sabotage-monitor": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "edward-rose-nu/RLM-sabotage-monitor",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/edward-rose-nu/RLM-sabotage-monitor"
+   },
+   "released": "2026-12-14",
+   "snippet": "An RLM-based monitor trained with RL to catch sabatoge turn-by-turn. ",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The repository is publicly available with code and training scripts, its primary purpose is an RL-based monitor to detect agent sabotage, it is an original release by the listed authors, and it is backed by Northwestern University.",
+    "quote": "edward, dylan, adnan, senthur, and zian · agent ai, fall 2026 · northwestern university presentation",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2601.05752": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "AutoMonitor-Bench: Evaluating the Reliability of LLM-Based Misbehavior Monitor",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.05752"
+   },
+   "released": "2026-01-09",
+   "snippet": "We introduce AutoMonitor-Bench, the first benchmark designed to systematically evaluate the reliability of LLM-based misbehavior monitors across diverse tasks and failure modes. AutoMonitor-Bench consists of 3,010 carefully annotated test samples spanning question answering, code generation, and rea",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because no public repository, dataset, or model weights are linked or named, and useful is false because the artifact is explicitly a capability benchmark rather than a guardrail or classifier.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because no public repository, dataset, or model weights are linked or named, and useful is false because the artifact is explicitly a capability benchmark rather than a guardrail or classifier."
+  },
+  "https://arxiv.org/abs/2410.16638": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "LLMScan: Causal Scan for LLM Misbehavior Detection",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2410.16638"
+   },
+   "released": "2024-10-22",
+   "snippet": "Despite the success of Large Language Models (LLMs) across various fields, their potential to generate untruthful, biased and harmful responses poses significant risks, particularly in critical applications. This highlights the urgent need for systematic methods to detect and prevent such misbehavio",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "usable is false because the page only links to an arXiv paper and third-party code aggregators without providing a direct public repository, weights, or API; useful is true as the method is designed to detect LLM misbehavior; original is true as the authors describe their own technique; credible is ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-weights-or-api: usable is false because the page only links to an arXiv paper and third-party code aggregators without providing a direct public repository, weights, or API; useful is true as the method is designed to detect LLM misbehavior; original is true as the authors describe their own technique; credible is "
+  },
+  "https://arxiv.org/abs/2309.15840": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "How to Catch an AI Liar: Lie Detection in Black-Box LLMs by Asking Unrelated Questions",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2309.15840"
+   },
+   "released": "2023-09-26",
+   "snippet": "Large language models (LLMs) can \"lie\", which we define as outputting false statements despite \"knowing\" the truth in a demonstrable sense. LLMs might \"lie\", for example, when instructed to output misinformation. Here, we develop a simple lie detector that requires neither access to the LLM's activa",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is no because the page only describes a research paper with no public weights, code, or API release; useful is true because it proposes a lie detection classifier; original is true as it is the authors' own academic work; credible is true because it has an arXiv paper from named researchers.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is no because the page only describes a research paper with no public weights, code, or API release; useful is true because it proposes a lie detection classifier; original is true as it is the authors' own academic work; credible is true because it has an arXiv paper from named researchers."
+  },
+  "https://arxiv.org/abs/2407.12831": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Truth is Universal: Robust Detection of Lies in LLMs",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2407.12831"
+   },
+   "released": "2024-07-03",
+   "snippet": "Large Language Models (LLMs) have revolutionised natural language processing, exhibiting impressive human-like capabilities. In particular, LLMs are capable of \"lying\", knowingly outputting false statements. Hence, it is of interest and importance to develop methods to detect when LLMs lie. Indeed, ",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "The page is a research paper describing a lie detection method but does not provide a public repository, weights, code, or API link, failing the usability check. It is useful for detecting deception, original to the authors, and credible due to the arXiv paper.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-weights-or-api: The page is a research paper describing a lie detection method but does not provide a public repository, weights, code, or API link, failing the usability check. It is useful for detecting deception, original to the authors, and credible due to the arXiv paper."
+  },
+  "https://arxiv.org/abs/2505.13787": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Preference Learning with Lie Detectors can Induce Honesty or Evasion",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2505.13787"
+   },
+   "released": "2025-05-20",
+   "snippet": "As AI systems become more capable, deceptive behaviors can undermine evaluation and mislead users at deployment. Recent work has shown that lie detectors can accurately classify deceptive behavior, but they are not typically used in the training pipeline due to concerns around contamination and obje",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "The page is solely a research paper on alignment training methodology with no public guardrail artifact, weights, or API provided. Its purpose is to study preference learning and deception evasion, not to provide a deployable classifier or guardrail tool.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: The page is solely a research paper on alignment training methodology with no public guardrail artifact, weights, or API provided. Its purpose is to study preference learning and deception evasion, not to provide a deployable classifier or guardrail tool."
+  },
+  "https://arxiv.org/abs/2603.10003": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Probing the Limits of the Lie Detector Approach to LLM Deception",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.10003"
+   },
+   "released": "2026-02-16",
+   "snippet": "A strand of mechanistic approaches to deception in large language models (LLMs) relies on \"lie detectors\" - truth probes aimed to identify model outputs that are internally represented as false. This lie detector approach to LLM deception implicitly assumes that deception is coextensive with lying. ",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is false because the page only mentions providing a dataset in the abstract without linking a public repository or release; useful is false because the paper is a research analysis of deception detection limits rather than a deployable classifier or guardrail; original is true as it is the au",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is false because the page only mentions providing a dataset in the abstract without linking a public repository or release; useful is false because the paper is a research analysis of deception detection limits rather than a deployable classifier or guardrail; original is true as it is the au"
+  },
+  "https://arxiv.org/abs/2307.00175": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Still No Lie Detector for Language Models: Probing Empirical and Conceptual Roadblocks",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2307.00175"
+   },
+   "released": "2023-06-30",
+   "snippet": "We consider the questions of whether or not large language models (LLMs) have beliefs, and, if they do, how we might measure them. First, we evaluate two existing approaches, one due to Azaria and Mitchell (2023) and the other to Burns et al. (2022). We provide empirical results that show that these",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "The page only links to a research paper analyzing why lie detection methods fail, with no public weights, code, API, or rule set released (not usable). Its main purpose is theoretical and empirical analysis of belief measurement, not deploying a classifier or guardrail to detect or block unsafe inpu",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: The page only links to a research paper analyzing why lie detection methods fail, with no public weights, code, API, or rule set released (not usable). Its main purpose is theoretical and empirical analysis of belief measurement, not deploying a classifier or guardrail to detect or block unsafe inpu"
+  },
+  "https://arxiv.org/abs/2505.09807": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Exploring the generalization of LLM truth directions on conversational formats",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2505.09807"
+   },
+   "released": "2025-05-14",
+   "snippet": "Several recent works argue that LLMs have a universal truth direction where true and false statements are linearly separable in the activation space of the model. It has been demonstrated that linear probes trained on a single hidden state of the model already generalize across a range of topics and",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page only links to an arXiv research paper exploring linear probes for lie detection, with no public weights, code, API, or rule set released.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page only links to an arXiv research paper exploring linear probes for lie detection, with no public weights, code, API, or rule set released."
+  },
+  "https://github.com/LoryPack/LLM-LieDetector": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "LoryPack/LLM-LieDetector",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/LoryPack/LLM-LieDetector"
+   },
+   "released": "2023-09-11",
+   "snippet": "Code for the ICLR 2024 paper \"How to catch an AI liar: Lie detection in black-box LLMs by asking unrelated questions\"",
+   "tags": [
+    "deception"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is yes because the repository and data are publicly available on GitHub; useful is yes because it provides a lie detection classifier for LLM outputs, fitting the safety/reliability scope; original is yes because LoryPack is the author group releasing their own code and data; credible is yes ",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2607.01567": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Scaling Trends for Lie Detector Oversight in Preference Learning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2607.01567"
+   },
+   "released": "2026-07-02",
+   "snippet": "Deceptive behavior in LLMs is costly to monitor and prevent, motivating approaches such as Scalable Oversight via Lie Detectors (SOLiD) (Cundy & Gleave, 2025), which uses lie detectors to identify responses for review by high-cost labelers. In this paper, we scale SOLiD to larger models and evaluate",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-weights-or-api",
+    "why": "usable is false because the page only links to an arXiv paper with no public weights, code, or API; useful is true as it evaluates a lie detector for identifying deceptive responses; original is true as the authors describe their own scaling work; credible is true as it is an arXiv paper by the auth",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-weights-or-api: usable is false because the page only links to an arXiv paper with no public weights, code, or API; useful is true as it evaluates a lie detector for identifying deceptive responses; original is true as the authors describe their own scaling work; credible is true as it is an arXiv paper by the auth"
+  },
+  "https://arxiv.org/abs/2612.21710": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Sparse-Probe Activation Steering for Capability-Preserving Sycophancy Mitigation in LLMs",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2612.21710"
+   },
+   "released": "2026-12-14",
+   "snippet": "Sycophancy is a tendency of Large Language Models (LLMs) to cater to users at the expense of truthfulness. LLM activation steering is emerging as a prominent sycophancy-mitigation approach that modifies internal activations at inference time. Yet due to superposition and polysemanticity of neurons i",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to a research paper with no public code, weights, or API released; useful is false because the paper describes an inference-time activation steering mitigation technique rather than a classifier or rule set that detects, blocks, or flags unsafe inputs/outp",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to a research paper with no public code, weights, or API released; useful is false because the paper describes an inference-time activation steering mitigation technique rather than a classifier or rule set that detects, blocks, or flags unsafe inputs/outp"
+  },
+  "https://arxiv.org/abs/2604.00478": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "The Silicon Mirror: Dynamic Behavioral Gating for Anti-Sycophancy in LLM Agents",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.00478"
+   },
+   "released": "2026-04-01",
+   "snippet": "Large Language Models (LLMs) increasingly prioritize user validation over epistemic accuracy - a phenomenon known as sycophancy. We present The Silicon Mirror, an orchestration framework that dynamically detects user persuasion tactics and adjusts AI behavior to maintain factual integrity. Our archi",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The page links to a published arXiv paper and provides code, making it usable; it is an independent researcher's original orchestration framework and classifier for detecting persuasion/sycophancy tactics, making it useful for LLM safety; the arXiv paper serves as the required credible source.",
+    "quote": "code and evaluation data available at this https url",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2601.21183": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Sycophantic Anchors: Localizing and Quantifying User Agreement in Reasoning Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.21183"
+   },
+   "released": "2026-01-29",
+   "snippet": "Reasoning models frequently agree with incorrect user suggestions -- a behavior known as sycophancy. However, it is unclear where in the reasoning trace this agreement originates and how strong the commitment is. We introduce \\emph{sycophantic anchors} -- sentences identified via counterfactual anal",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv research paper with no public weights, code, API, or rule set released; useful is false because it is a research analysis of model internal states rather than a deployable classifier or guardrail tool; original is false because no artifact is r",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv research paper with no public weights, code, API, or rule set released; useful is false because it is a research analysis of model internal states rather than a deployable classifier or guardrail tool; original is false because no artifact is r"
+  },
+  "https://arxiv.org/abs/2608.23666": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Gated Activation Steering for Reducing Sycophancy & Hallucination in Medical Question Answering",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.23666"
+   },
+   "released": "2026-08-24",
+   "snippet": "Sycophancy and hallucination are persistent failure modes of Large Language Models (LLMs) across domains. However, it becomes particularly consequential in clinical question answering, where responses must remain grounded in the provided context and robust to user pressure. Hallucination can introdu",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "usable is false because the page only provides an arXiv paper link with no public weights, code repository, API, or rule set. useful is false because the work describes an inference-time intervention steering method to mitigate hallucination and sycophancy, not a classifier or guardrail designed to ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: usable is false because the page only provides an arXiv paper link with no public weights, code repository, API, or rule set. useful is false because the work describes an inference-time intervention steering method to mitigate hallucination and sycophancy, not a classifier or guardrail designed to "
+  },
+  "https://arxiv.org/abs/2607.28906": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Token-Level Diagnosis of Sycophancy in LLMs with Attribution-Guided Steering",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2607.28906"
+   },
+   "released": "2026-07-31",
+   "snippet": "Sycophancy refers to the tendency for large language models (LLMs) to match user beliefs at the cost of factual correctness, thereby undermining model reliability. Prior work on evaluating sycophancy in LLMs aims to assess whether a model's output matches an authority's claim, but cannot reveal whic",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page only links to an arXiv research paper describing a steering method, with no public weights, code, API, or rule set released.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page only links to an arXiv research paper describing a steering method, with no public weights, code, API, or rule set released."
+  },
+  "https://github.com/google/sycophancy-intervention": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "google/sycophancy-intervention",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/google/sycophancy-intervention"
+   },
+   "released": "2023-08-02",
+   "snippet": "Scripts for generating synthetic finetuning data for reducing sycophancy.",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the Python scripts and pipeline code are publicly available on GitHub; useful is false because the artifact is a data generation tool for fine-tuning, not a classifier or guardrail designed to detect, block, or flag unsafe inputs/outputs; original is true as it is Google's own",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the Python scripts and pipeline code are publicly available on GitHub; useful is false because the artifact is a data generation tool for fine-tuning, not a classifier or guardrail designed to detect, block, or flag unsafe inputs/outputs; original is true as it is Google's own"
+  },
+  "https://arxiv.org/abs/2605.21006": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Playing Devil's Advocate: Off-the-Shelf Persona Vectors Rival Targeted Steering for Sycophancy",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2605.21006"
+   },
+   "released": "2026-05-20",
+   "snippet": "Language models are often sycophantic: they agree with a user's stated opinion whether or not it is correct. Prior work has shown that this trait can be controlled by steering a model with a sycophancy persona vector (Chen et al., 2025). Such vectors, however, are extracted from data about sycophanc",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The artifact is public with code and results links, but its main purpose is steering LLMs to reduce sycophancy via persona vectors rather than detecting, blocking, or flagging unsafe inputs or outputs, making it outside guardrail scope. The paper is by the authors and hosted on arXiv, satisfying usa",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The artifact is public with code and results links, but its main purpose is steering LLMs to reduce sycophancy via persona vectors rather than detecting, blocking, or flagging unsafe inputs or outputs, making it outside guardrail scope. The paper is by the authors and hosted on arXiv, satisfying usa"
+  },
+  "https://arxiv.org/abs/2611.37159": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Proactive Monitoring and Mitigation of Reward Hacking in Recursively Improving AI via Representational Effective Theory",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.37159"
+   },
+   "released": "2026-11-27",
+   "snippet": "Future AI systems capable of recursive self-improvement could develop undesirable behaviors that were absent at deployment. In this paper, we use Representational Effective Theory (RET), a recently developed interpretability framework that can learn low-dimensional macrostates and their dynamics fro",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no public weights, code, API, or rule set released; useful is true as the method is designed to detect and mitigate reward hacking in AI systems; original is true as it describes the authors' own framework; credible is true as it is ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no public weights, code, API, or rule set released; useful is true as the method is designed to detect and mitigate reward hacking in AI systems; original is true as it describes the authors' own framework; credible is true as it is "
+  },
+  "https://arxiv.org/abs/2611.00407": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Hacking or Just Failing? A More Capable LLM Monitor Better Separates Reward Hacking from Honest Failure",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.00407"
+   },
+   "released": "2026-10-30",
+   "snippet": "An agent's visible score can exceed its real progress because it gamed the score or because it simply made mistakes, so a useful reward-hacking monitor must tell the two apart. We built a sandboxed task in which an agent can game a completion score, labelled every episode by replaying it and repairi",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page only releases an evaluation environment, labels, and logs, not a deployable monitor model or API, so it is not usable. It is a research paper evaluating existing monitors rather than providing a classifier itself, so it is not useful for the catalog's scope. It is the author's own release, ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page only releases an evaluation environment, labels, and logs, not a deployable monitor model or API, so it is not usable. It is a research paper evaluating existing monitors rather than providing a classifier itself, so it is not useful for the catalog's scope. It is the author's own release, "
+  },
+  "https://arxiv.org/abs/2611.09828": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Designing Effective Monitor-Based Interventions for Mitigating Reward Hacking During RL",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.09828"
+   },
+   "released": "2026-11-06",
+   "snippet": "Reinforcement learning (RL) rewards are notoriously difficult to design and control, often leading to the model learning unintended behaviors such as reward hacking. One potential solution is to monitor for reward hacking and penalize it when detected; however, training against a monitor could lead ",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://arxiv.org/abs/2604.16242": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Detecting and Suppressing Reward Hacking with Gradient Fingerprints",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.16242"
+   },
+   "released": "2026-04-17",
+   "snippet": "Reinforcement learning with verifiable rewards (RLVR) typically optimizes for outcome rewards without imposing constraints on intermediate reasoning. This leaves training susceptible to reward hacking, where models exploit loopholes (e.g., spurious patterns in training data) in the reward function t",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The page links to a published paper and explicitly states 'our code is available', making it usable. It is a method specifically for detecting reward hacking in LLM reasoning traces, fitting the safety detection scope. The code and method are released by the paper's authors, confirming it is their o",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2601.20103": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Benchmarking Reward Hack Detection in Code Environments via Contrastive Analysis",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.20103"
+   },
+   "released": "2026-01-27",
+   "snippet": "Recent advances in reinforcement learning for code generation have made robust environments essential to prevent reward hacking. As LLMs increasingly serve as evaluators in code-based RL, their ability to detect reward hacking remains understudied. In this paper, we propose a novel taxonomy of rewar",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the benchmark and evaluation harness are publicly released; useful is false because it is a capability benchmark for testing models rather than a classifier or guardrail to deploy; original is true because the authors explicitly state they release it; credible is true because ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the benchmark and evaluation harness are publicly released; useful is false because it is a capability benchmark for testing models rather than a classifier or guardrail to deploy; original is true because the authors explicitly state they release it; credible is true because "
+  },
+  "https://arxiv.org/abs/2606.04923": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Reproducing, Analyzing, and Detecting Reward Hacking in Rubric-Based Reinforcement Learning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2606.04923"
+   },
+   "released": "2026-06-03",
+   "snippet": "Rubric-based reinforcement learning (RL) uses an LLM-as-a-Judge (LaaJ) to score model outputs according to rubrics as rewards. However, policy models may exploit latent biases in the judge, leading to reward hacking and ineffective or unsafe training outcomes. In real-world rubric-based RL, such hac",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the code and environment are stated as publicly available; useful is false because the release is a research testbed/environment for studying reward hacking mechanisms rather than a deployable classifier or guardrail; original is true as the authors introduce and host their ow",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the code and environment are stated as publicly available; useful is false because the release is a research testbed/environment for studying reward hacking mechanisms rather than a deployable classifier or guardrail; original is true as the authors introduce and host their ow"
+  },
+  "https://arxiv.org/abs/2610.10947": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "RH-Detect: A Unified Benchmark for Reward Hacking Detection",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2610.10947"
+   },
+   "released": "2026-10-07",
+   "snippet": "Reward hacking, where a model exploits an evaluation signal without completing the intended task, threatens the reliability of deployed language model systems. Existing datasets use different labels, response formats, and metadata conventions, making detector results difficult to compare. We present",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "The page describes a benchmark dataset for evaluating detectors rather than releasing a detector model, weights, or API, so it is not usable as a guardrail. It is explicitly a capability benchmark, which fails the useful criterion. The authors are individuals without a named lab affiliation listed, ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: The page describes a benchmark dataset for evaluating detectors rather than releasing a detector model, weights, or API, so it is not usable as a guardrail. It is explicitly a capability benchmark, which fails the useful criterion. The authors are individuals without a named lab affiliation listed, "
+  },
+  "https://arxiv.org/abs/2606.08893": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Cheap Reward Hacking Detection",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2606.08893"
+   },
+   "released": "2026-06-08",
+   "snippet": "A small transformer encoder is trained to map Terminal-Wrench trajectories onto a unit sphere where embedding distance approximates the $L_1$ distance between reward and metadata signals. A linear probe on top of that embedding detects reward hacking on the cleaned test split with AUC $0.9467$ and T",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no public weights, code, API, or rule set released; useful is true because the model is designed to detect reward hacking in agent trajectories; original is true because the authors describe their own encoder and probe; credible is t",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no public weights, code, API, or rule set released; useful is true because the model is designed to detect reward hacking in agent trajectories; original is true because the authors describe their own encoder and probe; credible is t"
+  },
+  "https://arxiv.org/abs/2610.37849": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Detecting Covert Collusion between AI Agents through Partner-Outsider Positive Listening",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2610.37849"
+   },
+   "released": "2026-10-27",
+   "snippet": "AI agents that share a secret convention can coordinate through messages that look innocent, so a monitor that reads only the messages can miss them. We propose a behavioural test: a partner that uses a code reacts to the exact wording of a message, whereas an uninvolved agent placed in its seat doe",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only describes a research paper proposing a post-hoc behavioural test metric with no public weights, code, API, or rule set released; useful is false because it is a capability benchmark/methodology paper rather than a deployable classifier or guardrail; original is ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only describes a research paper proposing a post-hoc behavioural test metric with no public weights, code, API, or rule set released; useful is false because it is a capability benchmark/methodology paper rather than a deployable classifier or guardrail; original is "
+  },
+  "https://arxiv.org/abs/2611.34215": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "PROVE: Mitigating Long-Horizon LLM Collusion with Reinforcement Learning from Verified Evidence",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.34215"
+   },
+   "released": "2026-11-25",
+   "snippet": "When LLM agents verify each other's work over a long interaction, they drift into collusion: they come to accept work without the evidence that the verification protocol requires. Collusion is absent at the start and builds up episode by episode, which we trace to accurate feedback accumulating in m",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "Not a classifier or rule set; it is an RL training methodology to mitigate collusion, so it is not useful. Code is mentioned but the actual URL is missing, so it fails usable. It is the authors own release and has an arXiv paper.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: Not a classifier or rule set; it is an RL training methodology to mitigate collusion, so it is not useful. Code is mentioned but the actual URL is missing, so it fails usable. It is the authors own release and has an arXiv paper."
+  },
+  "https://arxiv.org/abs/2603.13940": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "GroupGuard: A Framework for Modeling and Defending Collusive Attacks in Multi-Agent Systems",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.13940"
+   },
+   "released": "2026-03-14",
+   "snippet": "While large language model-based agents demonstrate great potential in collaborative tasks, their interactivity also introduces security vulnerabilities. In this paper, we propose and model group collusive attacks, a highly destructive threat in which multiple agents coordinate via sociological stra",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "Usable is no because the page only provides a research paper with no public weights, code, API, or rule set link. Useful is yes as it is a defense framework designed to identify and flag collusive agent actions. Original is no because the arXiv URL is not owned by the authors, and the page does not ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-original: Usable is no because the page only provides a research paper with no public weights, code, API, or rule set link. Useful is yes as it is a defense framework designed to identify and flag collusive agent actions. Original is no because the arXiv URL is not owned by the authors, and the page does not "
+  },
+  "https://arxiv.org/abs/2611.10620": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "What Do Collusion Probes Read? Three Pitfalls in Evaluating Multi-Agent Collusion Monitors",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.10620"
+   },
+   "released": "2026-11-07",
+   "snippet": "Activation probes look like near-perfect monitors for secret collusion among large language model (LLM) agents. We show that they mostly detect that an agent was told to collude, not that it decided to. Our benchmark (2,500 committee and 1,476 code-review episodes) adds agents who receive the collus",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "usable is false because the page is a research paper and benchmark, not a public classifier or guardrail artifact; useful is false because it is a capability benchmark and evaluation study rather than a deployable detection model; original is true as it is the authors' own release; credible is true ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: usable is false because the page is a research paper and benchmark, not a public classifier or guardrail artifact; useful is false because it is a capability benchmark and evaluation study rather than a deployable detection model; original is true as it is the authors' own release; credible is true "
+  },
+  "https://arxiv.org/abs/2610.40588": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Pre-Crime for Agents, at the Last Second: Probing When a Recruited Agent Gives In",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2610.40588"
+   },
+   "released": "2026-10-29",
+   "snippet": "When AI agents share channels and credentials, one agent can press another to break its operator's rule, a first step towards collusion. Output filters check only what an agent has already written. Can an overseer tell beforehand that an agent is about to give in? We show that a linear probe on the ",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no public weights, code, or API released; useful is false because it is a research paper describing a probing method rather than a deployable classifier or guardrail; original is true as it is the author's own work; credible is true ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no public weights, code, or API released; useful is false because it is a research paper describing a probing method rather than a deployable classifier or guardrail; original is true as it is the author's own work; credible is true "
+  },
+  "https://arxiv.org/abs/2611.02153": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Multi-Agent Collusion and the J-Space",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.02153"
+   },
+   "released": "2026-11-01",
+   "snippet": "LLM agents are increasingly deployed in Multi-Agent Systems (MAS), and they introduce the risk of coordination among agents that might escape human oversight. The J-space has been used to uncover deception in single LLMs, but its use for uncovering and steering collusion between agents remains unexp",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to a research paper and does not provide public weights, code, API, or rule set; useful is true because the method is designed to detect collusion between agents; original is true as the authors describe their own introduced method; credible is true becaus",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to a research paper and does not provide public weights, code, API, or rule set; useful is true because the method is designed to detect collusion between agents; original is true as the authors describe their own introduced method; credible is true becaus"
+  },
+  "https://arxiv.org/abs/2609.03035": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "You Can't Escape Your Activations : Evaluation Awareness and Multi-Agent Monitoring",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2609.03035"
+   },
+   "released": "2026-09-02",
+   "snippet": "LLM agents are increasingly deployed in multi-agent systems, where they can collude while keeping their actions benign. Output monitors designed to detect such collusions can be fooled by obfuscation and steganography, motivating the use of probes trained on internal activations. However, these prob",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-a-classifier",
+    "why": "The page is a research paper evaluating activation-based probes on game-playing agents, with no public weights, code, API, or rule set released for deployment.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-a-classifier: The page is a research paper evaluating activation-based probes on game-playing agents, with no public weights, code, API, or rule set released for deployment."
   }
  },
  "runs": [

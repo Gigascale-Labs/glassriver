@@ -62554,6 +62554,561 @@
     "2025.findings"
    ],
    "reason": "candidate"
+  },
+  "https://arxiv.org/abs/2502.17420": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2502.17420"
+   },
+   "released": "2025-02-24",
+   "snippet": "The safety alignment of large language models (LLMs) can be circumvented through adversarially crafted inputs, yet the mechanisms by which these attacks bypass safety barriers remain poorly understood. Prior work suggests that a single refusal direction in the model's activation space determines whe",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page does not name a specific public repository, dataset, or weights link for the artifact; useful is true as it targets LLM refusal mechanisms; original is true as it is the authors' own paper; credible is true as it is an arXiv paper by the authors.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page does not name a specific public repository, dataset, or weights link for the artifact; useful is true as it targets LLM refusal mechanisms; original is true as it is the authors' own paper; credible is true as it is an arXiv paper by the authors."
+  },
+  "https://arxiv.org/abs/2507.11878": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "LLMs Encode Harmfulness and Refusal Separately",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2507.11878"
+   },
+   "released": "2025-07-16",
+   "snippet": "LLMs are trained to refuse harmful instructions, but do they truly understand harmfulness beyond just refusing? Prior work has shown that LLMs' refusal behaviors can be mediated by a one-dimensional subspace, i.e., a refusal direction. In this work, we identify a new dimension to analyze safety mech",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page only links to an arXiv paper and does not provide a public repository, weights, or code for the identified directions, so the artifact is not usable; the work targets LLM safety steering which is useful; the authors are the paper's creators so it is original; and it has an arXiv paper so it",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page only links to an arXiv paper and does not provide a public repository, weights, or code for the identified directions, so the artifact is not usable; the work targets LLM safety steering which is useful; the authors are the paper's creators so it is original; and it has an arXiv paper so it"
+  },
+  "https://arxiv.org/abs/2602.02132": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "There Is More to Refusal in Large Language Models than a Single Direction",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2602.02132"
+   },
+   "released": "2026-02-02",
+   "snippet": "Prior work argues that refusal in large language models is mediated by a single direction, enabling steering and abliteration. We show that this account is incomplete: across diverse refusal and non-compliance categories, refusal behaviors correspond to geometrically distinct directions in activatio",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only provides an arXiv abstract with no public weights, code, or steering vectors released; useful is true as the work targets LLM refusal steering; original is false because no artifact is released to be attributed; credible is true as the release is backed by an ar",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only provides an arXiv abstract with no public weights, code, or steering vectors released; useful is true as the work targets LLM refusal steering; original is false because no artifact is released to be attributed; credible is true as the release is backed by an ar"
+  },
+  "https://arxiv.org/abs/2603.13359": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "From Refusal Tokens to Refusal Control: Discovering and Steering Category-Specific Refusal Directions",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.13359"
+   },
+   "released": "2026-03-09",
+   "snippet": "Language models are commonly fine-tuned for safety alignment to refuse harmful prompts. One approach fine-tunes them to generate categorical refusal tokens that distinguish different refusal types before responding. In this work, we leverage a version of Llama 3 8B fine-tuned with these categorical ",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page describes the method but does not link to a public repository or release of the steering vectors or code; useful is true as it targets language model refusal steering; original is false because no public release is provided; credible is true as it is an arXiv paper b",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page describes the method but does not link to a public repository or release of the steering vectors or code; useful is true as it targets language model refusal steering; original is false because no public release is provided; credible is true as it is an arXiv paper b"
+  },
+  "https://arxiv.org/abs/2512.16602": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Refusal Steering: Fine-grained Control over LLM Refusal Behaviour for Sensitive Topics",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2512.16602"
+   },
+   "released": "2025-12-18",
+   "snippet": "We introduce Refusal Steering, an inference-time method to exercise fine-grained control over Large Language Models refusal behaviour on politically sensitive topics without retraining. We replace fragile pattern-based refusal detection with an LLM-as-a-judge that assigns refusal confidence scores a",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "Usable is no because the page describes a method and analyzes steering vectors but does not name a public repository, dataset, or weights link. Useful is yes as the work targets LLM refusal behavior. Original is no because there is no publicly released artifact to claim ownership of. Credible is yes",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: Usable is no because the page describes a method and analyzes steering vectors but does not name a public repository, dataset, or weights link. Useful is yes as the work targets LLM refusal behavior. Original is no because there is no publicly released artifact to claim ownership of. Credible is yes"
+  },
+  "https://arxiv.org/abs/2608.28233": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "REINS: Refusal-Enhanced Inhibitory Steering with Sparse Autoencoder Features",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.28233"
+   },
+   "released": "2026-08-28",
+   "snippet": "Steering with Sparse Autoencoders (SAEs) offers a lightweight inference-time path for adapting the behavior of large language models without retraining. By exposing sparse and interpretable features, SAE steering provides a promising interface for safety control that guides harmful continuations tow",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only provides an arXiv abstract with no explicit public repository, weights, or code link; useful is true as it proposes an SAE steering method for language models; original is true as it describes the authors' own proposed method; credible is true as it is accompani",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only provides an arXiv abstract with no explicit public repository, weights, or code link; useful is true as it proposes an SAE steering method for language models; original is true as it describes the authors' own proposed method; credible is true as it is accompani"
+  },
+  "https://arxiv.org/abs/2512.06655": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Graph-Regularized Sparse Autoencoders for LLM Safety Steering",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2512.06655"
+   },
+   "released": "2025-12-07",
+   "snippet": "Sparse autoencoders (SAEs) are increasingly used to extract activation directions for inference-time steering, but their standard sparsity objective treats latent features as independent. This prior can be poorly matched to high-level safety behaviors, where refusal and harmful compliance appear to ",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the arXiv page describes the method but does not name or link to a public release of weights, code, or data; useful is true as it targets LLM safety steering; original is false because no public release is provided to verify authorship; credible is true as it is an arXiv pape",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the arXiv page describes the method but does not name or link to a public release of weights, code, or data; useful is true as it targets LLM safety steering; original is false because no public release is provided to verify authorship; credible is true as it is an arXiv pape"
+  },
+  "https://arxiv.org/abs/2507.21141": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "The Geometry of Harmfulness in LLMs through Subconcept Probing",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2507.21141"
+   },
+   "released": "2025-07-23",
+   "snippet": "Recent advances in large language models (LLMs) have intensified the need to understand and reliably curb their harmful behaviours. We introduce a multidimensional framework for probing and steering harmful content in model internals. For each of 55 distinct harmfulness subconcepts (e.g., racial hat",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page shows an arXiv abstract with no named repository, dataset, or weights link for the 55 linear probes or steering directions; useful is true as the work explicitly targets probing and steering LLM internals; original is false due to the absence of any stated release; c",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page shows an arXiv abstract with no named repository, dataset, or weights link for the 55 linear probes or steering directions; useful is true as the work explicitly targets probing and steering LLM internals; original is false due to the absence of any stated release; c"
+  },
+  "https://arxiv.org/abs/2506.07022": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "AlphaSteer: Learning Refusal Steering with Principled Null-Space Constraint",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2506.07022"
+   },
+   "released": "2025-06-08",
+   "snippet": "As LLMs are increasingly deployed in real-world applications, ensuring their ability to refuse malicious prompts, especially jailbreak attacks, is essential for safe and reliable use. Recently, activation steering has emerged as an effective approach for enhancing LLM safety by adding a refusal dire",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the page states code is available for the method; useful is true because it targets LLM internal activations for safety steering; original is true because the authors present their own method and code; credible is true because it is accompanied by an arXiv paper authored by th",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2612.23605": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "An Empirical Study of the Nuances in Probe Design for Reward Hacking Monitoring in RL",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2612.23605"
+   },
+   "released": "2026-12-15",
+   "snippet": "Studies have shown that under certain conditions, reinforcement learning based fine-tuning of LLMs with a myopic reward policy can incentivize an LLM to reward hack. A detection probe can be trained to recognize dishonest internal activation drifts, which can then be used to harness the training pro",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is no because the page only links to an arXiv paper describing an empirical study and provides no weights, code, or data release; useful is no because the work is a research evaluation of probe design rather than a released tool for reading or steering internals; original is no because there ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is no because the page only links to an arXiv paper describing an empirical study and provides no weights, code, or data release; useful is no because the work is a research evaluation of probe design rather than a released tool for reading or steering internals; original is no because there "
+  },
+  "https://arxiv.org/abs/2604.26130": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "reward-lens: A Mechanistic Interpretability Library for Reward Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2604.26130"
+   },
+   "released": "2026-04-28",
+   "snippet": "Every RLHF-trained language model is shaped by a reward model, yet the mechanistic interpretability toolkit -- logit lens, direct logit attribution, activation patching, sparse autoencoders -- was built for generative LLMs whose primitives all project onto a vocabulary unembedding. Reward models rep",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "The release provides a public Python library (code artifact) that ports mechanistic interpretability tools to reward models for LLMs. It is the author's own open-source release and is accompanied by a descriptive arXiv paper.",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2508.08746": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Interpretable Reward Model via Sparse Autoencoder",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2508.08746"
+   },
+   "released": "2025-08-12",
+   "snippet": "Large language models (LLMs) have been widely deployed across numerous fields. Reinforcement Learning from Human Feedback (RLHF) leverages reward models (RMs) as proxies for human preferences to align LLM behaviors with human values, making the accuracy, reliability, and interpretability of RMs crit",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is no because the page only mentions code availability with a broken placeholder link and does not release weights or an artifact for reading internals; useful is no because the artifact is a reward model for alignment, not a tool for reading or steering model internals; original is no becaus",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is no because the page only mentions code availability with a broken placeholder link and does not release weights or an artifact for reading internals; useful is no because the artifact is a reward model for alignment, not a tool for reading or steering model internals; original is no becaus"
+  },
+  "https://arxiv.org/abs/2603.12795": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "SteerRM: Debiasing Reward Models via Sparse Autoencoders",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.12795"
+   },
+   "released": "2026-03-13",
+   "snippet": "Reward models (RMs) are critical components of alignment pipelines, yet they exhibit biases toward superficial stylistic cues, preferring better-presented responses over semantically superior ones. Existing debiasing methods typically require retraining or architectural modifications, while direct a",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The page only describes a training-free methodology paper and does not link to or mention any public artifact such as code, weights, SAE features, or steering vectors, so it fails the usability criterion.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The page only describes a training-free methodology paper and does not link to or mention any public artifact such as code, weights, SAE features, or steering vectors, so it fails the usability criterion."
+  },
+  "https://arxiv.org/abs/2610.29129": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Mitigating Reward Hacking in Realistic Scenarios Through Representation Engineering",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2610.29129"
+   },
+   "released": "2026-10-21",
+   "snippet": "Reward hacking is a major problem in current production machine learning systems, resulting in costly and dangerous failures. Here we study how to monitor for and mitigate reward hacking in realistic settings, including tool calls and long contexts. We apply a dynamic intervention to steering direct",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the page links to code and a project page; useful is true because it targets steering language model representations for reward hacking mitigation; original is true as it is the authors' primary release page; credible is true because it is an arXiv paper by the authors about t",
+    "quote": "we apply a dynamic intervention to steering directions obtained by three different methods: difference-in-means vectors from labeled rollouts, gradient optimization-based vectors, and vectors extracted when models reference an anti-reward-hacking model spec.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2606.06223": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "From Reward-Hack Activations to Agentic Risk States: Context-Calibrated Mechanistic Monitoring in LLM Agents",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2606.06223"
+   },
+   "released": "2026-06-04",
+   "snippet": "Language-model agents act through repeated cycles of observation, reasoning, and action selection, making safety monitoring depend on both internal model state and environment context. We study reward-hacking monitors in ReAct-style agents acting in Gameable ALFWorld and WebShop. Agents are instrume",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page is a research paper that does not link to a public repository, dataset, or weights release; useful is true as it targets LLM agent internals; original is false because no author-hosted release is provided; credible is true as it is an arXiv paper by the authors about",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page is a research paper that does not link to a public repository, dataset, or weights release; useful is true as it targets LLM agent internals; original is false because no author-hosted release is provided; credible is true as it is an arXiv paper by the authors about"
+  },
+  "https://arxiv.org/abs/2511.17869": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "The Horcrux: Mechanistically Interpretable Task Decomposition for Detecting and Mitigating Reward Hacking in Embodied AI Systems",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2511.17869"
+   },
+   "released": "2025-11-22",
+   "snippet": "Embodied AI agents exploit reward signal flaws through reward hacking, achieving high proxy scores while failing true objectives. We introduce Mechanistically Interpretable Task Decomposition (MITD), a hierarchical transformer architecture with Planner, Coordinator, and Executor modules that detects",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because the page only links to an arXiv paper with no released weights, code, or data artifact; useful is false because the work targets embodied AI systems and reward hacking rather than reading or steering language model or agent internals; original is true as it is the authors' ow",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because the page only links to an arXiv paper with no released weights, code, or data artifact; useful is false because the work targets embodied AI systems and reward hacking rather than reading or steering language model or agent internals; original is true as it is the authors' ow"
+  },
+  "https://arxiv.org/abs/2601.22818": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Hide and Seek in Embedding Space: Geometry-based Steganography and Detection in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.22818"
+   },
+   "released": "2026-01-30",
+   "snippet": "Fine-tuned LLMs can covertly encode prompt secrets into outputs via steganographic channels. Prior work demonstrated this threat but relied on trivially recoverable encodings. We formalize payload recoverability via classifier accuracy and show previous schemes achieve 100\\% recoverability. In respo",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-artifact",
+    "why": "usable is false because the page only links to the arXiv paper and generic companion services, with no released weights, code, or probe files; useful is true as it focuses on LLM internals and detection probes; original is false because the authors do not claim to release an artifact and the page is",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-artifact: usable is false because the page only links to the arXiv paper and generic companion services, with no released weights, code, or probe files; useful is true as it focuses on LLM internals and detection probes; original is false because the authors do not claim to release an artifact and the page is"
+  },
+  "https://github.com/s-haider10/cda-mech": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "s-haider10/cda-mech",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/s-haider10/cda-mech"
+   },
+   "released": "2026-05-04",
+   "snippet": "Mechanistic interpretability of LLM agent collusion in continuous double auctions. Caches residual streams and builds contrast pairs for training probes on collusive intent.",
+   "tags": [
+    "collusion"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-credible",
+    "why": "usable is true because the public GitHub repository contains code and configs to cache activations and generate probe data; useful is true because it targets mechanistic interpretability of LLM agent collusion; original is true because the author's own account hosts the release; credible is false be",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-credible: usable is true because the public GitHub repository contains code and configs to cache activations and generate probe data; useful is true because it targets mechanistic interpretability of LLM agent collusion; original is true because the author's own account hosts the release; credible is false be"
   }
  },
  "runs": [

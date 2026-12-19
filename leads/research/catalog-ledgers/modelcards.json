@@ -1585,6 +1585,34 @@
    },
    "view": "safety",
    "reason": "candidate"
+  },
+  "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Gemini 3 Pro Frontier Safety Framework Report",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Project": "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf"
+   },
+   "released": "2025-11-18",
+   "tags": [
+    "scheming"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unread",
+    "why": "No page of the lead loaded.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": []
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unread: No page of the lead loaded."
   }
  },
  "runs": [

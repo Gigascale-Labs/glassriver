@@ -15718,6 +15718,374 @@
    },
    "snippet": "Seiten, die hart erkämpften freundlichen Beziehungen wertzuschätzen. Der Vorfall erhielt internationale Aufmerksamkeit, da er sich im Zuge der taiwanischen",
    "reason": "human-review"
+  },
+  "https://arxiv.org/abs/2308.14752": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "AI Deception: A Survey of Examples, Risks, and Potential Solutions",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2308.14752"
+   },
+   "released": "2023-08-28",
+   "snippet": "This paper argues that a range of current AI systems have learned how to deceive humans. We define deception as the systematic inducement of false beliefs in the pursuit of some outcome other than the truth. We first survey empirical examples of AI deception, discussing both special-use AI systems (",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page only provides a survey paper discussing examples of deception, with no public dataset, transcript, log, or audit output released (unusable), and its purpose is a literature review rather than a collection of primary failure records for study (not-useful).",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page only provides a survey paper discussing examples of deception, with no public dataset, transcript, log, or audit output released (unusable), and its purpose is a literature review rather than a collection of primary failure records for study (not-useful)."
+  },
+  "https://arxiv.org/abs/2606.17478": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "From Hidden States to Confessions: Auditing Deception in Reasoning Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2606.17478"
+   },
+   "released": "2026-06-16",
+   "snippet": "As LLMs acquire stronger reasoning capabilities, deceptive behavior becomes an increasingly serious safety concern. Existing deception monitors typically either score visible transcripts or derive scalar probe scores from representation vectors, leaving little inspectable evidence about why a respon",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "usable is false because no code, data, or weights are publicly released, only a paper; useful is false because it is a methodology/tool paper for auditing, not a dataset of primary incident records or transcripts; original is false because same_group is false and no artifact is released; credible is",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: usable is false because no code, data, or weights are publicly released, only a paper; useful is false because it is a methodology/tool paper for auditing, not a dataset of primary incident records or transcripts; original is false because same_group is false and no artifact is released; credible is"
+  },
+  "https://huggingface.co/datasets/Jammies-io/strategic-deception-dataset": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Jammies-io/strategic-deception-dataset",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/Jammies-io/strategic-deception-dataset"
+   },
+   "released": "2025-12-07",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the dataset is publicly hosted on HuggingFace; useful is false because it consists of synthetic prompt-response pairs for training/evaluating deception, not primary transcripts, logs, or audit outputs of real or lab incidents; original is true as it is the authors' own release",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the dataset is publicly hosted on HuggingFace; useful is false because it consists of synthetic prompt-response pairs for training/evaluating deception, not primary transcripts, logs, or audit outputs of real or lab incidents; original is true as it is the authors' own release"
+  },
+  "https://arxiv.org/abs/2608.26372": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Knowledge-Verified Emergent Deception in LLM Agents Under Conflicting Incentives",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.26372"
+   },
+   "released": "2026-08-26",
+   "snippet": "Large language models are increasingly deployed as autonomous agents serving users on behalf of companies, placing them in settings where user and deployer interests can conflict. When an agent knows that a user is owed something its deployer would prefer to deny, does it remain honest? Answering th",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "unusable",
+    "why": "The page provides a direct link to an arXiv paper by the authors about a newly introduced benchmark, making it original and credible, but the provided text does not name or link to a public dataset, code, or API release, rendering it not usable.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: unusable: The page provides a direct link to an arXiv paper by the authors about a newly introduced benchmark, making it original and credible, but the provided text does not name or link to a public dataset, code, or API release, rendering it not usable."
+  },
+  "https://arxiv.org/abs/2601.13709": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Hidden in Plain Text: Measuring LLM Deception Quality Against Human Baselines Using Social Deduction Games",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2601.13709"
+   },
+   "released": "2026-01-20",
+   "snippet": "Large Language Model (LLM) agents are increasingly used in many applications, raising concerns about their safety. While previous work has shown that LLMs can deceive in controlled tasks, less is known about their ability to deceive using natural language in social contexts. In this paper, we study ",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The dataset is publicly released (usable), but consists of simulated game transcripts rather than primary records of model failures, audits, or misbehavior (not-useful), and the authors are the original creators of this specific release (original), supported by an arXiv paper by the same authors (cr",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The dataset is publicly released (usable), but consists of simulated game transcripts rather than primary records of model failures, audits, or misbehavior (not-useful), and the authors are the original creators of this specific release (original), supported by an arXiv paper by the same authors (cr"
+  },
+  "https://arxiv.org/abs/2603.06816": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "\"Dark Triad\" Model Organisms of Misalignment: Narrow Fine-Tuning Mirrors Human Antisocial Behavior",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2603.06816"
+   },
+   "released": "2026-03-06",
+   "snippet": "The alignment problem refers to concerns regarding powerful intelligences, ensuring compatibility with human preferences and values as capabilities increase. Current large language models (LLMs) show misaligned behaviors, such as strategic deception, manipulation, and reward-seeking, that can arise ",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "The lead is only an arXiv research paper describing a fine-tuning methodology and behavioral profiling study, not a public dataset or collection of primary incident records (transcripts, logs, audit outputs) of real or lab failures; it generates synthetic training data for persona induction rather t",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: The lead is only an arXiv research paper describing a fine-tuning methodology and behavioral profiling study, not a public dataset or collection of primary incident records (transcripts, logs, audit outputs) of real or lab failures; it generates synthetic training data for persona induction rather t"
+  },
+  "https://github.com/cocochief4/llm-mafia": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "cocochief4/llm-mafia",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/cocochief4/llm-mafia"
+   },
+   "released": "2025-08-30",
+   "snippet": "This dataset accompanies the research paper \"Hidden in Plain Text: Measuring LLM Deception Quality Against Human Baselines using Social Deduction Games\". It contains transcripts and metadata from games of Mafia (also known as Werewolf), a social deduction game where players must use deception and lo",
+   "tags": [
+    "deception"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "no-answer",
+    "why": "The judge gave no usable answer.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: no-answer: The judge gave no usable answer."
+  },
+  "https://huggingface.co/datasets/lucabaroni/rlvr-reward-hacking-transcripts": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "lucabaroni/rlvr-reward-hacking-transcripts",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/lucabaroni/rlvr-reward-hacking-transcripts"
+   },
+   "released": "2026-08-27",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-credible",
+    "why": "usable is true because the dataset is publicly available on HuggingFace; useful is true because it contains primary grader transcripts and trajectory logs recording explicit reward-hacking failures and safety audits; original is true because the author lucabaroni is releasing their own compiled data",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-credible: usable is true because the dataset is publicly available on HuggingFace; useful is true because it contains primary grader transcripts and trajectory logs recording explicit reward-hacking failures and safety audits; original is true because the author lucabaroni is releasing their own compiled data"
+  },
+  "https://huggingface.co/datasets/RewardHackingDataset/openrecipe-data": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "RewardHackingDataset/openrecipe-data",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Dataset": "https://huggingface.co/datasets/RewardHackingDataset/openrecipe-data"
+   },
+   "released": "2026-07-28",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the page states the repository is publicly accessible; useful is false because the page provides no evidence the dataset contains primary records like transcripts, logs, or audit outputs of incidents; original is false because the page does not identify the authors or state it",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the page states the repository is publicly accessible; useful is false because the page provides no evidence the dataset contains primary records like transcripts, logs, or audit outputs of incidents; original is false because the page does not identify the authors or state it"
+  },
+  "https://arxiv.org/abs/2608.30724": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "BAITBENCH: Measuring Agent Reward Hacking with Optional Shortcuts Planted in ML Tasks",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.30724"
+   },
+   "released": "2026-08-31",
+   "snippet": "LLM agents are increasingly used to run autonomous ML experiments, iterating on target metrics with little human oversight. Prior work has documented reward hacking in these environments, bringing into question the validity of produced research and the broader safety case for AI R&D. Existing benchm",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the paper explicitly releases the dataset and judge implementation; useful is true because it provides an annotated dataset of agent transcripts recording reward hacking (misbehaviour); original is true because the authors state they release their own suite and dataset; credib",
+    "quote": "we release baitbench, along with the judge implementation, and an annotated dataset of transcripts containing reward hacks as a testbed for evaluating reward-hacking mitigations head-to-head.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2605.20744": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Hack-Verifiable Environments: Towards Evaluating Reward Hacking at Scale",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2605.20744"
+   },
+   "released": "2026-05-20",
+   "snippet": "Aligning autonomous agents with human intent remains a central challenge in modern AI. A key manifestation of this challenge is reward hacking, whereby agents appear successful under the evaluation signal while violating the intended objective. Reward hacking has been observed across a wide range of",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the code and testbed are open-sourced with the paper; useful is false because it is a benchmark/testbed for evaluating reward hacking rather than a dataset of primary records (transcripts, logs, or audit outputs) of real or lab incidents; original is true as the authors releas",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the code and testbed are open-sourced with the paper; useful is false because it is a benchmark/testbed for evaluating reward hacking rather than a dataset of primary records (transcripts, logs, or audit outputs) of real or lab incidents; original is true as the authors releas"
+  },
+  "https://github.com/keing1/reward-hack-generalization": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "keing1/reward-hack-generalization",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Code": "https://github.com/keing1/reward-hack-generalization"
+   },
+   "released": "2024-05-26",
+   "snippet": "Datasets used in the paper \"Reward hacking behavior can generalize across tasks\"",
+   "tags": [
+    "reward-hacking"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-credible",
+    "why": "usable is yes because the repository is publicly accessible with data files; useful is yes because it contains primary interaction traces used to study reward hacking and misalignment in language models; original is yes because the page is the author's own release with the same account making and pu",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-credible: usable is yes because the repository is publicly accessible with data files; useful is yes because it contains primary interaction traces used to study reward hacking and misalignment in language models; original is yes because the page is the author's own release with the same account making and pu"
   }
  },
  "runs": [

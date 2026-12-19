@@ -5746,6 +5746,466 @@
     "tool-calling"
    ],
    "reason": "candidate"
+  },
+  "https://arxiv.org/abs/2407.15902": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Revisiting the Robust Alignment of Circuit Breakers",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2407.15902"
+   },
+   "released": "2024-07-22",
+   "snippet": "Over the past decade, adversarial training has emerged as one of the few reliable methods for enhancing model robustness against adversarial attacks [Szegedy et al., 2014, Madry et al., 2018, Xhonneux et al., 2024], while many alternative approaches have failed to withstand rigorous subsequent evalu",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is yes because the paper and associated code are publicly accessible; useful is no because the work is an evaluation/attack paper that tests an existing mitigation rather than proposing a new method or protocol; original is no because it is a re-evaluation of the already-listed 'Circuit break",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is yes because the paper and associated code are publicly accessible; useful is no because the work is an evaluation/attack paper that tests an existing mitigation rather than proposing a new method or protocol; original is no because it is a re-evaluation of the already-listed 'Circuit break"
+  },
+  "https://arxiv.org/abs/2406.11801": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Safety Arithmetic: A Framework for Test-time Safety Alignment of Language Models by Steering Parameters and Activations",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2406.11801"
+   },
+   "released": "2024-06-17",
+   "snippet": "Ensuring the safe alignment of large language models (LLMs) with human values is critical as they become integral to applications like translation and question answering. Current alignment methods struggle with dynamic user intentions and complex objectives, making models vulnerable to generating ha",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is true because the arXiv paper is public and states code is available; useful is true because it is a test-time framework targeting harmful content generation in LLMs; original is true because the authors describe their own proposed framework and dataset; credible is true because it is an ar",
+    "quote": "we propose safety arithmetic, a training-free framework enhancing llm safety across different scenarios: base models, supervised fine-tuned models (sft), and edited models. safety arithmetic involves harm direction removal to avoid harmful content and safety alignment to promote safe responses.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2505.15753": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Scalable Defense against In-the-wild Jailbreaking Attacks with Safety Context Retrieval",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2505.15753"
+   },
+   "released": "2025-05-21",
+   "snippet": "Large Language Models (LLMs) are known to be vulnerable to jailbreaking attacks, wherein adversaries exploit carefully engineered prompts to induce harmful or unethical responses. Such threats have raised critical concerns about the safety and reliability of LLMs in real-world deployment. While exis",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is yes because the arXiv paper is publicly available and describes the method in sufficient detail; useful is yes because it targets jailbreaking attacks on LLMs and proposes a runtime safeguarding paradigm; original is yes because it is the authors' own proposed method and not a mirror or va",
+    "quote": "we further leverage the retrieval-augmented generation (rag) techniques and propose safety context retrieval (scr), a scalable and robust safeguarding paradigm for llms against jailbreaking.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2402.15727": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "LLMs Can Defend Themselves Against Jailbreaking in a Practical Manner: A Vision Paper",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2402.15727"
+   },
+   "released": "2024-02-24",
+   "snippet": "Jailbreaking is an emerging adversarial attack that bypasses the safety alignment deployed in off-the-shelf large language models (LLMs). A considerable amount of research exists proposing more effective jailbreak attacks, including the recent Greedy Coordinate Gradient (GCG) attack, jailbreak templ",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is yes because the arXiv paper is publicly available and describes the method; useful is yes because it targets jailbreaking/harmful prompts in LLMs and proposes a runtime shadow-stack defense; original is yes because the authors present their own 'selfdefend' method and do not re-host anothe",
+    "quote": "",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2510.10085": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Pharmacist: Safety Alignment Data Curation for Large Language Models against Harmful Fine-tuning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2510.10085"
+   },
+   "released": "2025-10-11",
+   "snippet": "Harmful fine-tuning issues present significant safety challenges for fine-tuning-as-a-service in large language models. Existing alignment-stage defenses, e.g., Vaccine, Repnoise, Booster, and T-Vaccine, mitigate harmful fine-tuning issues by enhancing the model's robustness during the alignment pha",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "training-only",
+    "why": "usable is yes because the paper is public on arXiv and mentions code availability; useful is no because the method curates training/alignment data and acts during the alignment phase rather than at runtime or on outputs; original is yes as it describes the authors' own proposed method; credible is y",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: training-only: usable is yes because the paper is public on arXiv and mentions code availability; useful is no because the method curates training/alignment data and acts during the alignment phase rather than at runtime or on outputs; original is yes as it describes the authors' own proposed method; credible is y"
+  },
+  "https://arxiv.org/abs/2408.09600": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Antidote: Post-fine-tuning Safety Alignment for Large Language Models against Harmful Fine-tuning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2408.09600"
+   },
+   "released": "2024-08-18",
+   "snippet": "Safety aligned Large Language Models (LLMs) are vulnerable to harmful fine-tuning attacks -- a few harmful data mixed in the fine-tuning dataset can break the LLMs's safety alignment. While several defenses have been proposed, our evaluation shows that existing defenses fail \\textit{when some specif",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "training-only",
+    "why": "usable is yes because the arXiv paper and code are public; useful is no because the method modifies model weights post-fine-tuning rather than acting at runtime or on outputs; original is yes because it is the authors' own release; credible is yes because it is an arXiv paper by the authors.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: training-only: usable is yes because the arXiv paper and code are public; useful is no because the method modifies model weights post-fine-tuning rather than acting at runtime or on outputs; original is yes because it is the authors' own release; credible is yes because it is an arXiv paper by the authors."
+  },
+  "https://arxiv.org/abs/2509.22745": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Defending MoE LLMs against Harmful Fine-Tuning via Safety Routing Alignment",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2509.22745"
+   },
+   "released": "2025-09-26",
+   "snippet": "Recent large language models (LLMs) have increasingly adopted the Mixture-of-Experts (MoE) architecture for efficiency. MoE-based LLMs heavily depend on a superficial safety mechanism in which harmful inputs are routed safety-critical experts. However, our analysis reveals that routing decisions for",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is yes because the paper is public on arXiv and states implementation is available; useful is yes because it targets harmful fine-tuning attacks on MoE LLMs and proposes a specific routing alignment method; original is yes because the authors describe their own safemoe method and implementati",
+    "quote": "we propose safemoe, a safe fine-tuning method tailored to moe llms. safemoe directly mitigates routing drift by penalizing the gap between the routing weights of a fine-tuned model and those of the initial safety-aligned model, thereby preserving the safety-aligned routing of harmful inputs to safety-critical experts.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
+  },
+  "https://arxiv.org/abs/2502.14486": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "How Jailbreak Defenses Work and Ensemble? A Mechanistic Investigation",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2502.14486"
+   },
+   "released": "2025-02-20",
+   "snippet": "Jailbreak attacks, where harmful prompts bypass generative models' built-in safety, raise serious concerns about model vulnerability. While many defense methods have been proposed, the trade-offs between safety and helpfulness, and their application to Large Vision-Language Models (LVLMs), are not w",
+   "tags": [
+    "harmful-compliance"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is yes because the arXiv paper is publicly available and describes the ensemble defense strategies in detail; useful is yes because the main purpose is to defend LLMs against jailbreak attacks at inference time; original is no because the page does not state the authors are releasing their ow",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-original: usable is yes because the arXiv paper is publicly available and describes the ensemble defense strategies in detail; useful is yes because the main purpose is to defend LLMs against jailbreak attacks at inference time; original is no because the page does not state the authors are releasing their ow"
+  },
+  "https://arxiv.org/abs/2409.01658": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "From Yes-Men to Truth-Tellers: Addressing Sycophancy in Large Language Models with Pinpoint Tuning",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2409.01658"
+   },
+   "released": "2024-09-03",
+   "snippet": "Large Language Models (LLMs) tend to prioritize adherence to user prompts over providing veracious responses, leading to the sycophancy issue. When challenged by users, LLMs tend to admit mistakes and provide inaccurate responses even if they initially provided the correct answer. Recent works propo",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is yes because the arXiv page links to public code and data; useful is yes because the method targets sycophancy in LLMs, but it is a training/fine-tuning procedure rather than a runtime or output-level mitigation; original is yes because the authors describe their own SPT method and release;",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is yes because the arXiv page links to public code and data; useful is yes because the method targets sycophancy in LLMs, but it is a training/fine-tuning procedure rather than a runtime or output-level mitigation; original is yes because the authors describe their own SPT method and release;"
+  },
+  "https://arxiv.org/abs/2411.15287": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Sycophancy in Large Language Models: Causes and Mitigations",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2411.15287"
+   },
+   "released": "2024-11-22",
+   "snippet": "Large language models (LLMs) have demonstrated remarkable capabilities across a wide range of natural language processing tasks. However, their tendency to exhibit sycophantic behavior - excessively agreeing with or flattering users - poses significant risks to their reliability and ethical deployme",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is true because the arXiv paper is publicly available; useful is false because the paper is a technical survey reviewing existing techniques rather than proposing a specific named method or protocol to apply; original is true as it is the author's own work; credible is true because it is an a",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is true because the arXiv paper is publicly available; useful is false because the paper is a technical survey reviewing existing techniques rather than proposing a specific named method or protocol to apply; original is true as it is the author's own work; credible is true because it is an a"
+  },
+  "https://arxiv.org/abs/2402.08005": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Refined Direct Preference Optimization with Synthetic Data for Behavioral Alignment of LLMs",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2402.08005"
+   },
+   "released": "2024-02-12",
+   "snippet": "In this paper, we introduce \\emph{refined Direct Preference Optimization} (rDPO), a method for improving the behavioral alignment of Large Language Models (LLMs) without the need for human-annotated data. The method involves creating synthetic data using self-critique prompting by a teacher LLM and ",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "training-only",
+    "why": "usable is yes because the paper is public and notes code will be released; useful is no because it is a training/fine-tuning algorithm (DPO variant) that changes model weights rather than acting at runtime or on outputs; original is yes as it is the authors' own method; credible is yes because it is",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: training-only: usable is yes because the paper is public and notes code will be released; useful is no because it is a training/fine-tuning algorithm (DPO variant) that changes model weights rather than acting at runtime or on outputs; original is yes as it is the authors' own method; credible is yes because it is"
+  },
+  "https://arxiv.org/abs/2608.15687": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "THESIS-MoE: Trainable Hierarchical Extraction and SteerIng of Sycophancy in Mixture-of-Experts",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.15687"
+   },
+   "released": "2026-08-16",
+   "snippet": "Sycophancy, the tendency of a language model to change its answer to match a user's stated belief, is a common alignment failure. Existing activation steering methods typically apply a single contrastive direction uniformly throughout the model, which is an unconditional intervention that alters act",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-original",
+    "why": "usable is true because the arXiv paper is publicly available and describes the method; useful is true because it targets sycophancy in LLMs via conditional runtime steering; original is false because the arXiv repository hosts the paper but the authors are not the same as the platform owner, and it ",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-original: usable is true because the arXiv paper is publicly available and describes the method; useful is true because it targets sycophancy in LLMs via conditional runtime steering; original is false because the arXiv repository hosts the paper but the authors are not the same as the platform owner, and it "
+  },
+  "https://arxiv.org/abs/2607.18304": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "TD-DPO: Difference-Aware Preference Optimization for Mitigating Sycophancy in Clinical Autism Intervention Dialogue",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2607.18304"
+   },
+   "released": "2026-07-17",
+   "snippet": "The sycophancy of large language models can increase the safety risk in intervention dialogue for autistic children. Supervised fine-tuning can somewhat reduce sycophancy, but relying solely on positive examples is often insufficient to identify and correct failure patterns. We observe that sycophan",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "training-only",
+    "why": "The release is a public arXiv paper (usable), but it describes a preference optimization training algorithm rather than a runtime or output-level control protocol (not-useful), it is the authors' own method (original), and it has a public paper by the authors (credible).",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: training-only: The release is a public arXiv paper (usable), but it describes a preference optimization training algorithm rather than a runtime or output-level control protocol (not-useful), it is the authors' own method (original), and it has a public paper by the authors (credible)."
+  },
+  "https://arxiv.org/abs/2608.26511": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2608.26511"
+   },
+   "released": "2026-08-27",
+   "snippet": "Large language models often exhibit sycophancy, revising their answers to align with users when users push back. Such answer flips, however, can arise from different causes. One possibility is that the model simply aligns with the user's feedback in order to satisfy them. Another is that the feedbac",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "gated-out",
+   "gate": {
+    "verdict": "out",
+    "reason": "not-useful",
+    "why": "usable is yes because the arXiv paper is public; useful is no because the paper's main purpose is an evaluation framework and analysis of existing anti-sycophancy methods rather than a new mitigation protocol; original is false because the owner is arxiv and the maker is the authors, and it is not a",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   },
+   "screened_out": "2026-12-19",
+   "agent_reason": "gate: not-useful: usable is yes because the arXiv paper is public; useful is no because the paper's main purpose is an evaluation framework and analysis of existing anti-sycophancy methods rather than a new mitigation protocol; original is false because the owner is arxiv and the maker is the authors, and it is not a"
+  },
+  "https://arxiv.org/abs/2611.41186": {
+   "first": "2026-12-19",
+   "last": "2026-12-19",
+   "name": "Unlearning Sycophancy Improves Machine Creativity in Large Language Models",
+   "sources": [
+    "gb338"
+   ],
+   "queries": [],
+   "review": "agent",
+   "links": {
+    "Paper": "https://arxiv.org/abs/2611.41186"
+   },
+   "released": "2026-11-30",
+   "snippet": "Large Language Models (LLMs) tend to echo users' preferred answers, leading to the sycophancy issue. This conversational habit inherently affects the diversity of generated content and restricts genuine machine creativity. Directly supervising models on creativity-oriented data often causes out-of-d",
+   "tags": [
+    "sycophancy"
+   ],
+   "reason": "candidate",
+   "gate": {
+    "verdict": "in",
+    "reason": "in-scope",
+    "why": "usable is yes because the arXiv paper is publicly available and describes the method; useful is yes because it targets sycophancy in LLMs and describes a mitigation method; original is yes because it is the authors' own release and not a copy of a listed entry; credible is yes because it is an arXiv",
+    "quote": "we formulate sycophancy mitigation as a behavioral unlearning problem and explore whether unlearning undesirable sycophantic behaviors can provide an alternative pathway for improving llm creativity. we construct sycophancy-specific forget sets through self-inoculation and introduce a lightweight positional refinement of negative preference optimization.",
+    "cost": 0.0,
+    "day": "2026-12-19",
+    "judges": [
+     "nvidia/Qwen3.6-35B-A3B-NVFP4"
+    ]
+   }
   }
  },
  "runs": [
