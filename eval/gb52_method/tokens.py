@@ -18,6 +18,9 @@ from pathlib import Path
 from tokenizers import Tokenizer
 
 
+T95 = {37: 2.026, 36: 2.028, 38: 2.024}  # two-sided 95% t quantile for n - 1 = 36, 37, 38 degrees of freedom
+
+
 def lines(path: Path) -> list[dict]:
     out = []
     if path.exists():
@@ -62,6 +65,7 @@ def main(argv=None) -> int:
         ct = control_tokens(c, tok, tables)
         meta = h / "meta.json"
         fb = set(json.loads(meta.read_text()).get("fallback_chunks") or []) if meta.exists() else set()
+        first = dict(ht)  # header-role call only
         for k in fb & set(ht):  # a table asked again with the control prompt costs both calls
             ht[k] += ct["per_table"].get(k, 0)
         common = sorted(k for k in tables if k in ct["per_table"])
@@ -69,10 +73,17 @@ def main(argv=None) -> int:
         hm = sum(ht[k] for k in common) / n if n else 0.0
         cm = sum(ct["per_table"][k] for k in common) / n if n else 0.0
         diffs = sorted(ht[k] - ct["per_table"][k] for k in common)
+        sd = lambda xs: (sum((x - sum(xs) / len(xs)) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5 if len(xs) > 1 else 0.0  # noqa: E731
+        md = sum(diffs) / n if n else 0.0
+        half = T95.get(n - 1, 1.96) * sd(diffs) / n ** 0.5 if n > 1 else 0.0
         res[h.name] = {"tables": n, "headerrole_mean": round(hm, 1), "control_mean_counted": round(cm, 1),
                        "ratio": round(hm / cm, 3) if cm else None,
-                       "median_diff": diffs[n // 2] if n else None, "control_logged_over_counted": round(ct["ratio"], 3),
-                       "fallback_tables": len(fb & set(common)), "headerrole_total": sum(ht[k] for k in common),
+                       "median_diff": diffs[n // 2] if n else None,
+                       "headerrole_sd": round(sd([ht[k] for k in common]), 1),
+                       "control_sd_counted": round(sd([ct["per_table"][k] for k in common]), 1),
+                       "paired_diff_mean": round(md, 1), "paired_diff_ci95": [round(md - half, 1), round(md + half, 1)], "control_logged_over_counted": round(ct["ratio"], 3),
+                       "fallback_tables": len(fb & set(common)),
+                       "first_pass_mean": round(sum(first[k] for k in common) / n, 1) if n else 0.0, "headerrole_total": sum(ht[k] for k in common),
                        "control_total_counted": round(sum(ct["per_table"][k] for k in common))}
         print(h.name, json.dumps(res[h.name]))
     if a.json:
